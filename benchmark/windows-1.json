@@ -1,0 +1,1809 @@
+{
+  "protocol": "windows-1",
+  "ticks_per_second": 100,
+  "seed": 42,
+  "arch": "x86_64",
+  "kernel": "6.18.64",
+  "python": "3.12.16",
+  "blocks": [
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 5,
+            "reference_ns": 5043350,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5023410
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 44096,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 57967
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20040369,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20042452
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55040601,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55052458
+          }
+        ],
+        "after_wait_ticks": 12
+      },
+      "shared": {
+        "worker": "local-0",
+        "start_ns": 0,
+        "end_ns": 22025621,
+        "slices": [
+          {
+            "worker": "local-0",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1853,
+            "end_ns": 1003542
+          },
+          {
+            "worker": "local-0",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1007909,
+            "end_ns": 10010125
+          },
+          {
+            "worker": "local-0",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10015973,
+            "end_ns": 19017107
+          },
+          {
+            "worker": "local-0",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19020562,
+            "end_ns": 20021801
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 5,
+            "reference_ns": 5041136,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5022248
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55021062,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55043826
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20047770,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20033117
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 66568,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 82532
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-1",
+        "start_ns": 0,
+        "end_ns": 22018279,
+        "slices": [
+          {
+            "worker": "local-1",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1953,
+            "end_ns": 1003302
+          },
+          {
+            "worker": "local-1",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1006326,
+            "end_ns": 10007270
+          },
+          {
+            "worker": "local-1",
+            "event": "2",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 10009003,
+            "end_ns": 11009861
+          },
+          {
+            "worker": "local-1",
+            "event": "3",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 11010932,
+            "end_ns": 20012046
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 5,
+            "reference_ns": 5047405,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5033024
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55025809,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55059760
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 96774,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 73248
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20038044,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 20035992
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-2",
+        "start_ns": 0,
+        "end_ns": 22018971,
+        "slices": [
+          {
+            "worker": "local-2",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1232,
+            "end_ns": 9003318
+          },
+          {
+            "worker": "local-2",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 9007574,
+            "end_ns": 10008763
+          },
+          {
+            "worker": "local-2",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10010024,
+            "end_ns": 19011088
+          },
+          {
+            "worker": "local-2",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19014854,
+            "end_ns": 20015832
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 5,
+            "reference_ns": 5044611,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5026344
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 45867,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 55832
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20035231,
+            "live_ticks": 3,
+            "waited_ticks": 0,
+            "sched_ns": 20026888
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55026170,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55049095
+          }
+        ],
+        "after_wait_ticks": 12
+      },
+      "shared": {
+        "worker": "local-3",
+        "start_ns": 0,
+        "end_ns": 22054674,
+        "slices": [
+          {
+            "worker": "local-3",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1422,
+            "end_ns": 1002771
+          },
+          {
+            "worker": "local-3",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1005806,
+            "end_ns": 10006870
+          },
+          {
+            "worker": "local-3",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10009423,
+            "end_ns": 11010202
+          },
+          {
+            "worker": "local-3",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 11049901,
+            "end_ns": 20050744
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 5,
+            "reference_ns": 5042578,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5027546
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 77445,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 84906
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20031756,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20030394
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55031708,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55056454
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-4",
+        "start_ns": 0,
+        "end_ns": 22019061,
+        "slices": [
+          {
+            "worker": "local-4",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1292,
+            "end_ns": 1002751
+          },
+          {
+            "worker": "local-4",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1005665,
+            "end_ns": 10006699
+          },
+          {
+            "worker": "local-4",
+            "event": "2",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 10010885,
+            "end_ns": 19012019
+          },
+          {
+            "worker": "local-4",
+            "event": "3",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 19015144,
+            "end_ns": 20016192
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 5,
+            "reference_ns": 5043989,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5026243
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55028643,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55048874
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20049643,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20039207
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 58297,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 55112
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-5",
+        "start_ns": 0,
+        "end_ns": 22020282,
+        "slices": [
+          {
+            "worker": "local-5",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1061,
+            "end_ns": 9002876
+          },
+          {
+            "worker": "local-5",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 9007293,
+            "end_ns": 18009128
+          },
+          {
+            "worker": "local-5",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 18012583,
+            "end_ns": 19013792
+          },
+          {
+            "worker": "local-5",
+            "event": "3",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 19015204,
+            "end_ns": 20015992
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 55,
+            "reference_ns": 55051838,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55057777
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 81091,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 148481
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5129607,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5040264
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20027509,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20030664
+          }
+        ],
+        "after_wait_ticks": 16
+      },
+      "shared": {
+        "worker": "local-6",
+        "start_ns": 0,
+        "end_ns": 22017729,
+        "slices": [
+          {
+            "worker": "local-6",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1212,
+            "end_ns": 9003187
+          },
+          {
+            "worker": "local-6",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 9007694,
+            "end_ns": 18008708
+          },
+          {
+            "worker": "local-6",
+            "event": "2",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 18011251,
+            "end_ns": 19012370
+          },
+          {
+            "worker": "local-6",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19013702,
+            "end_ns": 20014400
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 20,
+            "reference_ns": 20058655,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20046027
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5049239,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5041406
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 54139,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 58987
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55039370,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55061653
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-7",
+        "start_ns": 0,
+        "end_ns": 22016607,
+        "slices": [
+          {
+            "worker": "local-7",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1112,
+            "end_ns": 9002806
+          },
+          {
+            "worker": "local-7",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 9006242,
+            "end_ns": 18007215
+          },
+          {
+            "worker": "local-7",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 18010921,
+            "end_ns": 19011859
+          },
+          {
+            "worker": "local-7",
+            "event": "3",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 19013301,
+            "end_ns": 20014049
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 55,
+            "reference_ns": 55047182,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55058168
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5057300,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5029639
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20023604,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20035331
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 62042,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 56604
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-8",
+        "start_ns": 0,
+        "end_ns": 22055545,
+        "slices": [
+          {
+            "worker": "local-8",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1272,
+            "end_ns": 9003117
+          },
+          {
+            "worker": "local-8",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 9006562,
+            "end_ns": 10007470
+          },
+          {
+            "worker": "local-8",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10008712,
+            "end_ns": 19010036
+          },
+          {
+            "worker": "local-8",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19050867,
+            "end_ns": 20052636
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 0,
+            "reference_ns": 66931,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 55022
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20032807,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20052837
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5060804,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5079933
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55077556,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55069604
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-9",
+        "start_ns": 0,
+        "end_ns": 22020814,
+        "slices": [
+          {
+            "worker": "local-9",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1493,
+            "end_ns": 9003077
+          },
+          {
+            "worker": "local-9",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 9007354,
+            "end_ns": 10011286
+          },
+          {
+            "worker": "local-9",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10012548,
+            "end_ns": 19013712
+          },
+          {
+            "worker": "local-9",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19017218,
+            "end_ns": 20018116
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 0,
+            "reference_ns": 76204,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 64065
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20035110,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 20041010
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5045623,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 5031321
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55026820,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55050045
+          }
+        ],
+        "after_wait_ticks": 12
+      },
+      "shared": {
+        "worker": "local-10",
+        "start_ns": 0,
+        "end_ns": 22018610,
+        "slices": [
+          {
+            "worker": "local-10",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1251,
+            "end_ns": 1002831
+          },
+          {
+            "worker": "local-10",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1005835,
+            "end_ns": 10006779
+          },
+          {
+            "worker": "local-10",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10010054,
+            "end_ns": 11010972
+          },
+          {
+            "worker": "local-10",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 11012184,
+            "end_ns": 20013057
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 0,
+            "reference_ns": 66218,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 53008
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55034782,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55066229
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20074249,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20064795
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5058862,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5034646
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-11",
+        "start_ns": 0,
+        "end_ns": 22022276,
+        "slices": [
+          {
+            "worker": "local-11",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1633,
+            "end_ns": 1003322
+          },
+          {
+            "worker": "local-11",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1006076,
+            "end_ns": 10007120
+          },
+          {
+            "worker": "local-11",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10010054,
+            "end_ns": 11011313
+          },
+          {
+            "worker": "local-11",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 11014388,
+            "end_ns": 20015261
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 0,
+            "reference_ns": 183542,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 117424
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55076685,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55072619
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20072547,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20080519
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5161986,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5140504
+          }
+        ],
+        "after_wait_ticks": 14
+      },
+      "shared": {
+        "worker": "local-12",
+        "start_ns": 0,
+        "end_ns": 22017879,
+        "slices": [
+          {
+            "worker": "local-12",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1262,
+            "end_ns": 9003087
+          },
+          {
+            "worker": "local-12",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 9007473,
+            "end_ns": 10008973
+          },
+          {
+            "worker": "local-12",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10010275,
+            "end_ns": 19011399
+          },
+          {
+            "worker": "local-12",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19014012,
+            "end_ns": 20014951
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 5,
+            "reference_ns": 5048097,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5028527
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 49224,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 54042
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55033852,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55061563
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20069793,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20046458
+          }
+        ],
+        "after_wait_ticks": 12
+      },
+      "shared": {
+        "worker": "local-13",
+        "start_ns": 0,
+        "end_ns": 22050407,
+        "slices": [
+          {
+            "worker": "local-13",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1222,
+            "end_ns": 1002400
+          },
+          {
+            "worker": "local-13",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1005104,
+            "end_ns": 10006228
+          },
+          {
+            "worker": "local-13",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10041771,
+            "end_ns": 19042955
+          },
+          {
+            "worker": "local-13",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19046200,
+            "end_ns": 20047289
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 0,
+            "reference_ns": 67761,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 61271
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20036583,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20034981
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55036705,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55055373
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5057720,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5027645
+          }
+        ],
+        "after_wait_ticks": 14
+      },
+      "shared": {
+        "worker": "local-14",
+        "start_ns": 0,
+        "end_ns": 22017168,
+        "slices": [
+          {
+            "worker": "local-14",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 812,
+            "end_ns": 1002351
+          },
+          {
+            "worker": "local-14",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1005505,
+            "end_ns": 2006193
+          },
+          {
+            "worker": "local-14",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 2007535,
+            "end_ns": 11008359
+          },
+          {
+            "worker": "local-14",
+            "event": "3",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 11010813,
+            "end_ns": 20011947
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 55,
+            "reference_ns": 55048203,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55055944
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5078701,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5051391
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20022532,
+            "live_ticks": 3,
+            "waited_ticks": 0,
+            "sched_ns": 20034900
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 63725,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 56755
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-15",
+        "start_ns": 0,
+        "end_ns": 22018720,
+        "slices": [
+          {
+            "worker": "local-15",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1622,
+            "end_ns": 9003097
+          },
+          {
+            "worker": "local-15",
+            "event": "1",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 9007403,
+            "end_ns": 10008391
+          },
+          {
+            "worker": "local-15",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10009864,
+            "end_ns": 19010837
+          },
+          {
+            "worker": "local-15",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19015164,
+            "end_ns": 20016272
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 20,
+            "reference_ns": 20489136,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 20045706
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55039189,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55055333
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5058050,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5033244
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 51368,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 55723
+          }
+        ],
+        "after_wait_ticks": 12
+      },
+      "shared": {
+        "worker": "local-16",
+        "start_ns": 0,
+        "end_ns": 22018250,
+        "slices": [
+          {
+            "worker": "local-16",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1352,
+            "end_ns": 9003718
+          },
+          {
+            "worker": "local-16",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 9007954,
+            "end_ns": 18009439
+          },
+          {
+            "worker": "local-16",
+            "event": "2",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 18012383,
+            "end_ns": 19013281
+          },
+          {
+            "worker": "local-16",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19014333,
+            "end_ns": 20015341
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 5,
+            "reference_ns": 5047035,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5027806
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55025428,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55043646
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20048521,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20046648
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 70655,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 60661
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-17",
+        "start_ns": 0,
+        "end_ns": 22018270,
+        "slices": [
+          {
+            "worker": "local-17",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1412,
+            "end_ns": 1002991
+          },
+          {
+            "worker": "local-17",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1006156,
+            "end_ns": 10007210
+          },
+          {
+            "worker": "local-17",
+            "event": "2",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 10009804,
+            "end_ns": 11010933
+          },
+          {
+            "worker": "local-17",
+            "event": "3",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 11012165,
+            "end_ns": 20013118
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 20,
+            "reference_ns": 20055831,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 20040769
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5036560,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5026745
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55040530,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55098877
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 128101,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 89623
+          }
+        ],
+        "after_wait_ticks": 14
+      },
+      "shared": {
+        "worker": "local-18",
+        "start_ns": 0,
+        "end_ns": 22061744,
+        "slices": [
+          {
+            "worker": "local-18",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1512,
+            "end_ns": 1003452
+          },
+          {
+            "worker": "local-18",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1007197,
+            "end_ns": 10008321
+          },
+          {
+            "worker": "local-18",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10054119,
+            "end_ns": 19055444
+          },
+          {
+            "worker": "local-18",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19057967,
+            "end_ns": 20059136
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 20,
+            "reference_ns": 20048891,
+            "live_ticks": 3,
+            "waited_ticks": 0,
+            "sched_ns": 20042591
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55039950,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55053160
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 76243,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 55492
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5028377,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5020735
+          }
+        ],
+        "after_wait_ticks": 12
+      },
+      "shared": {
+        "worker": "local-19",
+        "start_ns": 0,
+        "end_ns": 22014574,
+        "slices": [
+          {
+            "worker": "local-19",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1402,
+            "end_ns": 9003057
+          },
+          {
+            "worker": "local-19",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 9006662,
+            "end_ns": 10007440
+          },
+          {
+            "worker": "local-19",
+            "event": "2",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 10008582,
+            "end_ns": 11009300
+          },
+          {
+            "worker": "local-19",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 11010471,
+            "end_ns": 20011375
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 55,
+            "reference_ns": 55050965,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55064036
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20066227,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20052697
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 75522,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 74960
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5044060,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5025052
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-20",
+        "start_ns": 0,
+        "end_ns": 22021164,
+        "slices": [
+          {
+            "worker": "local-20",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1532,
+            "end_ns": 9003528
+          },
+          {
+            "worker": "local-20",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 9009106,
+            "end_ns": 10010665
+          },
+          {
+            "worker": "local-20",
+            "event": "2",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 10012227,
+            "end_ns": 19013251
+          },
+          {
+            "worker": "local-20",
+            "event": "3",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 19016206,
+            "end_ns": 20017705
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 5,
+            "reference_ns": 5046475,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 5025623
+          },
+          {
+            "target_ms": 20,
+            "reference_ns": 20021350,
+            "live_ticks": 1,
+            "waited_ticks": 0,
+            "sched_ns": 20075591
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 103294,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 62664
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55040581,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55112478
+          }
+        ],
+        "after_wait_ticks": 12
+      },
+      "shared": {
+        "worker": "local-21",
+        "start_ns": 0,
+        "end_ns": 22018070,
+        "slices": [
+          {
+            "worker": "local-21",
+            "event": "0",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 1121,
+            "end_ns": 1002731
+          },
+          {
+            "worker": "local-21",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1005895,
+            "end_ns": 10007240
+          },
+          {
+            "worker": "local-21",
+            "event": "2",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 10010264,
+            "end_ns": 11011573
+          },
+          {
+            "worker": "local-21",
+            "event": "3",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 11012865,
+            "end_ns": 20014090
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 20,
+            "reference_ns": 20064003,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20048330
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5041607,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5024782
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55021223,
+            "live_ticks": 6,
+            "waited_ticks": 0,
+            "sched_ns": 55051347
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 148289,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 165605
+          }
+        ],
+        "after_wait_ticks": 13
+      },
+      "shared": {
+        "worker": "local-22",
+        "start_ns": 0,
+        "end_ns": 22022936,
+        "slices": [
+          {
+            "worker": "local-22",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1292,
+            "end_ns": 9002927
+          },
+          {
+            "worker": "local-22",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 9008655,
+            "end_ns": 18010220
+          },
+          {
+            "worker": "local-22",
+            "event": "2",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 18016299,
+            "end_ns": 19017918
+          },
+          {
+            "worker": "local-22",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19018950,
+            "end_ns": 20019648
+          }
+        ]
+      }
+    },
+    {
+      "child": {
+        "intervals": [
+          {
+            "target_ms": 20,
+            "reference_ns": 20058146,
+            "live_ticks": 2,
+            "waited_ticks": 0,
+            "sched_ns": 20047098
+          },
+          {
+            "target_ms": 55,
+            "reference_ns": 55044596,
+            "live_ticks": 5,
+            "waited_ticks": 0,
+            "sched_ns": 55061933
+          },
+          {
+            "target_ms": 5,
+            "reference_ns": 5063049,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 5040735
+          },
+          {
+            "target_ms": 0,
+            "reference_ns": 70313,
+            "live_ticks": 0,
+            "waited_ticks": 0,
+            "sched_ns": 74800
+          }
+        ],
+        "after_wait_ticks": 14
+      },
+      "shared": {
+        "worker": "local-23",
+        "start_ns": 0,
+        "end_ns": 22058539,
+        "slices": [
+          {
+            "worker": "local-23",
+            "event": "0",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 1382,
+            "end_ns": 9002756
+          },
+          {
+            "worker": "local-23",
+            "event": "1",
+            "task": "A",
+            "attempt": "1",
+            "start_ns": 9049356,
+            "end_ns": 18050369
+          },
+          {
+            "worker": "local-23",
+            "event": "2",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 18053184,
+            "end_ns": 19053942
+          },
+          {
+            "worker": "local-23",
+            "event": "3",
+            "task": "B",
+            "attempt": "1",
+            "start_ns": 19054963,
+            "end_ns": 20055571
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "intervals": 96,
+    "sched_mae_ms": 0.0227,
+    "sched_mae_by_target_ms": {
+      "5": 0.0219,
+      "20": 0.0295,
+      "55": 0.0223,
+      "0": 0.0171
+    },
+    "live_mae_ms": 3.4766,
+    "waited_mae_ms": 20.06,
+    "pre_reap_nonzero_count": 0,
+    "median_after_wait_ms": 130.0,
+    "live_mae_by_target_ms": {
+      "5": 5.4287,
+      "20": 3.389,
+      "55": 5.0103,
+      "0": 0.0785
+    },
+    "median_heavy_share_pct": 89.991,
+    "median_equal_split_error_pp": 39.991,
+    "median_unknown_pct": 9.1479
+  }
+}

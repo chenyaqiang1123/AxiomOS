@@ -1,0 +1,10 @@
+{
+  "worker": "node-a/session-1/thread-1",
+  "start_ns": 0,
+  "end_ns": 10000000,
+  "slices": [
+    {"worker":"node-a/session-1/thread-1","event":"e1","task":"build","attempt":"first","start_ns":0,"end_ns":3000000},
+    {"worker":"node-a/session-1/thread-1","event":"e2","task":"review","attempt":"first","start_ns":3000000,"end_ns":5000000},
+    {"worker":"node-a/session-1/thread-1","event":"e3","task":"build","attempt":"retry","start_ns":6000000,"end_ns":10000000}
+  ]
+}

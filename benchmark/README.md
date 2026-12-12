@@ -1,5 +1,7 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[Third study: observation windows and shared workers](windows.md)
+
 [Second study: CPU accounting across process boundaries](accounting.md)
 
 **Question.** How much end-to-end time does a short fixed job spend in each launch configuration? This exploratory pilot cannot establish the value of phase information over OS counters.

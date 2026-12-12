@@ -12,6 +12,8 @@ Each row is a decision point. Research publication and deployment approval are i
 
 **计量验证**：[工作论文 01](research/task-centric-os.zh-CN.md) 和[编译实验](benchmark/accounting.md)已公开。下一步将进程计量、控制组实时计量与已知执行区间对齐，分别验证总量和时间窗。通过后再运行 H1 的短窗预测实验。
 
+**执行范围验证**：[工作论文 02](research/execution-state.zh-CN.md)已完成单线程同步区间对照和独占切片核算。下一步在具备受委派控制组的独立环境验证线程频繁退出、并发复用和采样成本。
+
 **首站建议**：以 Linux 上的编码智能体构建与测试任务为主，优先邀请 openEuler/鲲鹏和 x86-64 社区做同协议复现。尚无平台适配或厂商背书。先在各平台内部与本机基线比较，避免把跨机器差异归因于策略。
 
 **内核方向单独验证**：只有用户态实验表明控制延迟是瓶颈，才评估 sched_ext。先在隔离虚拟机中匹配内核接口，验证加载、退出、回退、任务标识复用与状态回收。用户态通过不代表内核路径通过。

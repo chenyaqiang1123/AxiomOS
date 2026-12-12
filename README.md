@@ -8,6 +8,12 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Research paper 02
+
+[Execution state and resource attribution](research/execution-state.md) · [中文全文](research/execution-state.zh-CN.md) · [Experiment and offline tool](benchmark/windows.md)
+
+How soon can we observe work, and which task should receive the charge? We compare three Linux CPU counters and show why equal request counts can conceal unequal work.
+
 ## Research paper 01
 
 [From Resource-Centric to Task-Centric Operating Systems](research/task-centric-os.md) · [中文全文](research/task-centric-os.zh-CN.md) · [Reproduce the accounting study](benchmark/accounting.md)

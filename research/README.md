@@ -2,6 +2,12 @@
 
 **Status** — working hypotheses for review. The first pilot measures cost. The central hypothesis is open.
 
+## Working paper 02
+
+[中文全文](execution-state.zh-CN.md) · [English brief](execution-state.md) · [Window experiment](../benchmark/windows.md)
+
+单线程同步区间已完成对照。线程退出、并发工作池和独占控制组的实时核算仍待验证。
+
 ## Working paper 01
 
 [中文全文](task-centric-os.zh-CN.md) · [English brief](task-centric-os.md) · [Accounting protocol](../benchmark/accounting.md)

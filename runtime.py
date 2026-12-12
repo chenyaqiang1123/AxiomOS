@@ -2,6 +2,16 @@
 import os, sys, json, time, subprocess, selectors, argparse
 from lifecycle import Task, Mock, Cgroup, POLICIES
 
+def thread_sched_cpu_ns(tid):
+    """Read the selected thread only. Unavailable counters are not zero."""
+    try:
+        with open(f'/proc/{tid}/schedstat') as stream:
+            value = int(stream.read().split()[0])
+            return value if value >= 0 else None
+    except (OSError, ValueError, IndexError):
+        return None
+
+
 def sample(pid):
     """Process and reaped-child counters are cumulative, never live subtree usage."""
     try:
@@ -11,6 +21,7 @@ def sample(pid):
         return {
             'cpu_seconds': (int(fields[11]) + int(fields[12])) / ticks,
             'waited_children_cpu_seconds': (int(fields[13]) + int(fields[14])) / ticks,
+            'leader_sched_cpu_ns': thread_sched_cpu_ns(pid),
             'rss_bytes': int(fields[21]) * os.sysconf('SC_PAGE_SIZE'),
         }
     except (OSError, ValueError, IndexError):

@@ -37,6 +37,8 @@ Standard output carries JSON lines. Child output goes to standard error together
 
 When telemetry is available, cpu_seconds is cumulative process CPU time and waited_children_cpu_seconds is cumulative CPU time propagated from waited-for children. Both fields include user and system time in seconds, at clock-tick resolution. The latter excludes live children and can become visible after the work occurred. Do not add it to a control-group total. Terminal telemetry can be null. Consumers with a strict schema should allow the new field before updating. See [accounting limits](../benchmark/accounting.md).
 
+The optional leader_sched_cpu_ns field reports cumulative scheduled CPU nanoseconds for the managed process leader only, via Linux schedstat. It is null if unavailable. It overlaps process CPU time and must never be added to it. This adds a procfs read per sample. Its overhead under load is unmeasured. No child discovery or request attribution occurs automatically. The separate [offline tool](../benchmark/windows.md) needs exclusive labelled intervals from the workload.
+
 ## Stop and roll back
 
 1. Compare exit code and workload output to a direct run. Stop on changed results, missing phases, abnormal duration, log blockage or leftover processes.
