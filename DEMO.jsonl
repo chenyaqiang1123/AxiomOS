@@ -1,0 +1,5 @@
+{"seq": 1, "phase": "plan", "monotonic_ns": 965292422510, "backend": "Mock", "applied": {"cpu.weight": "100", "cpu.max": "max 100000"}}
+{"seq": 2, "phase": "compile", "monotonic_ns": 965342661940, "backend": "Mock", "applied": {"cpu.weight": "200", "cpu.max": "max 100000"}}
+{"seq": 3, "phase": "test", "monotonic_ns": 965392853879, "backend": "Mock", "applied": {"cpu.weight": "150", "cpu.max": "max 100000"}}
+{"seq": 4, "phase": "wait", "monotonic_ns": 965443036669, "backend": "Mock", "applied": {"cpu.weight": "20", "cpu.max": "20000 100000"}}
+{"seq": 5, "phase": "done", "monotonic_ns": 966408596266, "backend": "Mock", "applied": {}}

@@ -1,0 +1,6 @@
+{"seq": 1, "phase": "plan", "monotonic_ns": 1239477478076, "backend": "Affinity", "applied": {"cpus": [0, 1, 2, 3, 4]}, "telemetry": {"cpu_seconds": 0.0, "rss_bytes": 0}}
+{"seq": 2, "phase": "compile", "monotonic_ns": 1240498713187, "backend": "Affinity", "applied": {"cpus": [0, 1, 2, 3, 4]}, "telemetry": {"cpu_seconds": 1.77, "rss_bytes": 97931264}}
+{"seq": 3, "phase": "test", "monotonic_ns": 1240648822031, "backend": "Affinity", "applied": {"cpus": [0, 1, 2, 3, 4]}, "telemetry": {"cpu_seconds": 1.92, "rss_bytes": 97931264}}
+{"seq": 4, "phase": "wait", "monotonic_ns": 1240798941055, "backend": "Affinity", "applied": {"cpus": [0]}, "telemetry": {"cpu_seconds": 2.07, "rss_bytes": 97931264}}
+{"seq": 5, "phase": "compile", "monotonic_ns": 1240950479120, "backend": "Affinity", "applied": {"cpus": [0, 1, 2, 3, 4]}, "telemetry": {"cpu_seconds": 2.07, "rss_bytes": 97931264}}
+{"seq": 6, "phase": "done", "monotonic_ns": 1241296902284, "backend": "Affinity", "applied": {}, "telemetry": null}

@@ -1,0 +1,25 @@
+6.18.64
+make: Entering directory '/mnt/data/axiomos-v0.3.0/kernel'
+cc -std=c11 -Wall -Wextra -Werror test_policy.c -o test_policy
+./test_policy
+5 policy assertions passed (native C, not BPF)
+make: Leaving directory '/mnt/data/axiomos-v0.3.0/kernel'
+test_dry (test_axiomos.Tests.test_dry) ... ok
+test_failure (test_axiomos.Tests.test_failure) ... ok
+test_mapping (test_axiomos.Tests.test_mapping) ... ok
+test_real (test_axiomos.Tests.test_real) ... ok
+test_encoding (test_kernel_policy.KernelPolicyTest.test_encoding) ... ok
+test_invalid (test_kernel_policy.KernelPolicyTest.test_invalid) ... ok
+test_failure (test_lifecycle.Tests.test_failure) ... ok
+test_invalid (test_lifecycle.Tests.test_invalid) ... ok
+test_live_mock (test_lifecycle.Tests.test_live_mock) ... ok
+test_terminal (test_lifecycle.Tests.test_terminal) ... ok
+test_transition (test_lifecycle.Tests.test_transition) ... ok
+test_affinity (test_runtime.RuntimeTests.test_affinity) ... ok
+test_reject (test_runtime.RuntimeTests.test_reject) ... ok
+test_sample (test_runtime.RuntimeTests.test_sample) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 9.873s
+
+OK
