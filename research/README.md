@@ -2,6 +2,12 @@
 
 **Status** — working hypotheses for review. The first pilot measures cost. The central hypothesis is open.
 
+## Working paper 01
+
+[中文全文](task-centric-os.zh-CN.md) · [English brief](task-centric-os.md) · [Accounting protocol](../benchmark/accounting.md)
+
+**H1 前置条件**：先核对执行范围和窗口归属。已回收子进程的累计 CPU 时间仅适合辅助结算。短窗口预测必须使用独立校验过的执行时间线，避免把回收时刻当作消耗时刻。
+
 ## Position paper abstract
 
 An operating system can observe runnable threads and queues but may lack early information about a task's next resource demand. We study whether a cooperative phase label improves decisions beyond recent system measurements. We separate predictive information, control effectiveness and end-to-end cost. A first single-host pilot measures the cost of a Python wrapper and a main-thread affinity policy. We invite replications on both x86-64 and Arm64 and counterexamples where phases add no value.

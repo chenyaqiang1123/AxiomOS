@@ -8,6 +8,12 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Research paper 01
+
+[From Resource-Centric to Task-Centric Operating Systems](research/task-centric-os.md) · [中文全文](research/task-centric-os.zh-CN.md) · [Reproduce the accounting study](benchmark/accounting.md)
+
+In a small C build and test, waited-for children accounted for a median 97.345% of measured coordinator-plus-child CPU time. This is a measurement boundary issue. It does not imply a speedup.
+
 ## First result
 
 In [24 randomized blocks](benchmark/pilot-1.json) of a short synthetic workload, the observation wrapper added a median paired **51.51 ms** over direct execution. Changing CPU affinity beat observation alone in **12 of 24** blocks. We found no consistent advantage here. Test longer lived jobs and isolate launch cost before proposing a rollout.

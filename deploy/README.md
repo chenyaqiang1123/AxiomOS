@@ -33,6 +33,10 @@ The child writes one UTF-8 JSON object per line to the inherited descriptor name
 
 Standard output carries JSON lines. Child output goes to standard error together with diagnostics. Record these separately and redact before sharing. CPU time and resident memory samples may be missing. The launcher returns the child's ordinary exit code or 128 plus signal number for a signaled child when the launcher survives.
 
+## CPU counters
+
+When telemetry is available, cpu_seconds is cumulative process CPU time and waited_children_cpu_seconds is cumulative CPU time propagated from waited-for children. Both fields include user and system time in seconds, at clock-tick resolution. The latter excludes live children and can become visible after the work occurred. Do not add it to a control-group total. Terminal telemetry can be null. Consumers with a strict schema should allow the new field before updating. See [accounting limits](../benchmark/accounting.md).
+
 ## Stop and roll back
 
 1. Compare exit code and workload output to a direct run. Stop on changed results, missing phases, abnormal duration, log blockage or leftover processes.

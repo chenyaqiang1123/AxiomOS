@@ -3,10 +3,19 @@ import os, sys, json, time, subprocess, selectors, argparse
 from lifecycle import Task, Mock, Cgroup, POLICIES
 
 def sample(pid):
+    """Process and reaped-child counters are cumulative, never live subtree usage."""
     try:
-        fields=open_stat(pid)
-        return {'cpu_seconds':(int(fields[11])+int(fields[12]))/os.sysconf('SC_CLK_TCK'), 'rss_bytes':int(fields[21])*os.sysconf('SC_PAGE_SIZE')}
-    except (OSError, ValueError, IndexError): return None
+        fields = open_stat(pid)
+        ticks = os.sysconf('SC_CLK_TCK')
+        # fields[0] is stat field 3 (state). Fields 14..17 are CPU counters.
+        return {
+            'cpu_seconds': (int(fields[11]) + int(fields[12])) / ticks,
+            'waited_children_cpu_seconds': (int(fields[13]) + int(fields[14])) / ticks,
+            'rss_bytes': int(fields[21]) * os.sysconf('SC_PAGE_SIZE'),
+        }
+    except (OSError, ValueError, IndexError):
+        return None
+
 
 def open_stat(pid):
     with open(f'/proc/{pid}/stat') as f: return f.read().rsplit(')',1)[1].split()

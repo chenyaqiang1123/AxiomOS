@@ -1,0 +1,445 @@
+{
+  "protocol": "accounting-1",
+  "seed": 42,
+  "arch": "x86_64",
+  "kernel": "6.18.64",
+  "python": "3.12.16",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "inputs": {
+    "test_policy.c": "cb7723254a2fb07ebae2d1ce5cebdd635088a79d644bb32396596d275c23a6d5",
+    "policy.h": "7cc3c6d66be3e52e52a6211dd5fb773d54dceb1103b7f366818e3d013b2f6af0"
+  },
+  "blocks": [
+    {
+      "build_test": {
+        "self_us": 753,
+        "waited_us": 61331,
+        "elapsed_ns": 65106790
+      },
+      "inline": {
+        "self_us": 48108,
+        "waited_us": 0,
+        "elapsed_ns": 51861750
+      },
+      "forked": {
+        "self_us": 759,
+        "waited_us": 29960,
+        "elapsed_ns": 30595587
+      }
+    },
+    {
+      "build_test": {
+        "self_us": 1002,
+        "waited_us": 68854,
+        "elapsed_ns": 115499111
+      },
+      "forked": {
+        "self_us": 350,
+        "waited_us": 84321,
+        "elapsed_ns": 84680309
+      },
+      "inline": {
+        "self_us": 29397,
+        "waited_us": 0,
+        "elapsed_ns": 29409021
+      }
+    },
+    {
+      "inline": {
+        "self_us": 29602,
+        "waited_us": 0,
+        "elapsed_ns": 29623797
+      },
+      "build_test": {
+        "self_us": 1229,
+        "waited_us": 47304,
+        "elapsed_ns": 65674836
+      },
+      "forked": {
+        "self_us": 392,
+        "waited_us": 39161,
+        "elapsed_ns": 39542341
+      }
+    },
+    {
+      "build_test": {
+        "self_us": 1199,
+        "waited_us": 36472,
+        "elapsed_ns": 65659775
+      },
+      "inline": {
+        "self_us": 40757,
+        "waited_us": 0,
+        "elapsed_ns": 40780754
+      },
+      "forked": {
+        "self_us": 724,
+        "waited_us": 34220,
+        "elapsed_ns": 34866561
+      }
+    },
+    {
+      "inline": {
+        "self_us": 36453,
+        "waited_us": 0,
+        "elapsed_ns": 36467834
+      },
+      "build_test": {
+        "self_us": 942,
+        "waited_us": 31163,
+        "elapsed_ns": 33233982
+      },
+      "forked": {
+        "self_us": 323,
+        "waited_us": 33994,
+        "elapsed_ns": 34302596
+      }
+    },
+    {
+      "inline": {
+        "self_us": 34642,
+        "waited_us": 0,
+        "elapsed_ns": 34659281
+      },
+      "build_test": {
+        "self_us": 1094,
+        "waited_us": 81422,
+        "elapsed_ns": 115679199
+      },
+      "forked": {
+        "self_us": 354,
+        "waited_us": 31639,
+        "elapsed_ns": 31960729
+      }
+    },
+    {
+      "build_test": {
+        "self_us": 873,
+        "waited_us": 32045,
+        "elapsed_ns": 33614287
+      },
+      "inline": {
+        "self_us": 29570,
+        "waited_us": 0,
+        "elapsed_ns": 29581101
+      },
+      "forked": {
+        "self_us": 704,
+        "waited_us": 30190,
+        "elapsed_ns": 30834028
+      }
+    },
+    {
+      "inline": {
+        "self_us": 29257,
+        "waited_us": 0,
+        "elapsed_ns": 29266948
+      },
+      "forked": {
+        "self_us": 937,
+        "waited_us": 44678,
+        "elapsed_ns": 45590418
+      },
+      "build_test": {
+        "self_us": 1065,
+        "waited_us": 39990,
+        "elapsed_ns": 65683796
+      }
+    },
+    {
+      "inline": {
+        "self_us": 29401,
+        "waited_us": 0,
+        "elapsed_ns": 29412072
+      },
+      "build_test": {
+        "self_us": 982,
+        "waited_us": 31124,
+        "elapsed_ns": 33093343
+      },
+      "forked": {
+        "self_us": 615,
+        "waited_us": 32751,
+        "elapsed_ns": 33327550
+      }
+    },
+    {
+      "forked": {
+        "self_us": 326,
+        "waited_us": 32239,
+        "elapsed_ns": 32546181
+      },
+      "build_test": {
+        "self_us": 759,
+        "waited_us": 31984,
+        "elapsed_ns": 32961170
+      },
+      "inline": {
+        "self_us": 31775,
+        "waited_us": 0,
+        "elapsed_ns": 31788284
+      }
+    },
+    {
+      "inline": {
+        "self_us": 30353,
+        "waited_us": 0,
+        "elapsed_ns": 30366679
+      },
+      "forked": {
+        "self_us": 398,
+        "waited_us": 31430,
+        "elapsed_ns": 31788545
+      },
+      "build_test": {
+        "self_us": 836,
+        "waited_us": 29166,
+        "elapsed_ns": 32979741
+      }
+    },
+    {
+      "inline": {
+        "self_us": 30903,
+        "waited_us": 0,
+        "elapsed_ns": 30921848
+      },
+      "forked": {
+        "self_us": 478,
+        "waited_us": 29846,
+        "elapsed_ns": 30293406
+      },
+      "build_test": {
+        "self_us": 929,
+        "waited_us": 29334,
+        "elapsed_ns": 33292183
+      }
+    },
+    {
+      "forked": {
+        "self_us": 556,
+        "waited_us": 31125,
+        "elapsed_ns": 31660471
+      },
+      "build_test": {
+        "self_us": 916,
+        "waited_us": 30360,
+        "elapsed_ns": 33127675
+      },
+      "inline": {
+        "self_us": 29055,
+        "waited_us": 0,
+        "elapsed_ns": 29063548
+      }
+    },
+    {
+      "inline": {
+        "self_us": 28837,
+        "waited_us": 0,
+        "elapsed_ns": 28845596
+      },
+      "forked": {
+        "self_us": 570,
+        "waited_us": 199472,
+        "elapsed_ns": 200167174
+      },
+      "build_test": {
+        "self_us": 888,
+        "waited_us": 31019,
+        "elapsed_ns": 32975325
+      }
+    },
+    {
+      "forked": {
+        "self_us": 333,
+        "waited_us": 31596,
+        "elapsed_ns": 31909815
+      },
+      "inline": {
+        "self_us": 30653,
+        "waited_us": 0,
+        "elapsed_ns": 30665960
+      },
+      "build_test": {
+        "self_us": 1316,
+        "waited_us": 41334,
+        "elapsed_ns": 65721603
+      }
+    },
+    {
+      "build_test": {
+        "self_us": 846,
+        "waited_us": 34903,
+        "elapsed_ns": 67331125
+      },
+      "forked": {
+        "self_us": 343,
+        "waited_us": 53711,
+        "elapsed_ns": 54037833
+      },
+      "inline": {
+        "self_us": 42815,
+        "waited_us": 0,
+        "elapsed_ns": 42829097
+      }
+    },
+    {
+      "build_test": {
+        "self_us": 1045,
+        "waited_us": 38267,
+        "elapsed_ns": 65675174
+      },
+      "inline": {
+        "self_us": 32979,
+        "waited_us": 0,
+        "elapsed_ns": 32998099
+      },
+      "forked": {
+        "self_us": 435,
+        "waited_us": 31208,
+        "elapsed_ns": 31632014
+      }
+    },
+    {
+      "build_test": {
+        "self_us": 1002,
+        "waited_us": 32557,
+        "elapsed_ns": 33334525
+      },
+      "inline": {
+        "self_us": 34677,
+        "waited_us": 0,
+        "elapsed_ns": 34689111
+      },
+      "forked": {
+        "self_us": 595,
+        "waited_us": 31610,
+        "elapsed_ns": 32164991
+      }
+    },
+    {
+      "inline": {
+        "self_us": 34895,
+        "waited_us": 0,
+        "elapsed_ns": 35995668
+      },
+      "build_test": {
+        "self_us": 1851,
+        "waited_us": 30476,
+        "elapsed_ns": 34294150
+      },
+      "forked": {
+        "self_us": 408,
+        "waited_us": 31364,
+        "elapsed_ns": 31757439
+      }
+    },
+    {
+      "forked": {
+        "self_us": 419,
+        "waited_us": 30158,
+        "elapsed_ns": 30465285
+      },
+      "build_test": {
+        "self_us": 1019,
+        "waited_us": 29504,
+        "elapsed_ns": 33116173
+      },
+      "inline": {
+        "self_us": 31416,
+        "waited_us": 0,
+        "elapsed_ns": 31427453
+      }
+    },
+    {
+      "build_test": {
+        "self_us": 842,
+        "waited_us": 44004,
+        "elapsed_ns": 65247693
+      },
+      "forked": {
+        "self_us": 535,
+        "waited_us": 30786,
+        "elapsed_ns": 31295859
+      },
+      "inline": {
+        "self_us": 30767,
+        "waited_us": 0,
+        "elapsed_ns": 30775801
+      }
+    },
+    {
+      "forked": {
+        "self_us": 607,
+        "waited_us": 30319,
+        "elapsed_ns": 30893727
+      },
+      "build_test": {
+        "self_us": 819,
+        "waited_us": 32595,
+        "elapsed_ns": 33168510
+      },
+      "inline": {
+        "self_us": 31767,
+        "waited_us": 0,
+        "elapsed_ns": 31778310
+      }
+    },
+    {
+      "build_test": {
+        "self_us": 649,
+        "waited_us": 29182,
+        "elapsed_ns": 32868648
+      },
+      "forked": {
+        "self_us": 329,
+        "waited_us": 33605,
+        "elapsed_ns": 33898796
+      },
+      "inline": {
+        "self_us": 33722,
+        "waited_us": 0,
+        "elapsed_ns": 33734014
+      }
+    },
+    {
+      "build_test": {
+        "self_us": 810,
+        "waited_us": 30708,
+        "elapsed_ns": 32865202
+      },
+      "inline": {
+        "self_us": 32071,
+        "waited_us": 0,
+        "elapsed_ns": 32081758
+      },
+      "forked": {
+        "self_us": 444,
+        "waited_us": 29473,
+        "elapsed_ns": 29931467
+      }
+    }
+  ],
+  "summary": {
+    "inline": {
+      "median_self_us": 31591.5,
+      "median_waited_us": 0.0,
+      "median_waited_pct": 0.0,
+      "min_waited_pct": 0.0,
+      "max_waited_pct": 0.0
+    },
+    "forked": {
+      "median_self_us": 439.5,
+      "median_waited_us": 31603.0,
+      "median_waited_pct": 98.627,
+      "min_waited_pct": 97.529,
+      "max_waited_pct": 99.715
+    },
+    "build_test": {
+      "median_self_us": 935.5,
+      "median_waited_us": 32301.0,
+      "median_waited_pct": 97.345,
+      "min_waited_pct": 94.274,
+      "max_waited_pct": 98.787
+    }
+  }
+}
