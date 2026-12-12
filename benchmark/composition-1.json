@@ -1,0 +1,151 @@
+{
+  "protocol": "composition-1",
+  "seed": 42,
+  "python": "3.12.16",
+  "arch": "x86_64",
+  "kernel": "6.18.64",
+  "artifacts": {
+    "events": {
+      "bytes": 7508,
+      "sha256": "585fe4a582432aa7c6515d9d7fe1b15176205b147e5b693bced70c3b034a5a4f",
+      "files": [
+        "LICENSE",
+        "__main__.py",
+        "axiom_core.py",
+        "selection.py"
+      ],
+      "core_sha256": "3a8d9f210a6229c220e59d6b99b9a864cc1dd3c823f887114f7d595b77ccf729"
+    },
+    "process": {
+      "bytes": 8392,
+      "sha256": "0336360dacf9e8508434824e5b91164082130f19307f90362fcc79ae0f54284d",
+      "files": [
+        "LICENSE",
+        "__main__.py",
+        "axiom_core.py",
+        "axiom_proc.py",
+        "selection.py"
+      ],
+      "core_sha256": "3a8d9f210a6229c220e59d6b99b9a864cc1dd3c823f887114f7d595b77ccf729"
+    },
+    "diagnostic": {
+      "bytes": 8889,
+      "sha256": "a345d8537e80a9b2fc6bcaa1030b184e777814d4f1ab327b3e6364876b718cec",
+      "files": [
+        "LICENSE",
+        "__main__.py",
+        "axiom_core.py",
+        "axiom_proc.py",
+        "axiom_sched.py",
+        "selection.py"
+      ],
+      "core_sha256": "3a8d9f210a6229c220e59d6b99b9a864cc1dd3c823f887114f7d595b77ccf729"
+    },
+    "portable": {
+      "bytes": 8889,
+      "sha256": "a0704c439f625706e0eef15856e8d56f12bc70e0b45edd6940a5f87e5c1be577",
+      "files": [
+        "LICENSE",
+        "__main__.py",
+        "axiom_core.py",
+        "axiom_proc.py",
+        "axiom_sched.py",
+        "selection.py"
+      ],
+      "core_sha256": "3a8d9f210a6229c220e59d6b99b9a864cc1dd3c823f887114f7d595b77ccf729"
+    }
+  },
+  "blocks_ns": [
+    {
+      "direct": 66863807,
+      "portable": 100533212,
+      "process": 105481773,
+      "events": 116229802,
+      "diagnostic": 96794906
+    },
+    {
+      "events": 98412372,
+      "portable": 102163819,
+      "process": 99594306,
+      "direct": 63449017,
+      "diagnostic": 100839301
+    },
+    {
+      "portable": 97602779,
+      "diagnostic": 96806345,
+      "direct": 84120200,
+      "process": 102715391,
+      "events": 97114758
+    },
+    {
+      "events": 99015903,
+      "portable": 104506942,
+      "process": 97666186,
+      "direct": 64044489,
+      "diagnostic": 106260103
+    },
+    {
+      "portable": 97724883,
+      "diagnostic": 100119493,
+      "direct": 63827896,
+      "events": 97331246,
+      "process": 101378210
+    },
+    {
+      "direct": 62816814,
+      "events": 98143976,
+      "process": 106395930,
+      "diagnostic": 99051318,
+      "portable": 99280934
+    },
+    {
+      "process": 106121315,
+      "events": 98040865,
+      "direct": 63183096,
+      "diagnostic": 97860588,
+      "portable": 96599383
+    },
+    {
+      "direct": 63120605,
+      "diagnostic": 98693418,
+      "portable": 99934547,
+      "events": 98083650,
+      "process": 103804880
+    },
+    {
+      "portable": 105018011,
+      "process": 101725466,
+      "direct": 63625594,
+      "events": 99011104,
+      "diagnostic": 97422445
+    },
+    {
+      "diagnostic": 106652886,
+      "direct": 63639243,
+      "process": 104086266,
+      "events": 106385011,
+      "portable": 100575882
+    },
+    {
+      "portable": 97356969,
+      "events": 97328035,
+      "process": 99427599,
+      "direct": 62492776,
+      "diagnostic": 97016046
+    },
+    {
+      "events": 99734328,
+      "process": 98594368,
+      "direct": 65689350,
+      "diagnostic": 105231651,
+      "portable": 100522727
+    }
+  ],
+  "median_ms": {
+    "direct": 63.632,
+    "events": 98.278,
+    "process": 102.22,
+    "diagnostic": 98.872,
+    "portable": 100.229
+  }
+}

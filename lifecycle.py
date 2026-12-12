@@ -2,6 +2,8 @@
 import os, json, time, subprocess, argparse, sys
 from pathlib import Path
 from dataclasses import dataclass
+from axiom_core import Lifecycle
+
 
 @dataclass(frozen=True)
 class Policy:
@@ -9,6 +11,11 @@ class Policy:
     quota: str
 
 POLICIES = {'plan':Policy(100,'max 100000'), 'compile':Policy(200,'max 100000'), 'test':Policy(150,'max 100000'), 'wait':Policy(20,'20000 100000')}
+
+class Task(Lifecycle):
+    def __init__(self, backend, emit):
+        super().__init__(backend, emit, POLICIES)
+
 
 class Cgroup:
     def __init__(self, parent, name):
@@ -40,17 +47,6 @@ class Mock:
     def apply(self,p):
         self.state={'cpu.weight':str(p.weight),'cpu.max':p.quota}; return dict(self.state)
     def close(self): pass
-
-class Task:
-    def __init__(self,backend,emit):
-        self.backend=backend; self.emit=emit; self.phase='created'; self.seq=0
-    def event(self,phase):
-        if self.phase in ('done','failed'): raise ValueError('terminal task')
-        if phase not in POLICIES and phase not in ('done','failed'): raise ValueError('invalid phase')
-        if self.phase=='created' and phase not in POLICIES: raise ValueError('task not started')
-        applied=self.backend.apply(POLICIES[phase]) if phase in POLICIES else {}
-        self.phase=phase; self.seq+=1
-        self.emit({'seq':self.seq,'phase':phase,'monotonic_ns':time.monotonic_ns(),'backend':type(self.backend).__name__,'applied':applied})
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--cgroup-parent'); p.add_argument('--mock',action='store_true'); p.add_argument('--phases',default='plan,compile,test,wait'); p.add_argument('--interval',type=float,default=.2); p.add_argument('command',nargs=argparse.REMAINDER); a=p.parse_args()

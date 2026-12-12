@@ -1,18 +1,64 @@
-"""Entrypoint for the observation-only zipapp."""
+"""Entrypoint for a composed observation-only zipapp."""
 import json
 import os
 import sys
 
-from runtime import Observe, run
+from axiom_core import Observe, supervise
+
+
+class MissingCounter(RuntimeError):
+    pass
+
+
+def compose(profile):
+    selected = set(profile['required'] + profile['optional'])
+    readers = {}
+    if 'process' in selected:
+        from axiom_proc import process_sample
+        readers['process'] = process_sample
+    if 'leader' in selected:
+        from axiom_sched import thread_sched_cpu_ns
+        readers['leader'] = thread_sched_cpu_ns
+
+    def collect(pid, initial):
+        if not readers:
+            return None
+        data = {}
+        missing = []
+        for key, reader in readers.items():
+            value = reader(pid)
+            if value is None:
+                missing.append(key)
+            if key == 'leader':
+                data['leader_sched_cpu_ns'] = value
+            elif value is not None:
+                data.update(value)
+        if initial:
+            unavailable = set(missing).intersection(profile['required'])
+            if unavailable:
+                raise MissingCounter(', '.join(sorted(unavailable)))
+        if missing:
+            data['unavailable'] = missing
+        return data
+
+    return collect
 
 
 def main():
+    from selection import PROFILE
+    if sys.argv[1:] == ['--describe']:
+        print(json.dumps(PROFILE, sort_keys=True))
+        return 0
     if len(sys.argv) < 3 or sys.argv[1] != '--':
         sys.exit('usage: python3 -I observe.pyz -- COMMAND [ARG ...]')
     if os.geteuid() == 0:
         sys.exit('use an unprivileged account')
-    rc = run(sys.argv[2:], Observe(),
-             lambda event: print(json.dumps(event), flush=True))
+    try:
+        rc = supervise(sys.argv[2:], Observe(),
+                       lambda event: print(json.dumps(event), flush=True), compose(PROFILE))
+    except MissingCounter as error:
+        print(f'required counter unavailable: {error}', file=sys.stderr)
+        return 78
     return rc if rc >= 0 else 128 - rc
 
 

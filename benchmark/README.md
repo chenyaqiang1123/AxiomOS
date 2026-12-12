@@ -1,5 +1,7 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[Fourth study: composable observation packages and matched pruning](composition.md)
+
 [Third study: observation windows and shared workers](windows.md)
 
 [Second study: CPU accounting across process boundaries](accounting.md)

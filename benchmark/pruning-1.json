@@ -1,0 +1,108 @@
+{
+  "protocol": "pruning-1",
+  "seed": 42,
+  "bytes": {
+    "trimmed": 7508,
+    "retained": 8870
+  },
+  "blocks_ns": [
+    {
+      "trimmed": 107670533,
+      "retained": 113575360
+    },
+    {
+      "retained": 96682134,
+      "trimmed": 104043544
+    },
+    {
+      "trimmed": 111188295,
+      "retained": 105668682
+    },
+    {
+      "trimmed": 95416998,
+      "retained": 97773806
+    },
+    {
+      "retained": 100028430,
+      "trimmed": 96477915
+    },
+    {
+      "trimmed": 98797189,
+      "retained": 101097742
+    },
+    {
+      "trimmed": 104314023,
+      "retained": 100758974
+    },
+    {
+      "trimmed": 99598932,
+      "retained": 102816765
+    },
+    {
+      "retained": 105043340,
+      "trimmed": 104731300
+    },
+    {
+      "retained": 98013790,
+      "trimmed": 99589610
+    },
+    {
+      "trimmed": 101984168,
+      "retained": 98593521
+    },
+    {
+      "retained": 99981167,
+      "trimmed": 97554048
+    },
+    {
+      "retained": 100419864,
+      "trimmed": 104875060
+    },
+    {
+      "trimmed": 99063468,
+      "retained": 98033661
+    },
+    {
+      "trimmed": 101294682,
+      "retained": 101171941
+    },
+    {
+      "retained": 97891687,
+      "trimmed": 100626794
+    },
+    {
+      "retained": 101463446,
+      "trimmed": 103486974
+    },
+    {
+      "retained": 101520080,
+      "trimmed": 99150002
+    },
+    {
+      "retained": 98252028,
+      "trimmed": 100960730
+    },
+    {
+      "retained": 102741224,
+      "trimmed": 99610474
+    },
+    {
+      "retained": 102753058,
+      "trimmed": 106955160
+    },
+    {
+      "trimmed": 99947385,
+      "retained": 99538901
+    },
+    {
+      "trimmed": 115582376,
+      "retained": 103187622
+    },
+    {
+      "retained": 104724585,
+      "trimmed": 108759480
+    }
+  ],
+  "trimmed_faster": 9,
+  "median_paired_delta_ms": 1.3028135
+}

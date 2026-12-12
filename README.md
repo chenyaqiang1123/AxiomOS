@@ -8,6 +8,12 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Research paper 03
+
+[Composable OS architecture](research/composable-os.md) · [中文全文](research/composable-os.zh-CN.md) · [Build profiles](deploy/README.md) · [Measurements](benchmark/composition.md)
+
+Build one observation launcher with different collectors and failure policies. Smaller artifacts did not show a consistent launch-time advantage.
+
 ## Research paper 02
 
 [Execution state and resource attribution](research/execution-state.md) · [中文全文](research/execution-state.zh-CN.md) · [Experiment and offline tool](benchmark/windows.md)

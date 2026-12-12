@@ -2,6 +2,12 @@
 
 **Status** — working hypotheses for review. The first pilot measures cost. The central hypothesis is open.
 
+## Working paper 03
+
+[中文全文](composable-os.zh-CN.md) · [English brief](composable-os.md) · [Composition protocol](../benchmark/composition.md)
+
+构建产物、启动准入与运行期缺失处理分别验证。当前未验证独立系统镜像、异构设备或跨节点迁移。
+
 ## Working paper 02
 
 [中文全文](execution-state.zh-CN.md) · [English brief](execution-state.md) · [Window experiment](../benchmark/windows.md)

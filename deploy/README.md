@@ -25,7 +25,31 @@ print('observation check passed')
 PY
 ```
 
-The SHA-256 digest detects changes relative to a trusted build record. It is not a publisher signature. The launcher bundles the controller, runtime and MIT license. Supply the workload and its dependencies separately. The demo imports runtime.py from the checkout. The build requires a new output path. Root execution is refused. There is no network listener or backend selector in this entry point.
+The SHA-256 digest detects changes relative to a trusted build record. It is not a publisher signature. The launcher bundles the observation entry point, lifecycle core, selected collectors, profile and MIT license. Supply the workload and its dependencies separately. The demo imports runtime.py from the checkout. The build requires a new output path. Root execution is refused. There is no network listener or backend selector in this entry point.
+
+## Choose a build profile
+
+The default is portable. Only trusted workloads in a supervised lab are supported.
+
+| File in [profiles](profiles) | Process stat | Leader schedstat |
+|---|---|---|
+| events.json | excluded | excluded |
+| process.json | required | excluded |
+| diagnostic.json | required | required |
+| portable.json | optional | optional |
+
+```sh
+stage=$(mktemp -d)
+python3 deploy/build.py --profile deploy/profiles/process.json "$stage/process.pyz"
+python3 -I "$stage/process.pyz" --describe
+python3 -I "$stage/process.pyz" -- python3 demo_runtime.py
+```
+
+Version 1 accepts exactly version, required and optional. The last two fields are disjoint lists containing process or leader. Unknown names, duplicates and extra keys are rejected. Excluded modules are absent. The observation artifacts omit control backends. The source CLI remains separate and still defaults to affinity.
+
+The descriptor reports configuration only. On initial plan the launcher reads counters from the bootstrap child before releasing the workload. A missing required reading stops the launch with exit code 78 and a diagnostic on stderr. A workload can also exit 78, so inspect the message and stream. Optional gaps appear under telemetry.unavailable. Later loss after launch is also reported as unavailable, including for initially required collectors. The launcher does not terminate a running job solely for a lost sample. An event-only package and terminal events emit null telemetry. The bootstrap check cannot predict permissions after exec or guarantee continuous visibility.
+
+Roll out by keeping each artifact and trusted digest under a separate path. Switch new jobs only. To undo a change, restore the previous command path or run directly. No hot replacement is implemented. See the [measurement protocol](../benchmark/composition.md).
 
 ## Event contract
 

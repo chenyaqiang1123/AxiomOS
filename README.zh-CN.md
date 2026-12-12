@@ -6,6 +6,12 @@
 
 以编码智能体为例。编译时可能有多个子进程争抢 CPU，等待远程模型时主线程可能已经休眠。两者都可以上报阶段，但只有当系统能据此采取有效动作，且收益足以覆盖上报和控制成本时，这些信息才值得使用。
 
+## 研究工作论文 03
+
+[面向异构计算与智能任务的可组合式操作系统架构](research/composable-os.zh-CN.md) · [英文摘要](research/composable-os.md) · [实验数据](benchmark/composition.md) · [构建配置](deploy/profiles)
+
+四种观察包共用同一生命周期核心。构建时选择采集器，启动时核对必需能力。当前只验证了 Linux 用户态观察组件的组合。
+
 ## 研究工作论文 02
 
 [面向智能任务的执行状态与资源归属模型](research/execution-state.zh-CN.md) · [英文摘要](research/execution-state.md) · [实验与核算工具](benchmark/windows.md)
