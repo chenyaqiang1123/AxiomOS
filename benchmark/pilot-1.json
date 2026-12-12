@@ -1,0 +1,140 @@
+{
+  "protocol": "pilot-1",
+  "seed": 42,
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "python": "3.12.16",
+  "allowed_cpus": 9,
+  "blocks_ns": [
+    {
+      "affinity": 233878308,
+      "direct": 145153106,
+      "observe": 190711202
+    },
+    {
+      "affinity": 188912760,
+      "observe": 192973609,
+      "direct": 137777575
+    },
+    {
+      "direct": 136858355,
+      "affinity": 182519881,
+      "observe": 182428722
+    },
+    {
+      "affinity": 198243428,
+      "direct": 138764514,
+      "observe": 191117274
+    },
+    {
+      "direct": 154617771,
+      "affinity": 206700748,
+      "observe": 227076129
+    },
+    {
+      "direct": 142890787,
+      "affinity": 189912951,
+      "observe": 191972776
+    },
+    {
+      "affinity": 189053473,
+      "direct": 146263999,
+      "observe": 184062678
+    },
+    {
+      "direct": 139067797,
+      "observe": 187025273,
+      "affinity": 182429500
+    },
+    {
+      "direct": 154049339,
+      "affinity": 181998125,
+      "observe": 184064909
+    },
+    {
+      "observe": 186609526,
+      "affinity": 191073496,
+      "direct": 143032822
+    },
+    {
+      "direct": 141459212,
+      "observe": 192151079,
+      "affinity": 191434898
+    },
+    {
+      "direct": 140805579,
+      "observe": 208016844,
+      "affinity": 202288569
+    },
+    {
+      "observe": 193288555,
+      "affinity": 233399937,
+      "direct": 133466535
+    },
+    {
+      "direct": 147060885,
+      "observe": 183436351,
+      "affinity": 197410816
+    },
+    {
+      "observe": 183923076,
+      "direct": 146584262,
+      "affinity": 188009484
+    },
+    {
+      "affinity": 200408742,
+      "observe": 205793050,
+      "direct": 153465105
+    },
+    {
+      "affinity": 208773179,
+      "direct": 139904229,
+      "observe": 192272298
+    },
+    {
+      "affinity": 192126059,
+      "direct": 133560731,
+      "observe": 183188540
+    },
+    {
+      "direct": 135431005,
+      "affinity": 192366457,
+      "observe": 202469759
+    },
+    {
+      "observe": 202980136,
+      "affinity": 201246081,
+      "direct": 136506439
+    },
+    {
+      "affinity": 189793856,
+      "observe": 183156087,
+      "direct": 134092638
+    },
+    {
+      "observe": 190734319,
+      "affinity": 195749802,
+      "direct": 132406770
+    },
+    {
+      "affinity": 182591931,
+      "observe": 193040611,
+      "direct": 136635483
+    },
+    {
+      "affinity": 193043015,
+      "direct": 139833819,
+      "observe": 204835259
+    }
+  ],
+  "median_ms": {
+    "direct": 139.869024,
+    "observe": 191.545025,
+    "affinity": 192.246258
+  },
+  "paired_median_delta_ms": {
+    "observe_minus_direct": 51.509906,
+    "affinity_minus_observe": -0.312511,
+    "affinity_minus_direct": 51.609081
+  }
+}

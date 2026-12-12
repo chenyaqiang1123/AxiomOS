@@ -11,6 +11,18 @@ def sample(pid):
 def open_stat(pid):
     with open(f'/proc/{pid}/stat') as f: return f.read().rsplit(')',1)[1].split()
 
+class Observe:
+    """Record cooperative events without changing resource controls."""
+    def attach(self, pid):
+        pass
+
+    def apply(self, policy):
+        return {}
+
+    def close(self):
+        pass
+
+
 class Affinity:
     """Reversible CPU placement for the managed main thread only."""
     def attach(self,pid):
@@ -58,9 +70,23 @@ def run(cmd,backend,emit):
         backend.close()
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--backend',choices=['mock','affinity','cgroup'],default='affinity'); p.add_argument('--cgroup-parent'); p.add_argument('command',nargs=argparse.REMAINDER); a=p.parse_args(); cmd=a.command
-    if cmd[:1]==['--']: cmd=cmd[1:]
-    if not cmd or (a.backend=='cgroup' and not a.cgroup_parent): p.error('missing command or cgroup parent')
-    b=Mock() if a.backend=='mock' else Affinity() if a.backend=='affinity' else Cgroup(a.cgroup_parent,'task')
-    return run(cmd,b,lambda e:print(json.dumps(e),flush=True))
-if __name__=='__main__': raise SystemExit(main())
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--backend', choices=['observe', 'mock', 'affinity', 'cgroup'],
+                   default='affinity', help='default: affinity; use observe for telemetry only')
+    p.add_argument('--cgroup-parent')
+    p.add_argument('command', nargs=argparse.REMAINDER)
+    a = p.parse_args()
+    cmd = a.command
+    if cmd[:1] == ['--']:
+        cmd = cmd[1:]
+    if not cmd or (a.backend == 'cgroup' and not a.cgroup_parent):
+        p.error('missing command or cgroup parent')
+    if a.backend == 'cgroup':
+        backend = Cgroup(a.cgroup_parent, 'task')
+    else:
+        backend = {'mock': Mock, 'affinity': Affinity, 'observe': Observe}[a.backend]()
+    return run(cmd, backend, lambda event: print(json.dumps(event), flush=True))
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

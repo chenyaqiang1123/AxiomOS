@@ -1,0 +1,33 @@
+# Research program v0.1 · 研究计划
+
+**Status** — working hypotheses for review. The first pilot measures cost. The central hypothesis is open.
+
+## Position paper abstract
+
+An operating system can observe runnable threads and queues but may lack early information about a task's next resource demand. We study whether a cooperative phase label improves decisions beyond recent system measurements. We separate predictive information, control effectiveness and end-to-end cost. A first single-host pilot measures the cost of a Python wrapper and a main-thread affinity policy. We invite replications on both x86-64 and Arm64 and counterexamples where phases add no value.
+
+## RFC 001 · 阶段信息的增量价值
+
+研究对象是一次任务从提交到完成的全过程。上层智能体决定做什么，节点控制器仅在授权范围内执行资源策略。当前接口只有一个阶段标签。自然语言、模型隐状态和集群调度不进入本轮实验。
+
+设 X 为决策时刻之前可见的 CPU 利用率、运行队列和历史采样，P 为当时已到达的阶段标签，Y 为未来 100 毫秒的任务 CPU 时间。先比较预测误差，再看采取动作的实际结果。窗口 100 毫秒是候选设计，另测 10 毫秒和 1 秒。
+
+| 编号 | 可检验假设 | 对照与反例 | 否定或收窄条件 |
+|---|---|---|---|
+| H1 信息 | 加入 P 后能够更准确预测 Y | 相同模型和预算，对比 X、X+P、X+打乱标签。按项目划分训练与测试 | 留出项目平均绝对误差未改善，或打乱标签同样有效 |
+| H2 控制 | 在固定核数和负载下，按阶段调整比仅靠 X 的控制提高按时成功率 | 保持执行器一致，比较默认 Linux、静态配置、X 策略、X+P 策略 | 计入接入成本后无净收益，或同机邻居受损超过预设上限 |
+| H3 时效 | 延迟和错误标签会缩小可获益范围 | 逐级注入晚到、漏报、错误标签。休眠线程作为负对照 | 收益在真实延迟范围内消失时，收窄适用范围或停止控制 |
+
+**关键反例**：一个阻塞等待的线程本来就不消耗可观的 CPU。缩小其亲和性掩码不会自动释放一颗独占核心。编译子进程还可能独立运行。必须同时测任务树和邻居，才能判断整机收益。
+
+## Proposed next experiment · 待预注册
+
+1. 固定编译项目版本、工具链、缓存状态和机器配额。增加真实编译与测试回放、可控远程等待、同机延迟敏感服务。至少分别报告单任务与并发争用场景。
+2. 先做直接执行、空包装、只传事件、事件加采样的消融实验，分离解释器启动、事件与退出等待。增加常驻进程对照。当前脚本尚未实现这些消融。
+3. 独立预实验估算方差。采集正式数据前锁定任务截止时间、邻居尾延迟上限、实际最小收益、样本量及停止条件。以主机和负载分层，以独立批次为重采样单位报告配对差和 95% 置信区间。
+4. 主指标为按时成功任务数除以全部提交数。失败与超时计入分母。另报 CPU 秒/成功任务、延迟分布、邻居 P99、丢失事件及残留进程。验证输出一致性。
+5. 若预先约定的净收益下界未达标，保持只观测或直接运行。若 H1 成立而 H2 不成立，保留观测研究并重新评估执行器。
+
+## Open review
+
+Can a cheaper OS-only signal predict the same transition? Which real tasks produce useful labels early enough? Submit a [replication](../CONTRIBUTING.md) including negative outcomes. See [related work](../REFERENCES.md) and the [pilot](../benchmark/README.md). No priority or novelty claim is made.

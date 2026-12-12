@@ -1,0 +1,29 @@
+# Pilot 1 · cost of cooperative phase reporting
+
+**Question.** How much end-to-end time does a short fixed job spend in each launch configuration? This exploratory pilot cannot establish the value of phase information over OS counters.
+
+Run from the repository root on an isolated Linux host with at least two allowed CPUs, Python 3.12 and permission to set your own child's affinity.
+
+```sh
+python3 -m benchmark.pilot --blocks 24 --seed 42 > replication.json
+```
+
+## Protocol
+
+One untimed warm-up per arm, then 24 blocks with one run per arm in seeded random order. Each run launches a fresh process. Wall time uses the monotonic clock around subprocess invocation through return, including startup, IPC, log capture and exit. All arms import the same workload modules and perform three sets of 5,000 SHA-256 calls on 5,000 bytes with a 50 ms blocking sleep after set two. Names such as compile are synthetic labels.
+
+| Arm | Behavior | Median elapsed (ms) |
+|---|---|---:|
+| direct | Workload alone, event reporting disabled | 139.87 |
+| observe | Wrapper, phase messages, sampling, JSON output, no control writes | 191.55 |
+| affinity | Same wrapper plus main-thread CPU placement | 192.25 |
+
+[Raw result](pilot-1.json) · Linux 6.18.64, x86-64, Python 3.12.16, nine allowed logical CPUs. CPU quota, frequency, host contention and virtualization were uncontrolled. Each object in blocks_ns is one block in execution order, measured in nanoseconds. The result stores no command arguments or identifiers.
+
+Subtract within each block, then take the median. Observe minus direct was **+51.51 ms**, affinity minus observe **−0.31 ms**, affinity minus direct **+51.61 ms**. Both wrapped arms were slower than direct in all 24 blocks. Affinity was faster than observation in 12. Medians of differences need not equal differences of medians.
+
+## Limits
+
+This compares whole programs. It cannot attribute 51.51 ms to a particular syscall, scheduler, sampling step or polling interval. A received event does not prove timely application. The pilot does not measure tail latency, energy, throughput or behavior of a real agent. An incomplete stream, failed process, mask mismatch or timeout aborts the run. Retain the failure report when replicating. Never discard failures to produce a clean series.
+
+The script exercises the source CLI. The [packaged launcher](../deploy/README.md) is tested separately. See the [planned controls](../research/README.md) before interpreting this as a scheduling comparison.

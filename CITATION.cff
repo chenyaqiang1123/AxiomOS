@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite AxiomOS with the exact Git commit and the experiment protocol used."
+title: "AxiomOS: Phase-aware resource management for AI agent workloads on Linux"
+type: software
+authors:
+  - name: "AxiomOS contributors"
+repository-code: "https://github.com/chenyaqiang1123/AxiomOS"
+abstract: "Experimental Linux tools and open research protocols for studying the cost and utility of cooperative task-phase information."
+keywords:
+  - operating systems
+  - resource management
+  - scheduling
+  - reproducibility

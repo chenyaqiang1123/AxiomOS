@@ -1,33 +1,39 @@
-# AxiomOS v0.3.0
+# AxiomOS
 
-AxiomOS explores how Linux can adapt CPU allocation as an AI agent moves between planning, compiling, testing and waiting. The Python runtime listens for phase changes and adjusts CPU affinity. The experimental BPF scheduler is separate and has not been loaded or verified in the kernel.
+**Can Linux make better resource decisions when an AI agent reports its current phase?**
 
-## Quick start on Linux
+[简体中文](README.zh-CN.md) · [Research](research/README.md) · [Reproduce the pilot](benchmark/README.md) · [Deployment lab](deploy/README.md) · [Roadmap](ROADMAP.md) · [Citation](CITATION.cff)
 
-Use Python 3, Make and a C11 compiler. Run the demo with trusted workloads only.
+AxiomOS is an open systems research project and a Linux prototype. The agent chooses the work. A local controller receives a small phase label such as `compile` or `wait` and can sample the process or change a CPU control. We want to learn when this extra information is worth collecting.
+
+**Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
+
+## First result
+
+In [24 randomized blocks](benchmark/pilot-1.json) of a short synthetic workload, the observation wrapper added a median paired **51.51 ms** over direct execution. Changing CPU affinity beat observation alone in **12 of 24** blocks. We found no consistent advantage here. Test longer lived jobs and isolate launch cost before proposing a rollout.
+
+## Try it on Linux
+
+Use an ordinary account, Python 3.12 (tested), Make and a C11 compiler. Only run trusted commands. The packaged entry point accepts observation only. The legacy source CLI still defaults to affinity.
 
 ```sh
-python3 runtime.py -- python3 demo_runtime.py
-python3 -m unittest -v
-make -C kernel test
+python3 deploy/build.py observe.pyz
+python3 -I observe.pyz -- python3 demo_runtime.py
+make check
+python3 -m benchmark.pilot --blocks 24 --seed 42 > replication.json
 ```
 
-## License
+The build refuses to overwrite an existing file. The pilot deliberately changes the test child's CPU affinity. Read [lab requirements and rollback](deploy/README.md) before integration.
 
-[MIT](LICENSE) applies to all files except [kernel/axiom.bpf.c](kernel/axiom.bpf.c), which retains [GPL-2.0](kernel/COPYING).
+## What runs today
 
-## v0.1.0 lifecycle prototype
-Userspace prototype, not a bootable OS. Python 3 on Linux. Previous CLI retained in axiomos.py.
+| Path | Effect | Boundary |
+|---|---|---|
+| observe | Reports phases, CPU time and resident memory | Cooperative events can be lost on exit |
+| affinity | Narrows the main thread to one allowed CPU during wait | Other phases restore the initial mask |
+| cgroup v2 | Experimental CPU weight and quota writes | Writable delegation and cleanup still need testing |
+| sched_ext | C policy tests and BPF source | No loader or runtime map integration |
 
-`python lifecycle.py --mock --interval .1 -- sleep 1` runs a real child with simulated resource writes. JSONL output is the audit stream. Phase events are currently driven by a timer, not an external Agent Runtime. Task.event is the in-process event API; there is no network API yet.
+[Historical CLI notes](docs/history.md) · [Contributions and replication](CONTRIBUTING.md) · [Security limits](SECURITY.md) · [Research background](REFERENCES.md)
 
-`python lifecycle.py --cgroup-parent /path/to/delegated/cgroup -- sleep 2` uses real cgroup v2 CPU controls. Requires a writable delegated parent with cpu controller enabled for children. Do not run against an arbitrary system cgroup. The workload must not leave descendants running; cleanup otherwise fails visibly. Two control writes are not atomic; rollback is best effort. CPU weight is relative; quota is a cap, not a reservation. Current environment has read-only cgroup mount; real backend not integration-tested. Policies are illustrative, not tuned. No SchedCP/eBPFOS/sched_ext integration yet. Backend contract: attach(pid), apply(Policy) returning observed settings, close(). Future adapters require separate validation. No AI-generated privileged code is executed.
-
-`python -m unittest -v` runs tests. TEST_RESULTS.txt and DEMO.jsonl record current execution.
-
-## v0.2.0: cooperative runtime events
-Run `python3 runtime.py -- python3 demo_runtime.py` and `python3 -m unittest -v`.
-Applications import `runtime.notify` to report plan/compile/test/wait over an inherited private pipe. The affinity backend changes only the managed main thread's allowed CPUs, restoring the original mask outside wait. This is not CPU reservation or a custom scheduler. Events are cooperative, not authenticated against descendants; no acknowledgement or delivery guarantee at process exit. Telemetry samples cumulative process CPU time and RSS at events; no final sample after exit. cgroup backend remains unverified on a writable delegated hierarchy. `python3 sched_probe.py` probes sched_ext visibility only; no sched_ext loader or algorithm is implemented. SchedCP/eBPFOS integration and comparative performance benchmarks remain future work. Not a bootable OS. Use trusted workloads only; no process-tree containment guarantee.
-
-## v0.3.0 experimental kernel execution plane
-See kernel/README.md. Added shared C slice policy, experimental sched_ext BPF enqueue source, and phase-map encoding. The existing runtime remains unchanged and does not write the BPF map. No BPF loader, kernel image, SchedCP or eBPFOS integration has been completed. Run `make -C kernel test` and `python3 -m unittest -v` for host tests.
+Code and documentation use [MIT](LICENSE) except [kernel/axiom.bpf.c](kernel/axiom.bpf.c), which retains [GPL-2.0](kernel/COPYING). Cite the exact commit. This project has no assigned DOI or peer-reviewed results in this snapshot.
