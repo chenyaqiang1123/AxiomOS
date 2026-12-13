@@ -51,3 +51,15 @@ class TreeWindow(unittest.TestCase):
             series = [row['start'], *row['samples'], row['unreaped'], row['reaped']]
             self.assertTrue(all(a[0] < b[0] for a, b in zip(series, series[1:])))
             self.assertTrue(all(p[3] == series[0][3] for p in series[:-1]))
+
+    def test_cleanup_does_not_mask_timeout(self):
+        from benchmark.tree_window import cleanup_group
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            primary = TimeoutError('compile stalled')
+            with patch.object(Path, 'read_text', side_effect=['populated 1', 'populated 0']), \
+                 patch.object(Path, 'write_text') as write, \
+                 patch.object(Path, 'rmdir', side_effect=OSError('busy')):
+                cleanup_group(target, primary)
+                write.assert_called_once_with('1')
+                self.assertIn('busy', primary.__notes__[0])

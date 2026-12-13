@@ -111,6 +111,23 @@ def measure(proc, group):
     return dict(start=first, samples=points, unreaped=held, reaped=last)
 
 
+def cleanup_group(group, primary):
+    """Only terminate members of the disposable group created by this trial."""
+    try:
+        def populated():
+            return dict(line.split() for line in (group / 'cgroup.events').read_text().splitlines())['populated'] == '1'
+        if primary is not None and populated():
+            (group / 'cgroup.kill').write_text('1')
+        deadline = time.monotonic() + 2
+        while populated() and time.monotonic() < deadline:
+            time.sleep(.01)
+        group.rmdir()
+    except Exception as cleanup:
+        if primary is None:
+            raise
+        primary.add_note(f'group cleanup failed: {cleanup}')
+
+
 def trial(parent):
     group = parent / ('axiom-' + uuid.uuid4().hex)
     group.mkdir()
@@ -124,7 +141,7 @@ def trial(parent):
                     proc.kill()
                     proc.wait()
     finally:
-        group.rmdir()
+        cleanup_group(group, sys.exception())
 
 
 def check(row):

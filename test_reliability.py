@@ -128,6 +128,61 @@ os._exit(0)""", '--exit-mode', mode).stdout)
             os.close(r)
             os.close(w)
 
+    @unittest.skipUnless(hasattr(os, 'pidfd_open'), 'needs pidfd')
+    def test_simultaneous_exit_and_pipe(self):
+        r, w = os.pipe()
+        try:
+            with subprocess.Popen([sys.executable, '-c', 'import os; os.read(0, 1)'],
+                                  stdin=subprocess.PIPE) as proc:
+                with exit_watch(proc, r, 'auto') as watch:
+                    selector, fd = watch
+                    if fd is None:
+                        self.skipTest('pidfd unavailable')
+                    select = selector.select
+
+                    def simultaneous(timeout):
+                        os.write(w, b'{"phase":"wait"}\n')
+                        proc.stdin.close()
+                        os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOWAIT)
+                        ready = select(1)
+                        self.assertEqual({key.fd for key, _ in ready}, {r, fd})
+                        return ready
+
+                    rows = []
+                    task = Lifecycle(Observe(), rows.append, POLICIES)
+                    with patch.object(selector, 'select', side_effect=simultaneous):
+                        self.assertEqual(wait_events(proc, r, watch, task, self.fail), 0)
+                    self.assertEqual(len(rows), 1)
+                    self.assertTrue(rows[0]['late'])
+                    self.assertEqual(rows[0]['applied'], {})
+        finally:
+            os.close(r)
+            os.close(w)
+
+    def test_partial_drain_is_not_sender_corruption(self):
+        for limit, opened, status in [(8, False, 'limit'), (64, True, 'writer_open'),
+                                      (64, False, 'eof')]:
+            with self.subTest(status=status):
+                r, w = os.pipe()
+                try:
+                    with subprocess.Popen([sys.executable, '-c', 'pass']) as proc:
+                        os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOWAIT)
+                        os.write(w, b'{"phase":')
+                        if not opened:
+                            os.close(w)
+                            w = None
+                        result = {}
+                        with exit_watch(proc, r, 'poll') as watch, patch('axiom_core.DRAIN_LIMIT', limit):
+                            wait_events(proc, r, watch, Lifecycle(Observe(), self.fail),
+                                        lambda _: None, settlement=result)
+                    self.assertEqual(result['stream']['drain'], status)
+                    self.assertEqual(result['stream']['tail_bytes'], 0 if status == 'eof' else min(limit, 9))
+                    self.assertEqual(result['stream']['rejected'], int(status == 'eof'))
+                finally:
+                    os.close(r)
+                    if w is not None:
+                        os.close(w)
+
     def test_log_preserves_streams(self):
         code = 'import sys; print("payload"); print("detail", file=sys.stderr)'
         with tempfile.TemporaryDirectory() as tmp:
