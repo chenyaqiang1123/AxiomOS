@@ -14,19 +14,19 @@
 
 同为等待阶段，本地依赖与远程依赖的计算需求可能不同。本轮先验证测量方法和观察成本。
 
-## Working paper 05
+## Engineering note 05 · 使用进程文件描述符观察子进程退出
 
 [中文全文](kernel-boundary.zh-CN.md) · [English brief](kernel-boundary.md) · [Exit observation study](../benchmark/exit-watch.md)
 
 比较进程退出通知与事件管道的语义边界。当前未验证设备回收、进程树清理或新内核。
 
-## Working paper 04
+## Engineering note 04 · C 测试任务的链接方式、体积约束与回放
 
 [中文全文](capability-delivery.zh-CN.md) · [English brief](capability-delivery.md) · [Delivery experiment](../benchmark/delivery.md)
 
 将能力声明、节点条件和结果验收分开验证。仅覆盖一项可信原生测试及同机回放。
 
-## Working paper 03
+## Engineering note 03 · 四种观察包的模块组合与启动成本
 
 [中文全文](composable-os.zh-CN.md) · [English brief](composable-os.md) · [Composition protocol](../benchmark/composition.md)
 

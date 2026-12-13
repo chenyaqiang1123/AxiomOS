@@ -1,6 +1,6 @@
-# AxiomOS：从软件包管理到系统能力管理的操作系统交付范式演进
+# C 测试任务的链接方式、体积约束与回放
 
-**工作论文 04 · v0.1 · 公开讨论稿**
+**工程设计笔记 04**　历史稿保留在 `research/wp04-v1.0`。下文架构设想尚待独立实验。
 
 [English brief](capability-delivery.md) · [实验与复现](../benchmark/delivery.md) · [任务声明](../deploy/contracts/policy.json) · [原始数据](../benchmark/delivery-1.json) · [上一篇](composable-os.zh-CN.md)
 

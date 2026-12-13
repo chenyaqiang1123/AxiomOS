@@ -1,8 +1,8 @@
-# AxiomOS: Composable operating system architecture for heterogeneous computing and agent tasks
+# Module selection in four observation packages
 
-**Working paper 03 · English brief · v0.1**
+**Engineering note 03** · Original snapshot at `research/wp03-v1.0`. Broader design proposals remain unverified.
 
-[Chinese paper](composable-os.zh-CN.md) · [Experimental record](../benchmark/composition.md) · [Build guide](../deploy/README.md)
+[Chinese note](composable-os.zh-CN.md) · [Experimental record](../benchmark/composition.md) · [Build guide](../deploy/README.md)
 
 AxiomOS contributors. AI-assisted exploratory work on one Linux host. Independent replication and peer review are pending.
 

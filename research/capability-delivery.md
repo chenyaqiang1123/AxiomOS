@@ -1,8 +1,8 @@
-# AxiomOS: From package management to capability-based software delivery
+# Link modes, size limits and replay for one C task
 
-**Working paper 04 · English brief · v0.1**
+**Engineering note 04** · Original snapshot at `research/wp04-v1.0`. Broader design proposals remain unverified.
 
-[Chinese paper](capability-delivery.zh-CN.md) · [Replication](../benchmark/delivery.md) · [Task contract](../deploy/contracts/policy.json) · [Data](../benchmark/delivery-1.json)
+[Chinese note](capability-delivery.zh-CN.md) · [Replication](../benchmark/delivery.md) · [Task contract](../deploy/contracts/policy.json) · [Data](../benchmark/delivery-1.json)
 
 AxiomOS contributors. AI-assisted exploratory work on one host. Independent replication and peer review are pending.
 

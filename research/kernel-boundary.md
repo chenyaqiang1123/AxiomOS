@@ -1,8 +1,8 @@
-# AxiomOS: Minimum kernel responsibilities for AI workloads
+# Child exit detection with pidfd and polling
 
-**Working paper 05 · English brief · v0.1**
+**Engineering note 05** · Original snapshot at `research/wp05-v1.0`. Broader design proposals remain unverified.
 
-[Chinese paper](kernel-boundary.zh-CN.md) · [Reproduction](../benchmark/exit-watch.md) · [Raw observations](../benchmark/exit-watch-1.json)
+[Chinese note](kernel-boundary.zh-CN.md) · [Reproduction](../benchmark/exit-watch.md) · [Raw observations](../benchmark/exit-watch-1.json)
 
 AxiomOS contributors. AI-assisted exploratory work on one Linux host. Independent replication and peer review are pending.
 

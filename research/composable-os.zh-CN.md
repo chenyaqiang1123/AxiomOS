@@ -1,6 +1,6 @@
-# AxiomOS：面向异构计算与智能任务的可组合式操作系统架构
+# 四种观察包的模块组合与启动成本
 
-**工作论文 03 · v0.1 · 公开讨论稿**
+**工程设计笔记 03**　历史稿保留在 `research/wp03-v1.0`。下文架构设想尚待独立实验。
 
 [English brief](composable-os.md) · [组合实验](../benchmark/composition.md) · [原始记录](../benchmark/composition-1.json) · [构建与回退](../deploy/README.md)
 

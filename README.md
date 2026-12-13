@@ -10,6 +10,10 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Equal-budget placement pilot
+
+In a [single-host zlib build pilot](benchmark/equal-budget.md), hints led to the same compiler placement as static isolation. All eight paired runs were slower than the OS signal policy. Service p99 improved in only four pairs. This pilot does not evaluate cgroup weight control.
+
 ## Supervision cost and task-tree CPU
 
 [Paired launch measurements](benchmark/launch-cost.md) · [Delegated Linux runs](benchmark/tree-window.md) · [Source integration](deploy/README.md)
@@ -34,21 +38,21 @@ python3 runtime.py --backend observe --event-log run.jsonl -- python3 demo_runti
 
 The log path must not exist. Successful child exit does not certify complete event delivery or descendant cleanup.
 
-## Research paper 05
+## Engineering note 05
 
-[Minimum kernel responsibilities](research/kernel-boundary.md) · [中文全文](research/kernel-boundary.zh-CN.md) · [Exit and launch study](benchmark/exit-watch.md)
+[Child exit detection with pidfd and polling](research/kernel-boundary.md) · [中文全文](research/kernel-boundary.zh-CN.md) · [Exit and launch study](benchmark/exit-watch.md)
 
 The supervisor now watches the direct child via pidfd when available. A held pipe writer can delay the older periodic exit check. Normal pipe closure showed little difference. The direct command's exit is only one part of task completion.
 
-## Research paper 04
+## Engineering note 04
 
-[Capability-based software delivery](research/capability-delivery.md) · [中文全文](research/capability-delivery.zh-CN.md) · [Record and replay](benchmark/delivery.md)
+[Link modes, size limits and replay for one C task](research/capability-delivery.md) · [中文全文](research/capability-delivery.zh-CN.md) · [Record and replay](benchmark/delivery.md)
 
 One C11 task, two link modes and an explicit artifact limit. Passing the same acceptance test and reproducing a particular binary are different requirements.
 
-## Research paper 03
+## Engineering note 03
 
-[Composable OS architecture](research/composable-os.md) · [中文全文](research/composable-os.zh-CN.md) · [Build profiles](deploy/README.md) · [Measurements](benchmark/composition.md)
+[Module selection in four observation packages](research/composable-os.md) · [中文全文](research/composable-os.zh-CN.md) · [Build profiles](deploy/README.md) · [Measurements](benchmark/composition.md)
 
 Build one observation launcher with different collectors and failure policies. Smaller artifacts did not show a consistent launch-time advantage.
 

@@ -8,6 +8,10 @@
 
 以编码智能体为例。编译时可能有多个子进程争抢 CPU，等待远程模型时主线程可能已经休眠。两者都可以上报阶段，但只有当系统能据此采取有效动作，且收益足以覆盖上报和控制成本时，这些信息才值得使用。
 
+## 同预算编译实验
+
+[单机五组对照](benchmark/equal-budget.md)中，真实提示组在 8 轮内均比系统信号组慢，服务尾延迟仅有 4 轮更低。该实验只在编译器启动时选择 CPU 亲和性，没有验证控制组动态调权或生产收益。
+
 ## 降低观察成本，核对任务树用量
 
 [启动成本拆解](benchmark/launch-cost.md) · [双架构控制组实验](benchmark/tree-window.md) · [接入与回退](deploy/README.md)
@@ -18,7 +22,7 @@
 
 [提示接口与研究设计](research/hints.md) · [编译与同机服务争用实验](benchmark/contention.md) · [原始数据](benchmark/contention-1.json)
 
-任务可以声明正在等待本地子进程还是远程服务。提示仅供记录。在单机 12 轮对照中，共享逻辑 CPU 时，服务尾延迟每轮都更高。观察器本身也增加了构建耗时。提示能否在相同资源预算下改善结果，仍待验证。
+任务可以声明正在等待本地子进程还是远程服务。常规运行时仅记录提示，独立实验可以使用提示进行对照。在单机 12 轮对照中，共享逻辑 CPU 时，服务尾延迟每轮都更高。观察器本身也增加了构建耗时。提示能否在相同资源预算下改善结果，仍待验证。
 
 ## 观察器可靠性复核
 
@@ -32,21 +36,21 @@ python3 runtime.py --backend observe --event-log run.jsonl -- python3 demo_runti
 
 日志路径必须是新文件。该模式保留业务的标准输出与错误流。终态 usage 单独记录回收时的资源用量，stream 报告实际读到的记录和排空状态。
 
-## 研究工作论文 05
+## 工程设计笔记 05
 
-[人工智能时代操作系统内核的最小必要集合与边界重构](research/kernel-boundary.zh-CN.md) · [英文摘要](research/kernel-boundary.md) · [退出与启动实验](benchmark/exit-watch.md) · [原始记录](benchmark/exit-watch-1.json)
+[使用进程文件描述符观察子进程退出](research/kernel-boundary.zh-CN.md) · [英文摘要](research/kernel-boundary.md) · [退出与启动实验](benchmark/exit-watch.md) · [原始记录](benchmark/exit-watch-1.json)
 
 将直接子进程退出、资源域清空和业务验收分开。监督程序优先监听进程文件描述符，保留周期检查回退。该改动针对额外写端导致的退出观测延迟。
 
-## 研究工作论文 04
+## 工程设计笔记 04
 
-[从软件包管理到系统能力管理的操作系统交付范式演进](research/capability-delivery.zh-CN.md) · [英文摘要](research/capability-delivery.md) · [运行与复现](benchmark/delivery.md) · [原始数据](benchmark/delivery-1.json)
+[C 测试任务的链接方式、体积约束与回放](research/capability-delivery.zh-CN.md) · [英文摘要](research/capability-delivery.md) · [运行与复现](benchmark/delivery.md) · [原始数据](benchmark/delivery-1.json)
 
 同一份任务声明在两种链接方式下均通过测试。收紧单文件体积上限后，只有动态链接方案符合要求。原型支持锁定回放和执行前拒绝。
 
-## 研究工作论文 03
+## 工程设计笔记 03
 
-[面向异构计算与智能任务的可组合式操作系统架构](research/composable-os.zh-CN.md) · [英文摘要](research/composable-os.md) · [实验数据](benchmark/composition.md) · [构建配置](deploy/profiles)
+[四种观察包的模块组合与启动成本](research/composable-os.zh-CN.md) · [英文摘要](research/composable-os.md) · [实验数据](benchmark/composition.md) · [构建配置](deploy/profiles)
 
 四种观察包共用同一生命周期核心。构建时选择采集器，启动时核对必需能力。当前只验证了 Linux 用户态观察组件的组合。
 
