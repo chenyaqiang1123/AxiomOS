@@ -25,3 +25,11 @@ jobs:
           python3 --version
           cc --version
           make check
+      - name: Check task-tree accounting inside a transient delegated service
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        timeout-minutes: 3
+        run: |
+          sudo -n /usr/bin/systemd-run --quiet --wait --pipe --collect \
+            --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" \
+            -p Delegate=cpu -p RuntimeMaxSec=120 -p NoNewPrivileges=yes \
+            /usr/bin/python3 -m benchmark.tree_window
