@@ -1,0 +1,1172 @@
+{
+  "protocol": "launch-cost-1",
+  "python": "3.12.16",
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "events": 32,
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "seed": 42,
+  "blocks": [
+    {
+      "cli": {
+        "elapsed_ns": 144585076,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 46781875
+      },
+      "cli_native": {
+        "elapsed_ns": 99670393,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 59073169,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 49075717,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 58193089,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 58572306,
+        "late": 0,
+        "sampled": 0
+      }
+    },
+    {
+      "cli": {
+        "elapsed_ns": 108329768,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47790907
+      },
+      "native": {
+        "elapsed_ns": 48371508,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 116331571,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 57615804,
+        "late": 0,
+        "sampled": 0
+      },
+      "idle": {
+        "elapsed_ns": 61137479,
+        "late": 0,
+        "sampled": 0
+      },
+      "sampled": {
+        "elapsed_ns": 57640185,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "direct": {
+        "elapsed_ns": 46937182
+      },
+      "cli_native": {
+        "elapsed_ns": 100361083,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 57174353,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 47769735,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 58574467,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli": {
+        "elapsed_ns": 124213445,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 59007059,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "cli": {
+        "elapsed_ns": 111703833,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 98205833,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 49235649,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 59281839,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47525407
+      },
+      "idle": {
+        "elapsed_ns": 58282455,
+        "late": 0,
+        "sampled": 0
+      },
+      "events": {
+        "elapsed_ns": 61185635,
+        "late": 0,
+        "sampled": 0
+      }
+    },
+    {
+      "cli_native": {
+        "elapsed_ns": 106089002,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47694020
+      },
+      "idle": {
+        "elapsed_ns": 58685005,
+        "late": 0,
+        "sampled": 0
+      },
+      "sampled": {
+        "elapsed_ns": 58578966,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 48515513,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 56294744,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli": {
+        "elapsed_ns": 114286524,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "idle": {
+        "elapsed_ns": 58941403,
+        "late": 0,
+        "sampled": 0
+      },
+      "events": {
+        "elapsed_ns": 58937338,
+        "late": 0,
+        "sampled": 0
+      },
+      "direct": {
+        "elapsed_ns": 46637661
+      },
+      "native": {
+        "elapsed_ns": 47277853,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 98187690,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 57999100,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 109398760,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "cli_native": {
+        "elapsed_ns": 99680137,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 58153672,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 47844985,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 115677515,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 48885955
+      },
+      "idle": {
+        "elapsed_ns": 56691082,
+        "late": 0,
+        "sampled": 0
+      },
+      "sampled": {
+        "elapsed_ns": 57147641,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "sampled": {
+        "elapsed_ns": 58722310,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47737933
+      },
+      "native": {
+        "elapsed_ns": 48756471,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 57039682,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli_native": {
+        "elapsed_ns": 105688398,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 60174930,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli": {
+        "elapsed_ns": 113825788,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "cli": {
+        "elapsed_ns": 110711692,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47452057
+      },
+      "cli_native": {
+        "elapsed_ns": 97860415,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 58885299,
+        "late": 0,
+        "sampled": 0
+      },
+      "sampled": {
+        "elapsed_ns": 57261961,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 49061330,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 56903744,
+        "late": 0,
+        "sampled": 0
+      }
+    },
+    {
+      "cli_native": {
+        "elapsed_ns": 103001692,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47818173
+      },
+      "sampled": {
+        "elapsed_ns": 58931226,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 58432888,
+        "late": 0,
+        "sampled": 0
+      },
+      "idle": {
+        "elapsed_ns": 57322812,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 48707790,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 111574273,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "events": {
+        "elapsed_ns": 56483434,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli_native": {
+        "elapsed_ns": 101114722,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 57802516,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli": {
+        "elapsed_ns": 106690759,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 56765133,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 48362438
+      },
+      "native": {
+        "elapsed_ns": 48087322,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "native": {
+        "elapsed_ns": 48569188,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 110686225,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 57436512,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli_native": {
+        "elapsed_ns": 99483835,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 57713535,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 63686905,
+        "late": 0,
+        "sampled": 0
+      },
+      "direct": {
+        "elapsed_ns": 47286229
+      }
+    },
+    {
+      "cli": {
+        "elapsed_ns": 112658656,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 102167471,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 49577930,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 57083017,
+        "late": 0,
+        "sampled": 0
+      },
+      "events": {
+        "elapsed_ns": 58718580,
+        "late": 0,
+        "sampled": 0
+      },
+      "sampled": {
+        "elapsed_ns": 57526958,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 46675257
+      }
+    },
+    {
+      "idle": {
+        "elapsed_ns": 56794346,
+        "late": 0,
+        "sampled": 0
+      },
+      "direct": {
+        "elapsed_ns": 46262609
+      },
+      "events": {
+        "elapsed_ns": 59025924,
+        "late": 0,
+        "sampled": 0
+      },
+      "sampled": {
+        "elapsed_ns": 57687705,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 100246160,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 111954257,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 49708785,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "native": {
+        "elapsed_ns": 48752083,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 110687132,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 57523134,
+        "late": 0,
+        "sampled": 0
+      },
+      "idle": {
+        "elapsed_ns": 56518053,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli_native": {
+        "elapsed_ns": 99892627,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 57326206,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 46824655
+      }
+    },
+    {
+      "cli": {
+        "elapsed_ns": 109601715,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 58281034,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 59251796,
+        "late": 0,
+        "sampled": 0
+      },
+      "events": {
+        "elapsed_ns": 58549696,
+        "late": 0,
+        "sampled": 0
+      },
+      "direct": {
+        "elapsed_ns": 47106591
+      },
+      "cli_native": {
+        "elapsed_ns": 146679146,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 48943827,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "cli": {
+        "elapsed_ns": 112326252,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 53978245,
+        "late": 1,
+        "sampled": 31
+      },
+      "sampled": {
+        "elapsed_ns": 58856356,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 103357706,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 58729031,
+        "late": 0,
+        "sampled": 0
+      },
+      "direct": {
+        "elapsed_ns": 48379281
+      },
+      "events": {
+        "elapsed_ns": 57914959,
+        "late": 0,
+        "sampled": 0
+      }
+    },
+    {
+      "native": {
+        "elapsed_ns": 50819775,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 56736234,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 123013268
+      },
+      "cli_native": {
+        "elapsed_ns": 117115644,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 117117295,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 61453648,
+        "late": 0,
+        "sampled": 0
+      },
+      "idle": {
+        "elapsed_ns": 57316104,
+        "late": 0,
+        "sampled": 0
+      }
+    },
+    {
+      "cli_native": {
+        "elapsed_ns": 102836782,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 108621853,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 57372176,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47924434
+      },
+      "idle": {
+        "elapsed_ns": 57128307,
+        "late": 0,
+        "sampled": 0
+      },
+      "events": {
+        "elapsed_ns": 57444458,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 49205215,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "native": {
+        "elapsed_ns": 49414999,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 63296412,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli_native": {
+        "elapsed_ns": 102924886,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47189971
+      },
+      "cli": {
+        "elapsed_ns": 108702378,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 61346587,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 57843995,
+        "late": 0,
+        "sampled": 0
+      }
+    },
+    {
+      "cli_native": {
+        "elapsed_ns": 100452053,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 108768746,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 60343797,
+        "late": 0,
+        "sampled": 0
+      },
+      "direct": {
+        "elapsed_ns": 48757156
+      },
+      "idle": {
+        "elapsed_ns": 58306237,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 48385456,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 58553561,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "sampled": {
+        "elapsed_ns": 61795330,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47194446
+      },
+      "events": {
+        "elapsed_ns": 57506852,
+        "late": 0,
+        "sampled": 0
+      },
+      "idle": {
+        "elapsed_ns": 59159343,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 48618092,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 111083286,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 107874127,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "cli_native": {
+        "elapsed_ns": 102409008,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 112678618,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 47482508,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 59438448,
+        "late": 0,
+        "sampled": 0
+      },
+      "direct": {
+        "elapsed_ns": 47318909
+      },
+      "sampled": {
+        "elapsed_ns": 58086650,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 56934691,
+        "late": 0,
+        "sampled": 0
+      }
+    },
+    {
+      "native": {
+        "elapsed_ns": 48798937,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 98774536,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 48195196
+      },
+      "events": {
+        "elapsed_ns": 57993096,
+        "late": 0,
+        "sampled": 0
+      },
+      "idle": {
+        "elapsed_ns": 58134983,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli": {
+        "elapsed_ns": 112516718,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 61855105,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "events": {
+        "elapsed_ns": 59079789,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli_native": {
+        "elapsed_ns": 99600771,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 62496659,
+        "late": 0,
+        "sampled": 0
+      },
+      "direct": {
+        "elapsed_ns": 48982952
+      },
+      "sampled": {
+        "elapsed_ns": 70009639,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 114540161,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 48844257,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "cli": {
+        "elapsed_ns": 110913627,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 62781066,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47268498
+      },
+      "idle": {
+        "elapsed_ns": 57862612,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 47824712,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 101468939,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 56732379,
+        "late": 0,
+        "sampled": 0
+      }
+    },
+    {
+      "events": {
+        "elapsed_ns": 58001622,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 50522429,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 116008270,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 58125407,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 47552942
+      },
+      "cli_native": {
+        "elapsed_ns": 102839370,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 58481439,
+        "late": 0,
+        "sampled": 0
+      }
+    },
+    {
+      "sampled": {
+        "elapsed_ns": 59722197,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 107892091,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 58162328,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli_native": {
+        "elapsed_ns": 104863235,
+        "late": 0,
+        "sampled": 32
+      },
+      "native": {
+        "elapsed_ns": 47849892,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 57739021,
+        "late": 0,
+        "sampled": 0
+      },
+      "direct": {
+        "elapsed_ns": 46552123
+      }
+    },
+    {
+      "idle": {
+        "elapsed_ns": 66254688,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli_native": {
+        "elapsed_ns": 103235292,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 48654478
+      },
+      "events": {
+        "elapsed_ns": 56212808,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 48759836,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 56334408,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 109291930,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "direct": {
+        "elapsed_ns": 46520499
+      },
+      "cli_native": {
+        "elapsed_ns": 93311793,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 124735542,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 56324571,
+        "late": 0,
+        "sampled": 0
+      },
+      "native": {
+        "elapsed_ns": 47062143,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 59375674,
+        "late": 0,
+        "sampled": 0
+      },
+      "sampled": {
+        "elapsed_ns": 58950620,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "direct": {
+        "elapsed_ns": 47356537
+      },
+      "native": {
+        "elapsed_ns": 48421879,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 57867346,
+        "late": 0,
+        "sampled": 0
+      },
+      "events": {
+        "elapsed_ns": 57229548,
+        "late": 0,
+        "sampled": 0
+      },
+      "sampled": {
+        "elapsed_ns": 56461670,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli": {
+        "elapsed_ns": 115885545,
+        "late": 0,
+        "sampled": 32
+      },
+      "cli_native": {
+        "elapsed_ns": 112858434,
+        "late": 0,
+        "sampled": 32
+      }
+    },
+    {
+      "native": {
+        "elapsed_ns": 48439193,
+        "late": 0,
+        "sampled": 32
+      },
+      "idle": {
+        "elapsed_ns": 57457677,
+        "late": 0,
+        "sampled": 0
+      },
+      "cli_native": {
+        "elapsed_ns": 99810094,
+        "late": 0,
+        "sampled": 32
+      },
+      "sampled": {
+        "elapsed_ns": 57074335,
+        "late": 0,
+        "sampled": 32
+      },
+      "direct": {
+        "elapsed_ns": 46367097
+      },
+      "cli": {
+        "elapsed_ns": 121368753,
+        "late": 0,
+        "sampled": 32
+      },
+      "events": {
+        "elapsed_ns": 58787048,
+        "late": 0,
+        "sampled": 0
+      }
+    }
+  ],
+  "summary": {
+    "direct": 47.4043,
+    "idle": 58.0012,
+    "events": 58.158,
+    "sampled": 58.1592,
+    "native": 48.7299,
+    "cli": 111.829,
+    "cli_native": 101.8182,
+    "idle_minus_direct": {
+      "ms": 10.6241,
+      "positive": 31
+    },
+    "events_minus_idle": {
+      "ms": 0.156,
+      "positive": 16
+    },
+    "sampled_minus_events": {
+      "ms": -0.024,
+      "positive": 16
+    },
+    "sampled_minus_native": {
+      "ms": 9.3199,
+      "positive": 32
+    },
+    "cli_minus_sampled": {
+      "ms": 53.1668,
+      "positive": 32
+    },
+    "cli_minus_cli_native": {
+      "ms": 9.8571,
+      "positive": 30
+    },
+    "native_minus_direct": {
+      "ms": 1.0419,
+      "positive": 27
+    },
+    "cli_minus_native": {
+      "ms": 62.6673,
+      "positive": 32
+    }
+  }
+}

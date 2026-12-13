@@ -15,9 +15,19 @@ def sample(pid):
     return data
 
 
-def run(cmd, backend, emit, *, exit_mode="auto", passthrough=False):
+def run(cmd, backend, emit, *, exit_mode="auto", passthrough=False, native_gate=None):
     return supervise(cmd, backend, emit, lambda pid, initial: sample(pid),
-                     POLICIES, exit_mode=exit_mode, passthrough=passthrough)
+                     POLICIES, exit_mode=exit_mode, passthrough=passthrough,
+                     native_gate=native_gate)
+
+
+def observe_command(cmd, event_log, *, native_gate=None, exit_mode='auto'):
+    """Observe one trusted argv from an existing Python caller. Return a signed status."""
+    if event_log is None or isinstance(cmd, (str, bytes)) or not cmd:
+        raise ValueError('a nonempty argument list and new event log are required')
+    with event_sink(event_log) as emit:
+        return run(cmd, Observe(), emit, passthrough=True,
+                   native_gate=native_gate, exit_mode=exit_mode)
 
 
 class Affinity:
@@ -35,6 +45,7 @@ def main():
     p.add_argument('--backend', choices=['observe', 'mock', 'affinity', 'cgroup'],
                    default='affinity', help='default: affinity; use observe for telemetry only')
     p.add_argument('--cgroup-parent')
+    p.add_argument('--native-gate', help='trusted absolute gate path for observe with an absolute command')
     p.add_argument('--event-log', help='new JSONL file, preserving workload stdout and stderr')
     p.add_argument('--exit-mode', choices=['auto', 'pidfd', 'poll'], default='auto')
     p.add_argument('command', nargs=argparse.REMAINDER)
@@ -44,6 +55,9 @@ def main():
         cmd = cmd[1:]
     if not cmd or (a.backend == 'cgroup' and not a.cgroup_parent):
         p.error('missing command or cgroup parent')
+    if a.native_gate is not None and (a.backend != 'observe' or not os.path.isabs(a.native_gate)
+                                      or not os.path.isabs(cmd[0])):
+        p.error('--native-gate requires observe and absolute paths for both gate and command')
     try:
         with event_sink(a.event_log) as emit:
             if a.backend == 'cgroup':
@@ -51,7 +65,7 @@ def main():
             else:
                 backend = {'mock': Mock, 'affinity': Affinity, 'observe': Observe}[a.backend]()
             return cli_status(run(cmd, backend, emit, exit_mode=a.exit_mode,
-                                  passthrough=a.event_log is not None))
+                                  passthrough=a.event_log is not None, native_gate=a.native_gate))
     except FileExistsError as error:
         p.error(str(error))
 

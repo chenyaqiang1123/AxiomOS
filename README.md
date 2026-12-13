@@ -8,6 +8,12 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Supervision cost and task-tree CPU
+
+[Paired launch measurements](benchmark/launch-cost.md) · [Delegated Linux runs](benchmark/tree-window.md) · [Source integration](deploy/README.md)
+
+An existing Python caller can reuse the observer and select an optional C launch gate. In 12 paired five-build trials on one x86-64 host this saved a median 62.52 ms over a fresh observer CLI. Group CPU advanced before worker reaping on both Linux CI architectures. Resource-control benefits remain unproven.
+
 ## Local work during a wait
 
 [Contention pilot](benchmark/contention.md) · [Raw samples](benchmark/contention-1.json) · [Optional hints and research design](research/hints.md)

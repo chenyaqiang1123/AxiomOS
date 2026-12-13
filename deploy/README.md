@@ -95,3 +95,29 @@ The optional leader_sched_cpu_ns field reports cumulative scheduled CPU nanoseco
 3. Verify no descendants remain and replay a known direct job. Confirm output, duration and resource settings. Retain sanitized evidence and the build digest. No scheduler module or system service is installed.
 
 Before a limited rollout, implement and test the [engineering gates](../ROADMAP.md). Never grant privileges to work around a failed check.
+
+## Reusing a Python caller and an optional native gate
+
+For one trusted command at a time, an existing Linux Python process can call the source API. The caller must own child reaping. Use a fresh log path on every invocation. There is no daemon. Do not run the caller as root. The example builds a temporary, unprivileged executable from reviewed source and uses the same event pipe, pre-exec watch and initial sample as the default path.
+
+```sh
+set -eu
+stage=$(mktemp -d)
+cc -std=c11 -O2 -Wall -Wextra -Werror native/gate.c -o "$stage/gate"
+python3 - "$stage" <<'PY'
+from pathlib import Path
+import sys
+from runtime import observe_command
+stage = Path(sys.argv[1]).resolve()
+command = [sys.executable, "demo_runtime.py"]
+rc = observe_command(command, stage / "embedded.jsonl", native_gate=stage / "gate")
+if rc != 0:
+    raise SystemExit(f"command returned {rc}")
+PY
+python3 runtime.py --backend observe --native-gate "$stage/gate" \
+  --event-log "$stage/cli.jsonl" -- "$(command -v python3)" demo_runtime.py
+```
+
+Only the source observation path accepts this option. It executes the supplied binary as the current user. Use trusted absolute paths for the gate and target executable. The C gate waits for the release byte and calls execv without shell or PATH lookup. A failed release returns 125, a missing executable 127, and other exec failures 126. Commands may also return those codes. The API returns a signed subprocess status, including negative signal numbers. The CLI maps signals to 128 plus the signal number. A successful exit does not certify log completeness.
+
+To revert, omit native_gate or --native-gate and use a new log. For complete rollback, call the saved direct command. Existing zipapps retain their Python gate. The initial process sample covers the launcher and may differ across gates. Compare results with the [launch study](../benchmark/launch-cost.md) and [delegated accounting check](../benchmark/tree-window.md).

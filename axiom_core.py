@@ -281,16 +281,23 @@ def wait_events(proc, pipe, watch, task, emit, *, settlement=None):
 
 
 def supervise(cmd, backend, emit, sampler, policies=None, *, exit_mode="auto",
-              passthrough=False, include_usage=True):
+              passthrough=False, include_usage=True, native_gate=None):
     """The first sample precedes command exec. Later samples are best effort."""
     if not cmd:
         raise ValueError('missing command')
+    launcher = [sys.executable, '-I', '-S', '-c', BOOTSTRAP]
+    if native_gate is not None:
+        if type(backend) is not Observe:
+            raise ValueError('native gate requires observation only')
+        if not os.path.isabs(native_gate) or not os.path.isabs(cmd[0]):
+            raise ValueError('native gate and command require absolute paths')
+        launcher = [native_gate]
     r = w = gate = release = proc = None
     try:
         r, w = os.pipe()
         gate, release = os.pipe()
         env = dict(os.environ, AXIOM_EVENT_FD=str(w))
-        proc = subprocess.Popen([sys.executable, '-I', '-S', '-c', BOOTSTRAP, str(gate), *cmd],
+        proc = subprocess.Popen([*launcher, str(gate), *cmd],
                                 env=env, pass_fds=(w, gate), stdout=None if passthrough else sys.stderr)
         os.close(w)
         w = None

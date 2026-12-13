@@ -40,3 +40,14 @@ class TreeWindow(unittest.TestCase):
                    unreaped=[10, 2, 0, 0], reaped=[11, 3, 0, 1])
         with self.assertRaises(RuntimeError):
             check(row)
+
+    def test_delegated_records(self):
+        import json
+        data = json.loads(Path('benchmark/tree-window-1.json').read_text())
+        self.assertEqual([(row['arch'], row['trial']) for row in data['rows']],
+                         [(arch, trial) for arch in ('x86_64', 'aarch64') for trial in range(3)])
+        for row in data['rows']:
+            check(row)
+            series = [row['start'], *row['samples'], row['unreaped'], row['reaped']]
+            self.assertTrue(all(a[0] < b[0] for a, b in zip(series, series[1:])))
+            self.assertTrue(all(p[3] == series[0][3] for p in series[:-1]))

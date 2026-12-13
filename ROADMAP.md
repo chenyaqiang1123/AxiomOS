@@ -24,7 +24,7 @@ Each row is a decision point. Research publication and deployment approval are i
 
 **内核边界验证**：[工作论文 05](research/kernel-boundary.zh-CN.md)区分进程退出、资源域空闲与业务验收。下一步在受委派的控制组中分别记录三类时间，验证协调进程先退出、异步取消和监督者故障。
 
-[单机争用校准](benchmark/contention.md)已完成。[结构化提示](research/hints.md)已接入记录路径。双架构持续集成检查功能与归档数据一致性，性能复现、真实控制组验证和生产验收仍需单独开展。
+[单机争用校准](benchmark/contention.md)已完成。[结构化提示](research/hints.md)已接入记录路径。已完成[双架构控制组计数时序检查](benchmark/tree-window.md)和[单机启动成本对照](benchmark/launch-cost.md)。跨机性能复现、控制写入与回退、生产验收仍需单独开展。
 
 **首站建议**：以 Linux 上的编码智能体构建与测试任务为主，优先邀请 openEuler/鲲鹏和 x86-64 社区做同协议复现。尚无平台适配或厂商背书。先在各平台内部与本机基线比较，避免把跨机器差异归因于策略。
 
