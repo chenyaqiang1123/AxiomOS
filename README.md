@@ -10,6 +10,10 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Predicting demand and controlling CPU weights
+
+In a [paired build and service experiment](benchmark/weights.md), a scripted hint reduced 100 ms forecast error on one x86-64 and one Arm64 host. Earlier weight changes failed the predeclared criteria. Both deadlines and service limits were met in 2/12 versus 4/12 blocks on x86-64 and 9/12 versus 11/12 on Arm64 (hints versus system signals). Runtime defaults are unchanged.
+
 ## Equal-budget placement pilot
 
 In a [single-host zlib build pilot](benchmark/equal-budget.md), hints led to the same compiler placement as static isolation. All eight paired runs were slower than the OS signal policy. Service p99 improved in only four pairs. This pilot does not evaluate cgroup weight control.
@@ -24,7 +28,7 @@ An existing Python caller can reuse the observer and select an optional C launch
 
 [Contention pilot](benchmark/contention.md) · [Raw samples](benchmark/contention-1.json) · [Optional hints and research design](research/hints.md)
 
-A compiler can keep working while its parent waits. The observer now records optional dependency and compute hints. They have no effect on policy. A paired local build and request-service trial found measurable interference and extra launch cost. Scheduling benefit remains open.
+A compiler can keep working while its parent waits. The observer now records optional dependency and compute hints. Only the separate experiments use them for control. A paired local build and request-service trial found measurable interference and extra launch cost. Scheduling benefit remains open.
 
 ## Observer reliability
 
