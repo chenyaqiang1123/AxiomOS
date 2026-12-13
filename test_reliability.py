@@ -50,8 +50,8 @@ print('completed')"""
         parser = Frames(rejects.append)
         line = b'{"phase":"wait"}'.ljust(1024)
         self.assertEqual(list(parser.feed(line)), [])
-        self.assertEqual(list(parser.feed(b'\n\xff\n{"phase":')), ['wait'])
-        self.assertEqual(list(parser.feed(b'"test"}\npartial')), ['test'])
+        self.assertEqual(list(parser.feed(b'\n\xff\n{"phase":')), [('wait', None)])
+        self.assertEqual(list(parser.feed(b'"test"}\npartial')), [('test', None)])
         parser.finish()
         self.assertEqual(rejects, [{'rejected': True}]*2)
 

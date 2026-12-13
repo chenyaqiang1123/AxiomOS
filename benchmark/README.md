@@ -1,5 +1,7 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[Co-located build and request service](contention.md) · [Raw records](contention-1.json)
+
 [Observer reliability regression study](reliability.md)
 
 [Sixth study: process exit notification and launch overhead](exit-watch.md)

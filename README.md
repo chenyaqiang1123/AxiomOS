@@ -8,6 +8,12 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Local work during a wait
+
+[Contention pilot](benchmark/contention.md) · [Raw samples](benchmark/contention-1.json) · [Optional hints and research design](research/hints.md)
+
+A compiler can keep working while its parent waits. The observer now records optional dependency and compute hints. They have no effect on policy. A paired local build and request-service trial found measurable interference and extra launch cost. Scheduling benefit remains open.
+
 ## Observer reliability
 
 [Regression study](benchmark/reliability.md) · [Event format and limitations](deploy/README.md) · [Historical snapshots](docs/snapshots/README.md)

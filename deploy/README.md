@@ -59,6 +59,8 @@ Roll out by keeping each artifact and trusted digest under a separate path. Swit
 
 The child writes one UTF-8 JSON object per line to the inherited descriptor named by AXIOM_EVENT_FD, for example `{"phase":"wait"}` followed by a newline. Allowed labels are plan, compile, test and wait. The launcher emits an initial plan and a terminal done or failed. Applications without instrumentation provide only lifecycle events. Each line may contain up to 1,024 bytes before the newline. Oversized input is discarded through the next newline and counted once. An incomplete final line is rejected. No sender acknowledgment or final sender sequence number is available.
 
+A frame can include [optional v1 hints](../research/hints.md), for example `{"phase":"wait","hints":{"version":1,"dependency":"local_child","local_compute_expected":true}}`. Supply at least one field beyond version. Unknown hint keys or invalid values reject the frame. Hints are unverified observations. Backends continue to use the phase alone. Explicitly select observe for experiments. Rebuild older packages before collecting hints.
+
 By default stdout carries JSON lines and child output goes to stderr together with diagnostics. Pass --event-log with a new file path before the command separator to keep the workload's stdout and stderr intact. The launcher creates a private file with exclusive creation and mode 0600 subject to umask. A pre-existing file prevents launch. A write error during execution disables further logging. A blocked sink can still stall supervision. Do not infer stream completeness from a successful exit. Redact logs before sharing.
 
 ```sh

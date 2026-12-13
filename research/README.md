@@ -2,6 +2,12 @@
 
 **Status** — working hypotheses for review. The first pilot measures cost. The central hypothesis is open.
 
+## 运行时提示与对照实验
+
+[可选提示 v1 与预注册草案](hints.md) · [同机争用预实验](../benchmark/contention.md)
+
+同为等待阶段，本地依赖与远程依赖的计算需求可能不同。本轮先验证测量方法和观察成本。
+
 ## Working paper 05
 
 [中文全文](kernel-boundary.zh-CN.md) · [English brief](kernel-boundary.md) · [Exit observation study](../benchmark/exit-watch.md)
@@ -38,7 +44,7 @@ An operating system can observe runnable threads and queues but may lack early i
 
 ## RFC 001 · 阶段信息的增量价值
 
-研究对象是一次任务从提交到完成的全过程。上层智能体决定做什么，节点控制器仅在授权范围内执行资源策略。当前接口只有一个阶段标签。自然语言、模型隐状态和集群调度不进入本轮实验。
+研究对象是一次任务从提交到完成的全过程。上层智能体决定做什么，节点控制器仅在授权范围内执行资源策略。阶段标签可以附带可选的结构化提示，提示仅用于记录。自然语言、模型隐状态和集群调度不进入本轮实验。
 
 设 X 为决策时刻之前可见的 CPU 利用率、运行队列和历史采样，P 为当时已到达的阶段标签，Y 为未来 100 毫秒的任务 CPU 时间。先比较预测误差，再看采取动作的实际结果。窗口 100 毫秒是候选设计，另测 10 毫秒和 1 秒。
 

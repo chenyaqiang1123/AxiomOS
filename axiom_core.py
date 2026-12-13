@@ -21,7 +21,7 @@ class Lifecycle:
         self.seq = 0
         self.policies = policies
 
-    def event(self, phase, *, late=False):
+    def event(self, phase, *, late=False, hints=None):
         if self.phase in TERMINAL:
             raise ValueError('terminal task')
         if phase not in PHASES and phase not in TERMINAL:
@@ -33,8 +33,11 @@ class Lifecycle:
             applied = self.backend.apply(self.policies[phase])
         self.phase = phase
         self.seq += 1
-        self.emit(dict(seq=self.seq, phase=phase, monotonic_ns=time.monotonic_ns(),
-                       backend=type(self.backend).__name__, applied=applied, late=late))
+        record = dict(seq=self.seq, phase=phase, monotonic_ns=time.monotonic_ns(),
+                      backend=type(self.backend).__name__, applied=applied, late=late)
+        if hints is not None:
+            record['hints'] = hints
+        self.emit(record)
 
 
 class Observe:
@@ -48,10 +51,34 @@ class Observe:
         pass
 
 
-def notify(phase):
+def validate_hints(hints):
+    """Versioned observations only. A hint must never be passed to backend.apply."""
+    fields = {'version', 'dependency', 'local_compute_expected',
+              'latency_sensitive', 'concurrency_hint'}
+    if not isinstance(hints, dict) or set(hints) - fields or len(hints) < 2:
+        raise ValueError('invalid hint fields')
+    if type(hints.get('version')) is not int or hints['version'] != 1:
+        raise ValueError('invalid hint version')
+    if 'dependency' in hints and hints['dependency'] not in (
+            'local_child', 'remote_service', 'local_io', 'none', 'unknown'):
+        raise ValueError('invalid dependency')
+    for flag in ('local_compute_expected', 'latency_sensitive'):
+        if flag in hints and type(hints[flag]) is not bool:
+            raise ValueError('expected boolean')
+    if 'concurrency_hint' in hints:
+        n = hints['concurrency_hint']
+        if type(n) is not int or not 0 <= n <= 65535:
+            raise ValueError('invalid concurrency hint')
+    return hints
+
+
+def notify(phase, *, hints=None):
     if phase not in PHASES:
         raise ValueError('unknown phase')
-    os.write(int(os.environ['AXIOM_EVENT_FD']), (json.dumps({'phase': phase}) + '\n').encode())
+    record = {'phase': phase}
+    if hints is not None:
+        record['hints'] = validate_hints(hints)
+    os.write(int(os.environ['AXIOM_EVENT_FD']), (json.dumps(record) + '\n').encode())
 
 
 MAX_LINE = 1024
@@ -125,13 +152,15 @@ class Frames:
                 continue
             line, self.pending = self.pending, b''
             try:
-                phase = json.loads(line.decode('utf-8'))['phase']
+                message = json.loads(line.decode('utf-8'))
+                phase = message['phase']
+                hints = validate_hints(message['hints']) if 'hints' in message else None
                 if not isinstance(phase, str) or phase not in PHASES:
                     raise ValueError('invalid phase')
             except (ValueError, KeyError, TypeError, RecursionError):
                 self.reject()
                 continue
-            yield phase
+            yield phase, hints
 
     def finish(self):
         if self.pending:
@@ -206,17 +235,17 @@ def wait_events(proc, pipe, watch, task, emit, *, settlement=None):
 
     def process(chunk):
         nonlocal received, late
-        for phase in frames.feed(chunk):
+        for phase, hints in frames.feed(chunk):
             received += 1
             if child.collect() is None:
                 try:
-                    task.event(phase)
+                    task.event(phase, hints=hints)
                     continue
                 except ProcessLookupError:
                     # Only suppress a backend lookup race when the exit is confirmed.
                     if child.collect() is None:
                         raise
-            task.event(phase, late=True)
+            task.event(phase, late=True, hints=hints)
             late += 1
 
     while child.collect() is None:
