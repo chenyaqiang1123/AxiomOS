@@ -1,6 +1,6 @@
-# AxiomOS：人工智能时代操作系统内核的最小必要集合与边界重构
+# 使用进程文件描述符观察子进程退出
 
-**工作论文 05 · v0.1 · 公开讨论稿**
+**工程设计笔记 05**　历史稿保留在 `research/wp05-v1.0`。下文架构设想尚待独立实验。
 
 [English brief](kernel-boundary.md) · [复现实验](../benchmark/exit-watch.md) · [原始记录](../benchmark/exit-watch-1.json) · [实现](../axiom_core.py) · [上一篇](capability-delivery.zh-CN.md)
 

@@ -45,7 +45,7 @@ def main():
     p.add_argument('--backend', choices=['observe', 'mock', 'affinity', 'cgroup'],
                    default='affinity', help='default: affinity; use observe for telemetry only')
     p.add_argument('--cgroup-parent')
-    p.add_argument('--native-gate', help='trusted absolute gate path for observe with an absolute command')
+    p.add_argument('--native-gate', help='trusted absolute gate path with an absolute command')
     p.add_argument('--event-log', help='new JSONL file, preserving workload stdout and stderr')
     p.add_argument('--exit-mode', choices=['auto', 'pidfd', 'poll'], default='auto')
     p.add_argument('command', nargs=argparse.REMAINDER)
@@ -55,9 +55,8 @@ def main():
         cmd = cmd[1:]
     if not cmd or (a.backend == 'cgroup' and not a.cgroup_parent):
         p.error('missing command or cgroup parent')
-    if a.native_gate is not None and (a.backend != 'observe' or not os.path.isabs(a.native_gate)
-                                      or not os.path.isabs(cmd[0])):
-        p.error('--native-gate requires observe and absolute paths for both gate and command')
+    if a.native_gate is not None and (not os.path.isabs(a.native_gate) or not os.path.isabs(cmd[0])):
+        p.error('--native-gate requires absolute paths for both gate and command')
     try:
         with event_sink(a.event_log) as emit:
             if a.backend == 'cgroup':

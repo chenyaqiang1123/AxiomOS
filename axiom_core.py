@@ -272,11 +272,14 @@ def wait_events(proc, pipe, watch, task, emit, *, settlement=None):
             break
         remaining -= len(chunk)
         process(chunk)
-    frames.finish()
+    # A bounded or still-open stream does not prove a protocol violation.
+    tail_bytes = len(frames.pending) if state != 'eof' else 0
+    if state == 'eof':
+        frames.finish()
     if settlement is not None:
         settlement.update(returncode=rc, usage=child.usage,
                           stream=dict(received=received, late=late,
-                                      rejected=frames.rejected, drain=state))
+                                      rejected=frames.rejected, drain=state, tail_bytes=tail_bytes))
     return rc
 
 
@@ -287,8 +290,6 @@ def supervise(cmd, backend, emit, sampler, policies=None, *, exit_mode="auto",
         raise ValueError('missing command')
     launcher = [sys.executable, '-I', '-S', '-c', BOOTSTRAP]
     if native_gate is not None:
-        if type(backend) is not Observe:
-            raise ValueError('native gate requires observation only')
         if not os.path.isabs(native_gate) or not os.path.isabs(cmd[0]):
             raise ValueError('native gate and command require absolute paths')
         launcher = [native_gate]
@@ -312,7 +313,9 @@ def supervise(cmd, backend, emit, sampler, policies=None, *, exit_mode="auto",
             if event['phase'] in TERMINAL:
                 event.update(settlement)
             elif not event['late']:
-                data = sampler(proc.pid, event['seq'] == 1)
+                initial = event['seq'] == 1
+                event['sample_scope'] = 'pre_exec' if initial else 'live_process'
+                data = sampler(proc.pid, initial)
             emit(dict(event, telemetry=data))
 
         task = Lifecycle(backend, log, policies)

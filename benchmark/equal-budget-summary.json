@@ -1,0 +1,37 @@
+{
+  "default": {
+    "ms": 1496.916,
+    "p99_ms": 20.943,
+    "under_5ms": 0,
+    "pinned": 0.0,
+    "faster_than_os": 8
+  },
+  "static": {
+    "ms": 2087.088,
+    "p99_ms": 5.6865,
+    "under_5ms": 3,
+    "pinned": 19.0,
+    "faster_than_os": 0
+  },
+  "os": {
+    "ms": 1899.7975,
+    "p99_ms": 11.4605,
+    "under_5ms": 0,
+    "pinned": 15.0,
+    "faster_than_os": 0
+  },
+  "hints": {
+    "ms": 2150.634,
+    "p99_ms": 7.398,
+    "under_5ms": 2,
+    "pinned": 19.0,
+    "faster_than_os": 0
+  },
+  "shuffled": {
+    "ms": 1958.113,
+    "p99_ms": 7.193,
+    "under_5ms": 1,
+    "pinned": 17.0,
+    "faster_than_os": 4
+  }
+}

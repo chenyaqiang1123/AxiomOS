@@ -37,9 +37,22 @@ class GateTests(unittest.TestCase):
                 observe_command(self.cmd, self.log, native_gate=self.gate)
         self.assertFalse(self.marker.exists())
 
-    def test_refuse_controls_and_relative_commands(self):
-        with self.assertRaises(ValueError):
-            supervise(self.cmd, Mock(), self.fail, self.fail, native_gate=self.gate)
+    def test_gate_keeps_control_admission_before_exec(self):
+        records = []
+        from lifecycle import POLICIES
+        class Guard(Mock):
+            def attach(inner, pid):
+                self.assertFalse(self.marker.exists())
+            def apply(inner, policy):
+                self.assertFalse(self.marker.exists())
+                return super().apply(policy)
+        self.assertEqual(supervise(self.cmd, Guard(), records.append, lambda *_: None,
+                                   POLICIES, native_gate=self.gate), 0)
+        self.assertTrue(self.marker.exists())
+        self.assertEqual(records[0]['sample_scope'], 'pre_exec')
+        self.assertEqual(records[0]['applied']['cpu.weight'], '100')
+
+    def test_refuse_relative_commands(self):
         with self.assertRaises(ValueError):
             observe_command(['true'], self.log, native_gate=self.gate)
         with self.assertRaises(ValueError):
