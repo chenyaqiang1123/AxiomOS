@@ -10,6 +10,10 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## When does earlier weighting help?
+
+A [two-host contention experiment](benchmark/onset.md) advanced the same weight change by 50 ms. Under high contention the task finished about 14 ms sooner while service p99 rose by 2.6–2.8 ms. One host missed the predeclared uncertainty bound. The early arm also behaves like a fixed high weight, so these data alone cannot justify adding hints.
+
 ## Predicting demand and controlling CPU weights
 
 In a [paired build and service experiment](benchmark/weights.md), a scripted hint reduced 100 ms forecast error on one x86-64 and one Arm64 host. Earlier weight changes failed the predeclared criteria. Both deadlines and service limits were met in 2/12 versus 4/12 blocks on x86-64 and 9/12 versus 11/12 on Arm64 (hints versus system signals). Runtime defaults are unchanged.
