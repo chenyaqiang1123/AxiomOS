@@ -1,5 +1,7 @@
 # AxiomOS｜面向智能体任务生命周期的操作系统研究与工程实践
 
+[版本治理](GOVERNANCE.md) · [变更记录](CHANGELOG.md) · [发行版本](https://github.com/chenyaqiang1123/AxiomOS/releases) · [v0.4 验收计划](releases/0.4-plan.md)
+
 [English](README.md) · [研究计划](research/README.md) · [实验数据](benchmark/pilot-1.json) · [工程部署](deploy/README.md) · [路线图](ROADMAP.md)
 
 **当操作系统知道任务在做什么阶段的工作时，能否在同样的资源预算内，让更多任务按时完成？**

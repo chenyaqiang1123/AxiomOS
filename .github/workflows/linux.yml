@@ -9,6 +9,8 @@ permissions:
   contents: read
 jobs:
   check:
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
     strategy:
       fail-fast: false
       matrix:
@@ -19,6 +21,18 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Verify release targets and history
+        id: plan
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 .github/release.py "$BASE_SHA" > "$RUNNER_TEMP/release-plan"
+          cat "$RUNNER_TEMP/release-plan"
+          if test -s "$RUNNER_TEMP/release-plan"; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Record platform and run functional checks
         run: |
           uname -m
@@ -33,3 +47,19 @@ jobs:
             --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" \
             -p Delegate=cpu -p RuntimeMaxSec=120 -p NoNewPrivileges=yes \
             /usr/bin/python3 -m benchmark.tree_window
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'chenyaqiang1123/AxiomOS' && needs.check.outputs.release == 'true'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+      - name: Publish newly approved baselines without moving existing tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.before }}
+        run: python3 .github/release.py "$BASE_SHA" --publish

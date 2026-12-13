@@ -1,0 +1,59 @@
+[
+  {
+    "tag": "v0.3.0",
+    "commit": "a48da39bd3580507e2a03f333217a91947d823ef",
+    "files": [
+      "LICENSE",
+      "kernel/COPYING",
+      "runtime.py",
+      "kernel/axiom.bpf.c"
+    ],
+    "notes": "releases/v0.3.0.md"
+  },
+  {
+    "tag": "research/wp01-v1.0",
+    "commit": "6d37f926a6c41eb87fbffa6a16e1655c244b6f13",
+    "files": [
+      "research/task-centric-os.zh-CN.md",
+      "research/task-centric-os.md",
+      "benchmark/accounting-1.json"
+    ]
+  },
+  {
+    "tag": "research/wp02-v1.0",
+    "commit": "dafd203c597b25370a6c33a958a98a17f01fda18",
+    "files": [
+      "research/execution-state.zh-CN.md",
+      "research/execution-state.md",
+      "benchmark/windows-1.json"
+    ]
+  },
+  {
+    "tag": "research/wp03-v1.0",
+    "commit": "288a2a844846c7b6541a3dac2df57520930b85f5",
+    "files": [
+      "research/composable-os.zh-CN.md",
+      "research/composable-os.md",
+      "benchmark/composition-1.json",
+      "benchmark/pruning-1.json"
+    ]
+  },
+  {
+    "tag": "research/wp04-v1.0",
+    "commit": "2207ef86748448c7b83b17c6dde0770456f69a65",
+    "files": [
+      "research/capability-delivery.zh-CN.md",
+      "research/capability-delivery.md",
+      "benchmark/delivery-1.json"
+    ]
+  },
+  {
+    "tag": "research/wp05-v1.0",
+    "commit": "bed98581e698bf5ad4bee58216b0b8c4bf7748a9",
+    "files": [
+      "research/kernel-boundary.zh-CN.md",
+      "research/kernel-boundary.md",
+      "benchmark/exit-watch-1.json"
+    ]
+  }
+]

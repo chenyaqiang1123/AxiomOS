@@ -1,5 +1,7 @@
 # Replicate, challenge or improve AxiomOS
 
+Read the [merge and release rules](GOVERNANCE.md). Branch from the intended target. Use a pull request and resolve all review threads. Never push directly to main or release branches. Include the tested revision and rollback instructions.
+
 **First open question** — will the observation overhead recur on Arm64 and on longer jobs? A failed reproduction is useful. Please open a GitHub issue with the following fields, or propose a pull request with sanitized evidence.
 
 - Exact commit, hypothesis, expected counterexample and any deviations from [pilot 1](benchmark/README.md)
