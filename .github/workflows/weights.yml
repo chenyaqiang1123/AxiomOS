@@ -1,0 +1,38 @@
+name: Delegated weight pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/delegated-weights]
+    paths:
+      - 'benchmark/weights.py'
+      - '.github/workflows/weights.yml'
+permissions:
+  contents: read
+jobs:
+  run:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: madler/zlib
+          ref: 51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf
+          path: zlib-source
+          persist-credentials: false
+      - name: Configure clean zlib input
+        working-directory: zlib-source
+        run: sh configure --static
+      - name: Compare sibling groups in a disposable service as the runner user
+        run: |
+          sudo -n /usr/bin/systemd-run --quiet --wait --pipe --collect \
+            --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" \
+            -p Delegate=cpu -p RuntimeMaxSec=480 -p NoNewPrivileges=yes \
+            /usr/bin/python3 -m benchmark.weights --source "$PWD/zlib-source"
