@@ -1,4 +1,6 @@
 """Cooperative lifecycle and supervision. No Linux resource-control backend."""
+from contextlib import contextmanager
+import errno
 import json
 import os
 import selectors
@@ -82,12 +84,57 @@ os.execvp(sys.argv[2], sys.argv[2:])
 """
 
 
-def supervise(cmd, backend, emit, sampler, policies=None):
+@contextmanager
+def exit_watch(proc, pipe, mode='auto'):
+    """Register before release. Unknown errors, including fd exhaustion, propagate."""
+    if mode not in ('auto', 'poll', 'pidfd'):
+        raise ValueError('invalid exit mode')
+    fd = None
+    with selectors.DefaultSelector() as selector:
+        selector.register(pipe, selectors.EVENT_READ)
+        try:
+            if mode != 'poll':
+                try:
+                    acquire = getattr(os, 'pidfd_open', None)
+                    if acquire is None:
+                        raise OSError(errno.ENOSYS, 'pidfd_open unavailable')
+                    fd = acquire(proc.pid)
+                    selector.register(fd, selectors.EVENT_READ)
+                except OSError as exc:
+                    if mode != 'auto' or exc.errno not in (
+                            errno.ENOSYS, errno.EPERM, errno.EACCES, errno.ENODEV,
+                            errno.EOPNOTSUPP):
+                        raise
+                    if fd is not None:
+                        os.close(fd)
+                        fd = None
+            yield selector, fd
+        finally:
+            if fd is not None:
+                os.close(fd)
+
+
+def wait_events(proc, pipe, watch, task, emit):
+    """Observe the direct child only. Event delivery remains best effort."""
+    selector, fd = watch
+    buf = b''
+    while proc.poll() is None:
+        ready = selector.select(.05 if fd is None else None)
+        if fd is not None and any(key.fd == fd for key, _ in ready):
+            break
+        if ready:
+            chunk = os.read(pipe, 4096)
+            if not chunk:
+                break
+            buf = consume(buf + chunk, proc, task, emit)
+    return proc.wait()
+
+
+def supervise(cmd, backend, emit, sampler, policies=None, *, exit_mode="auto"):
     """The first sample precedes command exec. Later samples are best effort."""
     if not cmd:
         raise ValueError('missing command')
     r = w = gate = release = proc = None
-    buf = b''
     try:
         r, w = os.pipe()
         gate, release = os.pipe()
@@ -107,20 +154,12 @@ def supervise(cmd, backend, emit, sampler, policies=None):
             emit(dict(event, telemetry=data))
 
         task = Lifecycle(backend, log, policies)
-        task.event('plan')
-        os.write(release, b'x')
-        os.close(release)
-        release = None
-        with selectors.DefaultSelector() as sel:
-            sel.register(r, selectors.EVENT_READ)
-            while proc.poll() is None:
-                if sel.select(.05):
-                    chunk = os.read(r, 4096)
-                    if not chunk:
-                        sel.unregister(r)
-                        break
-                    buf = consume(buf + chunk, proc, task, emit)
-        rc = proc.wait()
+        with exit_watch(proc, r, exit_mode) as watch:
+            task.event('plan')
+            os.write(release, b'x')
+            os.close(release)
+            release = None
+            rc = wait_events(proc, r, watch, task, emit)
         task.event('done' if rc == 0 else 'failed')
         return rc
     finally:

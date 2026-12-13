@@ -61,6 +61,17 @@ The child writes one UTF-8 JSON object per line to the inherited descriptor name
 
 Standard output carries JSON lines. Child output goes to standard error together with diagnostics. Record these separately and redact before sharing. CPU time and resident memory samples may be missing. The launcher returns the child's ordinary exit code or 128 plus signal number for a signaled child when the launcher survives.
 
+## Direct-child exit observation
+
+The source and packaged launchers default to auto. They try to register a process file descriptor (pidfd) alongside the event pipe before opening the launch gate. Unsupported or policy-denied pidfd operation falls back to checking the process between pipe waits with a 50 ms timeout. Unexpected failures such as file descriptor exhaustion propagate before the command is released. Explicit pidfd mode requires support. Explicit poll mode restores the periodic path.
+
+```sh
+python3 runtime.py --backend observe --exit-mode auto -- python3 demo_runtime.py
+python3 runtime.py --backend observe --exit-mode poll -- python3 demo_runtime.py
+```
+
+For a newly rebuilt package place the same --exit-mode option before the command separator. Previously built packages must be rebuilt to use this option. The additional descriptor is closed on return and error. A closed event pipe does not mark the command successful. The launcher still waits for the direct child. If both exit and pipe data are ready, exit wins and final messages may be missed. Neither mode guarantees a task tree is empty or that remote work has completed. Keep an external supervisor for cancellation and cleanup. See the [exit study](../benchmark/exit-watch.md).
+
 ## CPU counters
 
 When telemetry is available, cpu_seconds is cumulative process CPU time and waited_children_cpu_seconds is cumulative CPU time propagated from waited-for children. Both fields include user and system time in seconds, at clock-tick resolution. The latter excludes live children and can become visible after the work occurred. Do not add it to a control-group total. Terminal telemetry can be null. Consumers with a strict schema should allow the new field before updating. See [accounting limits](../benchmark/accounting.md).

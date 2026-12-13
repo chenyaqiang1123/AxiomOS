@@ -2,6 +2,12 @@
 
 **Status** — working hypotheses for review. The first pilot measures cost. The central hypothesis is open.
 
+## Working paper 05
+
+[中文全文](kernel-boundary.zh-CN.md) · [English brief](kernel-boundary.md) · [Exit observation study](../benchmark/exit-watch.md)
+
+比较进程退出通知与事件管道的语义边界。当前未验证设备回收、进程树清理或新内核。
+
 ## Working paper 04
 
 [中文全文](capability-delivery.zh-CN.md) · [English brief](capability-delivery.md) · [Delivery experiment](../benchmark/delivery.md)

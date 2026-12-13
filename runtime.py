@@ -16,8 +16,9 @@ def sample(pid):
     return data
 
 
-def run(cmd, backend, emit):
-    return supervise(cmd, backend, emit, lambda pid, initial: sample(pid), POLICIES)
+def run(cmd, backend, emit, *, exit_mode="auto"):
+    return supervise(cmd, backend, emit, lambda pid, initial: sample(pid),
+                     POLICIES, exit_mode=exit_mode)
 
 
 class Affinity:
@@ -35,6 +36,7 @@ def main():
     p.add_argument('--backend', choices=['observe', 'mock', 'affinity', 'cgroup'],
                    default='affinity', help='default: affinity; use observe for telemetry only')
     p.add_argument('--cgroup-parent')
+    p.add_argument('--exit-mode', choices=['auto', 'pidfd', 'poll'], default='auto')
     p.add_argument('command', nargs=argparse.REMAINDER)
     a = p.parse_args()
     cmd = a.command
@@ -46,7 +48,7 @@ def main():
         backend = Cgroup(a.cgroup_parent, 'task')
     else:
         backend = {'mock': Mock, 'affinity': Affinity, 'observe': Observe}[a.backend]()
-    return run(cmd, backend, lambda event: print(json.dumps(event), flush=True))
+    return run(cmd, backend, lambda event: print(json.dumps(event), flush=True), exit_mode=a.exit_mode)
 
 
 if __name__ == '__main__':

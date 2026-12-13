@@ -1,0 +1,995 @@
+{
+  "protocol": "exit-watch-1",
+  "seed": 42,
+  "kernel": "6.18.64",
+  "python": "3.12.16",
+  "arch": "x86_64",
+  "blocks": [
+    {
+      "poll": {
+        "entry_ns": 19705712,
+        "total_ns": 20095744
+      },
+      "normal_poll": {
+        "work_ns": 12375201,
+        "tail_ns": 225408
+      },
+      "pidfd": {
+        "entry_ns": 29880544,
+        "total_ns": 30289351
+      },
+      "held_poll": {
+        "work_ns": 12190322,
+        "tail_ns": 38009548
+      },
+      "direct": {
+        "entry_ns": 9846401,
+        "total_ns": 10128916
+      },
+      "held_pidfd": {
+        "work_ns": 12142230,
+        "tail_ns": 248175
+      },
+      "normal_pidfd": {
+        "work_ns": 12160154,
+        "tail_ns": 263516
+      }
+    },
+    {
+      "poll": {
+        "entry_ns": 23139421,
+        "total_ns": 23474434
+      },
+      "normal_poll": {
+        "work_ns": 12178396,
+        "tail_ns": 224776
+      },
+      "direct": {
+        "entry_ns": 10831879,
+        "total_ns": 11210221
+      },
+      "pidfd": {
+        "entry_ns": 22755288,
+        "total_ns": 23432240
+      },
+      "held_poll": {
+        "work_ns": 12214363,
+        "tail_ns": 37935604
+      },
+      "normal_pidfd": {
+        "work_ns": 12182007,
+        "tail_ns": 235672
+      },
+      "held_pidfd": {
+        "work_ns": 12366398,
+        "tail_ns": 383691
+      }
+    },
+    {
+      "normal_poll": {
+        "work_ns": 12175059,
+        "tail_ns": 234540
+      },
+      "pidfd": {
+        "entry_ns": 27725198,
+        "total_ns": 28328054
+      },
+      "normal_pidfd": {
+        "work_ns": 12442231,
+        "tail_ns": 311278
+      },
+      "direct": {
+        "entry_ns": 9885037,
+        "total_ns": 10164481
+      },
+      "held_poll": {
+        "work_ns": 12241715,
+        "tail_ns": 37910495
+      },
+      "poll": {
+        "entry_ns": 18987888,
+        "total_ns": 19346143
+      },
+      "held_pidfd": {
+        "work_ns": 12146601,
+        "tail_ns": 252926
+      }
+    },
+    {
+      "poll": {
+        "entry_ns": 19725894,
+        "total_ns": 20186595
+      },
+      "pidfd": {
+        "entry_ns": 22964161,
+        "total_ns": 23363118
+      },
+      "direct": {
+        "entry_ns": 10096059,
+        "total_ns": 10393444
+      },
+      "held_pidfd": {
+        "work_ns": 12376088,
+        "tail_ns": 229076
+      },
+      "normal_poll": {
+        "work_ns": 12183340,
+        "tail_ns": 236730
+      },
+      "normal_pidfd": {
+        "work_ns": 12398288,
+        "tail_ns": 225788
+      },
+      "held_poll": {
+        "work_ns": 12155931,
+        "tail_ns": 37974435
+      }
+    },
+    {
+      "pidfd": {
+        "entry_ns": 24239802,
+        "total_ns": 24586159
+      },
+      "normal_poll": {
+        "work_ns": 12440499,
+        "tail_ns": 348348
+      },
+      "normal_pidfd": {
+        "work_ns": 12386382,
+        "tail_ns": 338987
+      },
+      "held_pidfd": {
+        "work_ns": 12153604,
+        "tail_ns": 253097
+      },
+      "direct": {
+        "entry_ns": 12618653,
+        "total_ns": 13069830
+      },
+      "held_poll": {
+        "work_ns": 12219302,
+        "tail_ns": 37929779
+      },
+      "poll": {
+        "entry_ns": 26512957,
+        "total_ns": 27683233
+      }
+    },
+    {
+      "normal_pidfd": {
+        "work_ns": 12184525,
+        "tail_ns": 237078
+      },
+      "held_poll": {
+        "work_ns": 12140285,
+        "tail_ns": 38005301
+      },
+      "normal_poll": {
+        "work_ns": 12164296,
+        "tail_ns": 234145
+      },
+      "direct": {
+        "entry_ns": 11488008,
+        "total_ns": 11751580
+      },
+      "pidfd": {
+        "entry_ns": 22529580,
+        "total_ns": 22860579
+      },
+      "held_pidfd": {
+        "work_ns": 12367870,
+        "tail_ns": 234664
+      },
+      "poll": {
+        "entry_ns": 24755064,
+        "total_ns": 25302610
+      }
+    },
+    {
+      "pidfd": {
+        "entry_ns": 20100774,
+        "total_ns": 20387794
+      },
+      "held_poll": {
+        "work_ns": 12178103,
+        "tail_ns": 37975442
+      },
+      "direct": {
+        "entry_ns": 9371047,
+        "total_ns": 9632408
+      },
+      "poll": {
+        "entry_ns": 23921004,
+        "total_ns": 24347699
+      },
+      "normal_poll": {
+        "work_ns": 12148233,
+        "tail_ns": 226471
+      },
+      "normal_pidfd": {
+        "work_ns": 12387484,
+        "tail_ns": 682554
+      },
+      "held_pidfd": {
+        "work_ns": 12160734,
+        "tail_ns": 228647
+      }
+    },
+    {
+      "held_pidfd": {
+        "work_ns": 12244784,
+        "tail_ns": 238652
+      },
+      "normal_poll": {
+        "work_ns": 12151785,
+        "tail_ns": 269538
+      },
+      "direct": {
+        "entry_ns": 12842557,
+        "total_ns": 13128024
+      },
+      "held_poll": {
+        "work_ns": 12204415,
+        "tail_ns": 37975909
+      },
+      "pidfd": {
+        "entry_ns": 18941799,
+        "total_ns": 19258150
+      },
+      "normal_pidfd": {
+        "work_ns": 12162617,
+        "tail_ns": 318418
+      },
+      "poll": {
+        "entry_ns": 32014182,
+        "total_ns": 32396366
+      }
+    },
+    {
+      "poll": {
+        "entry_ns": 25683336,
+        "total_ns": 26010178
+      },
+      "normal_poll": {
+        "work_ns": 12157635,
+        "tail_ns": 288441
+      },
+      "pidfd": {
+        "entry_ns": 20590158,
+        "total_ns": 20893781
+      },
+      "normal_pidfd": {
+        "work_ns": 12464842,
+        "tail_ns": 292260
+      },
+      "held_pidfd": {
+        "work_ns": 12272905,
+        "tail_ns": 991451
+      },
+      "direct": {
+        "entry_ns": 9436641,
+        "total_ns": 9743497
+      },
+      "held_poll": {
+        "work_ns": 12365838,
+        "tail_ns": 37805254
+      }
+    },
+    {
+      "pidfd": {
+        "entry_ns": 19231266,
+        "total_ns": 19523933
+      },
+      "normal_poll": {
+        "work_ns": 12177161,
+        "tail_ns": 224844
+      },
+      "held_pidfd": {
+        "work_ns": 12383386,
+        "tail_ns": 256345
+      },
+      "held_poll": {
+        "work_ns": 12292833,
+        "tail_ns": 37893244
+      },
+      "normal_pidfd": {
+        "work_ns": 12196509,
+        "tail_ns": 253341
+      },
+      "direct": {
+        "entry_ns": 10034449,
+        "total_ns": 10428293
+      },
+      "poll": {
+        "entry_ns": 20229198,
+        "total_ns": 20677850
+      }
+    },
+    {
+      "held_poll": {
+        "work_ns": 12216364,
+        "tail_ns": 37955675
+      },
+      "pidfd": {
+        "entry_ns": 20516938,
+        "total_ns": 20834397
+      },
+      "normal_pidfd": {
+        "work_ns": 12329834,
+        "tail_ns": 249683
+      },
+      "poll": {
+        "entry_ns": 19345821,
+        "total_ns": 19664419
+      },
+      "held_pidfd": {
+        "work_ns": 12289953,
+        "tail_ns": 234789
+      },
+      "normal_poll": {
+        "work_ns": 12164881,
+        "tail_ns": 260770
+      },
+      "direct": {
+        "entry_ns": 11901112,
+        "total_ns": 12658488
+      }
+    },
+    {
+      "direct": {
+        "entry_ns": 19969646,
+        "total_ns": 20301599
+      },
+      "poll": {
+        "entry_ns": 20914964,
+        "total_ns": 21322383
+      },
+      "normal_pidfd": {
+        "work_ns": 12160906,
+        "tail_ns": 255330
+      },
+      "pidfd": {
+        "entry_ns": 23269397,
+        "total_ns": 23568289
+      },
+      "held_pidfd": {
+        "work_ns": 12153109,
+        "tail_ns": 228277
+      },
+      "held_poll": {
+        "work_ns": 12366908,
+        "tail_ns": 37778536
+      },
+      "normal_poll": {
+        "work_ns": 12379874,
+        "tail_ns": 258099
+      }
+    },
+    {
+      "poll": {
+        "entry_ns": 18620685,
+        "total_ns": 18953885
+      },
+      "pidfd": {
+        "entry_ns": 29829745,
+        "total_ns": 30186997
+      },
+      "direct": {
+        "entry_ns": 10919980,
+        "total_ns": 14263324
+      },
+      "normal_pidfd": {
+        "work_ns": 12175563,
+        "tail_ns": 238328
+      },
+      "held_poll": {
+        "work_ns": 12356769,
+        "tail_ns": 37814649
+      },
+      "held_pidfd": {
+        "work_ns": 12552576,
+        "tail_ns": 228292
+      },
+      "normal_poll": {
+        "work_ns": 12396369,
+        "tail_ns": 315517
+      }
+    },
+    {
+      "normal_pidfd": {
+        "work_ns": 12367015,
+        "tail_ns": 253420
+      },
+      "normal_poll": {
+        "work_ns": 12363700,
+        "tail_ns": 375706
+      },
+      "held_poll": {
+        "work_ns": 12269128,
+        "tail_ns": 37894669
+      },
+      "held_pidfd": {
+        "work_ns": 12258066,
+        "tail_ns": 240820
+      },
+      "pidfd": {
+        "entry_ns": 21518871,
+        "total_ns": 21838432
+      },
+      "poll": {
+        "entry_ns": 19377512,
+        "total_ns": 19668579
+      },
+      "direct": {
+        "entry_ns": 10211204,
+        "total_ns": 10482472
+      }
+    },
+    {
+      "direct": {
+        "entry_ns": 10133125,
+        "total_ns": 10425071
+      },
+      "poll": {
+        "entry_ns": 22803477,
+        "total_ns": 23100141
+      },
+      "held_poll": {
+        "work_ns": 12227248,
+        "tail_ns": 37945137
+      },
+      "normal_pidfd": {
+        "work_ns": 12334786,
+        "tail_ns": 295400
+      },
+      "pidfd": {
+        "entry_ns": 24414152,
+        "total_ns": 24806967
+      },
+      "held_pidfd": {
+        "work_ns": 12400553,
+        "tail_ns": 256708
+      },
+      "normal_poll": {
+        "work_ns": 12207355,
+        "tail_ns": 260933
+      }
+    },
+    {
+      "poll": {
+        "entry_ns": 21757639,
+        "total_ns": 22061403
+      },
+      "held_pidfd": {
+        "work_ns": 12393136,
+        "tail_ns": 442531
+      },
+      "normal_pidfd": {
+        "work_ns": 12204269,
+        "tail_ns": 266770
+      },
+      "held_poll": {
+        "work_ns": 12398931,
+        "tail_ns": 37787995
+      },
+      "normal_poll": {
+        "work_ns": 12199219,
+        "tail_ns": 271044
+      },
+      "pidfd": {
+        "entry_ns": 24121004,
+        "total_ns": 24540271
+      },
+      "direct": {
+        "entry_ns": 10706673,
+        "total_ns": 11016822
+      }
+    },
+    {
+      "poll": {
+        "entry_ns": 25967397,
+        "total_ns": 26395788
+      },
+      "direct": {
+        "entry_ns": 9986520,
+        "total_ns": 10249325
+      },
+      "held_pidfd": {
+        "work_ns": 12413153,
+        "tail_ns": 381942
+      },
+      "pidfd": {
+        "entry_ns": 18554438,
+        "total_ns": 18913532
+      },
+      "normal_pidfd": {
+        "work_ns": 12173250,
+        "tail_ns": 510127
+      },
+      "normal_poll": {
+        "work_ns": 12152749,
+        "tail_ns": 277164
+      },
+      "held_poll": {
+        "work_ns": 12368931,
+        "tail_ns": 37807033
+      }
+    },
+    {
+      "direct": {
+        "entry_ns": 10994678,
+        "total_ns": 11248249
+      },
+      "held_pidfd": {
+        "work_ns": 12333861,
+        "tail_ns": 305731
+      },
+      "normal_poll": {
+        "work_ns": 12171740,
+        "tail_ns": 241746
+      },
+      "pidfd": {
+        "entry_ns": 23693925,
+        "total_ns": 24425029
+      },
+      "poll": {
+        "entry_ns": 24017694,
+        "total_ns": 24486240
+      },
+      "held_poll": {
+        "work_ns": 12364969,
+        "tail_ns": 37797587
+      },
+      "normal_pidfd": {
+        "work_ns": 12180573,
+        "tail_ns": 297420
+      }
+    },
+    {
+      "pidfd": {
+        "entry_ns": 23860915,
+        "total_ns": 24247186
+      },
+      "poll": {
+        "entry_ns": 27691067,
+        "total_ns": 27985244
+      },
+      "held_pidfd": {
+        "work_ns": 12211221,
+        "tail_ns": 418295
+      },
+      "normal_poll": {
+        "work_ns": 12157137,
+        "tail_ns": 239951
+      },
+      "normal_pidfd": {
+        "work_ns": 12404129,
+        "tail_ns": 278611
+      },
+      "held_poll": {
+        "work_ns": 12453018,
+        "tail_ns": 38938927
+      },
+      "direct": {
+        "entry_ns": 9602459,
+        "total_ns": 9848879
+      }
+    },
+    {
+      "direct": {
+        "entry_ns": 9897165,
+        "total_ns": 10385460
+      },
+      "held_poll": {
+        "work_ns": 12325684,
+        "tail_ns": 37844035
+      },
+      "pidfd": {
+        "entry_ns": 18785683,
+        "total_ns": 19071090
+      },
+      "normal_poll": {
+        "work_ns": 12370726,
+        "tail_ns": 219829
+      },
+      "poll": {
+        "entry_ns": 18616951,
+        "total_ns": 18893219
+      },
+      "held_pidfd": {
+        "work_ns": 12333250,
+        "tail_ns": 463464
+      },
+      "normal_pidfd": {
+        "work_ns": 12169677,
+        "tail_ns": 254659
+      }
+    },
+    {
+      "pidfd": {
+        "entry_ns": 23452049,
+        "total_ns": 23973595
+      },
+      "poll": {
+        "entry_ns": 19809791,
+        "total_ns": 20140903
+      },
+      "held_poll": {
+        "work_ns": 12173173,
+        "tail_ns": 38015439
+      },
+      "normal_poll": {
+        "work_ns": 12185040,
+        "tail_ns": 252770
+      },
+      "normal_pidfd": {
+        "work_ns": 12356266,
+        "tail_ns": 251658
+      },
+      "direct": {
+        "entry_ns": 10552634,
+        "total_ns": 10804857
+      },
+      "held_pidfd": {
+        "work_ns": 12209864,
+        "tail_ns": 273859
+      }
+    },
+    {
+      "held_pidfd": {
+        "work_ns": 12220518,
+        "tail_ns": 223795
+      },
+      "normal_poll": {
+        "work_ns": 12157425,
+        "tail_ns": 271207
+      },
+      "held_poll": {
+        "work_ns": 12216023,
+        "tail_ns": 37985677
+      },
+      "normal_pidfd": {
+        "work_ns": 12460534,
+        "tail_ns": 216813
+      },
+      "direct": {
+        "entry_ns": 9637476,
+        "total_ns": 9888611
+      },
+      "poll": {
+        "entry_ns": 19041158,
+        "total_ns": 19342777
+      },
+      "pidfd": {
+        "entry_ns": 19613308,
+        "total_ns": 20028816
+      }
+    },
+    {
+      "pidfd": {
+        "entry_ns": 29359522,
+        "total_ns": 29670872
+      },
+      "poll": {
+        "entry_ns": 18831273,
+        "total_ns": 19114155
+      },
+      "direct": {
+        "entry_ns": 11152960,
+        "total_ns": 11391154
+      },
+      "normal_pidfd": {
+        "work_ns": 12138828,
+        "tail_ns": 233540
+      },
+      "normal_poll": {
+        "work_ns": 12308615,
+        "tail_ns": 238018
+      },
+      "held_pidfd": {
+        "work_ns": 12170547,
+        "tail_ns": 240379
+      },
+      "held_poll": {
+        "work_ns": 12366012,
+        "tail_ns": 37773347
+      }
+    },
+    {
+      "direct": {
+        "entry_ns": 9366037,
+        "total_ns": 9770466
+      },
+      "pidfd": {
+        "entry_ns": 23181954,
+        "total_ns": 23594496
+      },
+      "normal_poll": {
+        "work_ns": 12149489,
+        "tail_ns": 220528
+      },
+      "held_poll": {
+        "work_ns": 12355790,
+        "tail_ns": 37783971
+      },
+      "normal_pidfd": {
+        "work_ns": 12325950,
+        "tail_ns": 252426
+      },
+      "poll": {
+        "entry_ns": 27349029,
+        "total_ns": 27710547
+      },
+      "held_pidfd": {
+        "work_ns": 12193223,
+        "tail_ns": 238633
+      }
+    },
+    {
+      "held_poll": {
+        "work_ns": 12184004,
+        "tail_ns": 37981965
+      },
+      "pidfd": {
+        "entry_ns": 20409090,
+        "total_ns": 20705027
+      },
+      "normal_pidfd": {
+        "work_ns": 12171173,
+        "tail_ns": 258068
+      },
+      "normal_poll": {
+        "work_ns": 12192733,
+        "tail_ns": 343816
+      },
+      "held_pidfd": {
+        "work_ns": 12393316,
+        "tail_ns": 1056637
+      },
+      "poll": {
+        "entry_ns": 19773282,
+        "total_ns": 20073781
+      },
+      "direct": {
+        "entry_ns": 10185582,
+        "total_ns": 10455792
+      }
+    },
+    {
+      "poll": {
+        "entry_ns": 18703914,
+        "total_ns": 18968507
+      },
+      "held_pidfd": {
+        "work_ns": 12348754,
+        "tail_ns": 316474
+      },
+      "normal_poll": {
+        "work_ns": 12262900,
+        "tail_ns": 237871
+      },
+      "normal_pidfd": {
+        "work_ns": 12356903,
+        "tail_ns": 236177
+      },
+      "direct": {
+        "entry_ns": 9817645,
+        "total_ns": 10060641
+      },
+      "pidfd": {
+        "entry_ns": 21734340,
+        "total_ns": 22011764
+      },
+      "held_poll": {
+        "work_ns": 12496114,
+        "tail_ns": 37668277
+      }
+    },
+    {
+      "held_poll": {
+        "work_ns": 12354674,
+        "tail_ns": 37842257
+      },
+      "direct": {
+        "entry_ns": 9665711,
+        "total_ns": 10078289
+      },
+      "poll": {
+        "entry_ns": 28320276,
+        "total_ns": 28648571
+      },
+      "held_pidfd": {
+        "work_ns": 12388104,
+        "tail_ns": 312918
+      },
+      "normal_poll": {
+        "work_ns": 12461680,
+        "tail_ns": 341813
+      },
+      "pidfd": {
+        "entry_ns": 19624797,
+        "total_ns": 19965907
+      },
+      "normal_pidfd": {
+        "work_ns": 12191167,
+        "tail_ns": 277800
+      }
+    },
+    {
+      "held_pidfd": {
+        "work_ns": 12246406,
+        "tail_ns": 249188
+      },
+      "poll": {
+        "entry_ns": 22436932,
+        "total_ns": 22723866
+      },
+      "held_poll": {
+        "work_ns": 12360485,
+        "tail_ns": 37823368
+      },
+      "pidfd": {
+        "entry_ns": 21870235,
+        "total_ns": 22182431
+      },
+      "direct": {
+        "entry_ns": 10332455,
+        "total_ns": 10694648
+      },
+      "normal_pidfd": {
+        "work_ns": 12337513,
+        "tail_ns": 244599
+      },
+      "normal_poll": {
+        "work_ns": 12170406,
+        "tail_ns": 258530
+      }
+    },
+    {
+      "normal_pidfd": {
+        "work_ns": 12197709,
+        "tail_ns": 851282
+      },
+      "pidfd": {
+        "entry_ns": 21738763,
+        "total_ns": 22030380
+      },
+      "normal_poll": {
+        "work_ns": 12689140,
+        "tail_ns": 287470
+      },
+      "held_poll": {
+        "work_ns": 12380317,
+        "tail_ns": 37782731
+      },
+      "direct": {
+        "entry_ns": 10465923,
+        "total_ns": 10720880
+      },
+      "held_pidfd": {
+        "work_ns": 12394481,
+        "tail_ns": 235921
+      },
+      "poll": {
+        "entry_ns": 22858064,
+        "total_ns": 23232783
+      }
+    },
+    {
+      "normal_poll": {
+        "work_ns": 12396862,
+        "tail_ns": 252493
+      },
+      "pidfd": {
+        "entry_ns": 20485107,
+        "total_ns": 20808888
+      },
+      "poll": {
+        "entry_ns": 21658334,
+        "total_ns": 22137530
+      },
+      "normal_pidfd": {
+        "work_ns": 12343577,
+        "tail_ns": 276441
+      },
+      "direct": {
+        "entry_ns": 11467797,
+        "total_ns": 11740524
+      },
+      "held_poll": {
+        "work_ns": 12645926,
+        "tail_ns": 37973555
+      },
+      "held_pidfd": {
+        "work_ns": 12158993,
+        "tail_ns": 245067
+      }
+    },
+    {
+      "normal_poll": {
+        "work_ns": 12584500,
+        "tail_ns": 221485
+      },
+      "direct": {
+        "entry_ns": 12923080,
+        "total_ns": 13373122
+      },
+      "normal_pidfd": {
+        "work_ns": 12135079,
+        "tail_ns": 240493
+      },
+      "held_poll": {
+        "work_ns": 12144645,
+        "tail_ns": 38042817
+      },
+      "held_pidfd": {
+        "work_ns": 12143002,
+        "tail_ns": 237280
+      },
+      "poll": {
+        "entry_ns": 28609764,
+        "total_ns": 28967184
+      },
+      "pidfd": {
+        "entry_ns": 21061997,
+        "total_ns": 21447392
+      }
+    },
+    {
+      "direct": {
+        "entry_ns": 13824729,
+        "total_ns": 14233074
+      },
+      "normal_pidfd": {
+        "work_ns": 12143581,
+        "tail_ns": 225567
+      },
+      "pidfd": {
+        "entry_ns": 24954374,
+        "total_ns": 25261864
+      },
+      "held_pidfd": {
+        "work_ns": 12172793,
+        "tail_ns": 293442
+      },
+      "normal_poll": {
+        "work_ns": 12183798,
+        "tail_ns": 248440
+      },
+      "poll": {
+        "entry_ns": 20005980,
+        "total_ns": 20287075
+      },
+      "held_poll": {
+        "work_ns": 12177983,
+        "tail_ns": 38004381
+      }
+    }
+  ],
+  "summary": {
+    "tail_ms": {
+      "normal_poll": 0.2526,
+      "normal_pidfd": 0.255,
+      "held_poll": 37.9201,
+      "held_pidfd": 0.2511
+    },
+    "paired_pidfd_minus_poll_ms": {
+      "normal": 0.0034,
+      "held": -37.6454
+    },
+    "entry_ms": {
+      "direct": 10.2718,
+      "poll": 21.708,
+      "pidfd": 22.1999
+    },
+    "total_ms": {
+      "direct": 10.5886,
+      "poll": 22.0995,
+      "pidfd": 22.5215
+    },
+    "paired_entry_minus_direct_ms": {
+      "poll": 10.6229,
+      "pidfd": 11.2903
+    }
+  }
+}

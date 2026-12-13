@@ -49,13 +49,18 @@ def main():
     if sys.argv[1:] == ['--describe']:
         print(json.dumps(PROFILE, sort_keys=True))
         return 0
-    if len(sys.argv) < 3 or sys.argv[1] != '--':
-        sys.exit('usage: python3 -I observe.pyz -- COMMAND [ARG ...]')
+    args = sys.argv[1:]
+    mode = 'auto'
+    if len(args) >= 2 and args[0] == '--exit-mode':
+        mode, args = args[1], args[2:]
+    if mode not in ('auto', 'pidfd', 'poll') or len(args) < 2 or args[0] != '--':
+        sys.exit('usage: python3 -I observe.pyz [--exit-mode auto|pidfd|poll] -- COMMAND [ARG ...]')
     if os.geteuid() == 0:
         sys.exit('use an unprivileged account')
     try:
-        rc = supervise(sys.argv[2:], Observe(),
-                       lambda event: print(json.dumps(event), flush=True), compose(PROFILE))
+        rc = supervise(args[1:], Observe(),
+                       lambda event: print(json.dumps(event), flush=True), compose(PROFILE),
+                       exit_mode=mode)
     except MissingCounter as error:
         print(f'required counter unavailable: {error}', file=sys.stderr)
         return 78

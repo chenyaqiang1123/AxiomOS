@@ -8,6 +8,12 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Research paper 05
+
+[Minimum kernel responsibilities](research/kernel-boundary.md) · [中文全文](research/kernel-boundary.zh-CN.md) · [Exit and launch study](benchmark/exit-watch.md)
+
+The supervisor now watches the direct child via pidfd when available. A held pipe writer can delay the older periodic exit check. Normal pipe closure showed little difference. The direct command's exit is only one part of task completion.
+
 ## Research paper 04
 
 [Capability-based software delivery](research/capability-delivery.md) · [中文全文](research/capability-delivery.zh-CN.md) · [Record and replay](benchmark/delivery.md)

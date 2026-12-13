@@ -1,5 +1,7 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[Sixth study: process exit notification and launch overhead](exit-watch.md)
+
 [Fifth study: capability resolution and locked replay](delivery.md)
 
 [Fourth study: composable observation packages and matched pruning](composition.md)
