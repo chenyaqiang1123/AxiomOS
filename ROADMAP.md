@@ -1,5 +1,7 @@
 # AxiomOS roadmap · 研究和工程共用的验证条件
 
+[版本与合入规则](GOVERNANCE.md) · [v0.4 验收计划](releases/0.4-plan.md)
+
 Each row is a decision point. Research publication and deployment approval are independent. Version labels beyond v0.3.0 are proposals.
 
 | 阶段 | 学术与传播 | 工程实践 | 进入下一阶段的条件 |

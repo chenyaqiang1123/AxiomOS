@@ -1,5 +1,7 @@
 # AxiomOS
 
+[Governance](GOVERNANCE.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/chenyaqiang1123/AxiomOS/releases) · [v0.4 scope](releases/0.4-plan.md)
+
 **Can Linux make better resource decisions when an AI agent reports its current phase?**
 
 [简体中文](README.zh-CN.md) · [Research](research/README.md) · [Reproduce the pilot](benchmark/README.md) · [Deployment lab](deploy/README.md) · [Roadmap](ROADMAP.md) · [Citation](CITATION.cff)
