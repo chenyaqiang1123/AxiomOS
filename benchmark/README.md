@@ -1,5 +1,7 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[Fifth study: capability resolution and locked replay](delivery.md)
+
 [Fourth study: composable observation packages and matched pruning](composition.md)
 
 [Third study: observation windows and shared workers](windows.md)

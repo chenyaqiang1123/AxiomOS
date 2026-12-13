@@ -2,6 +2,12 @@
 
 **Status** — working hypotheses for review. The first pilot measures cost. The central hypothesis is open.
 
+## Working paper 04
+
+[中文全文](capability-delivery.zh-CN.md) · [English brief](capability-delivery.md) · [Delivery experiment](../benchmark/delivery.md)
+
+将能力声明、节点条件和结果验收分开验证。仅覆盖一项可信原生测试及同机回放。
+
 ## Working paper 03
 
 [中文全文](composable-os.zh-CN.md) · [English brief](composable-os.md) · [Composition protocol](../benchmark/composition.md)

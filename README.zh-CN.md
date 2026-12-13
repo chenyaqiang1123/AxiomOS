@@ -6,6 +6,12 @@
 
 以编码智能体为例。编译时可能有多个子进程争抢 CPU，等待远程模型时主线程可能已经休眠。两者都可以上报阶段，但只有当系统能据此采取有效动作，且收益足以覆盖上报和控制成本时，这些信息才值得使用。
 
+## 研究工作论文 04
+
+[从软件包管理到系统能力管理的操作系统交付范式演进](research/capability-delivery.zh-CN.md) · [英文摘要](research/capability-delivery.md) · [运行与复现](benchmark/delivery.md) · [原始数据](benchmark/delivery-1.json)
+
+同一份任务声明在两种链接方式下均通过测试。收紧单文件体积上限后，只有动态链接方案符合要求。原型支持锁定回放和执行前拒绝。
+
 ## 研究工作论文 03
 
 [面向异构计算与智能任务的可组合式操作系统架构](research/composable-os.zh-CN.md) · [英文摘要](research/composable-os.md) · [实验数据](benchmark/composition.md) · [构建配置](deploy/profiles)

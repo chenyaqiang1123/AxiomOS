@@ -2,6 +2,10 @@
 
 **Scope** — one supervised, trusted, short-lived Linux command under an ordinary account in a disposable environment. This is a packaging and integration test. The launcher changes the process tree, file descriptors, output routing and timing. Do not wrap a live service.
 
+## Separate native task experiment
+
+The [capability resolver and locked replay guide](../benchmark/delivery.md) covers one native C test. That experiment is a separate developer tool and does not ship in the observation packages.
+
 ## Stage and verify
 
 From a reviewed checkout with Python 3.12, Make and a C11 compiler, use a fresh directory for each build.
