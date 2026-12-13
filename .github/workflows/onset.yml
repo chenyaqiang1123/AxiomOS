@@ -1,0 +1,29 @@
+name: CPU contention and early weights
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/weight-contention]
+    paths:
+      - 'benchmark/onset.py'
+      - '.github/workflows/onset.yml'
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Measure in a transient CPU delegation as an ordinary user
+        run: |
+          sudo -n /usr/bin/systemd-run --quiet --wait --pipe --collect \
+            --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" \
+            -p Delegate=cpu -p RuntimeMaxSec=480 -p NoNewPrivileges=yes \
+            /usr/bin/python3 -m benchmark.onset

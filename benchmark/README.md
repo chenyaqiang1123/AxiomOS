@@ -1,5 +1,7 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[Contention and weight timing](onset.md) · [Pre-measurement plan](onset-plan.md)
+
 [CPU weight study](weights.md) · [Pre-measurement plan](weights-plan.md) · [Equal-budget placement](equal-budget.md)
 
 [Observation launch cost](launch-cost.md) · [Task-tree CPU before and after reap](tree-window.md)
