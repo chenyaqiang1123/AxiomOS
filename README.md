@@ -8,6 +8,18 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Observer reliability
+
+[Regression study](benchmark/reliability.md) · [Event format and limitations](deploy/README.md) · [Historical snapshots](docs/snapshots/README.md)
+
+The observer rejects oversized records, drains queued events after exit and reports direct-child usage separately. Use a new event log to preserve the workload's stdout and stderr.
+
+```sh
+python3 runtime.py --backend observe --event-log run.jsonl -- python3 demo_runtime.py
+```
+
+The log path must not exist. Successful child exit does not certify complete event delivery or descendant cleanup.
+
 ## Research paper 05
 
 [Minimum kernel responsibilities](research/kernel-boundary.md) · [中文全文](research/kernel-boundary.zh-CN.md) · [Exit and launch study](benchmark/exit-watch.md)

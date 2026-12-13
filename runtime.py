@@ -1,9 +1,8 @@
 """Source CLI for observation and experimental controls."""
 import argparse
-import json
 import os
 
-from axiom_core import Observe, notify, supervise
+from axiom_core import Observe, cli_status, event_sink, notify, supervise
 from axiom_proc import open_stat, process_sample
 from axiom_sched import thread_sched_cpu_ns
 from lifecycle import Cgroup, Mock, POLICIES, Task
@@ -16,9 +15,9 @@ def sample(pid):
     return data
 
 
-def run(cmd, backend, emit, *, exit_mode="auto"):
+def run(cmd, backend, emit, *, exit_mode="auto", passthrough=False):
     return supervise(cmd, backend, emit, lambda pid, initial: sample(pid),
-                     POLICIES, exit_mode=exit_mode)
+                     POLICIES, exit_mode=exit_mode, passthrough=passthrough)
 
 
 class Affinity:
@@ -36,6 +35,7 @@ def main():
     p.add_argument('--backend', choices=['observe', 'mock', 'affinity', 'cgroup'],
                    default='affinity', help='default: affinity; use observe for telemetry only')
     p.add_argument('--cgroup-parent')
+    p.add_argument('--event-log', help='new JSONL file, preserving workload stdout and stderr')
     p.add_argument('--exit-mode', choices=['auto', 'pidfd', 'poll'], default='auto')
     p.add_argument('command', nargs=argparse.REMAINDER)
     a = p.parse_args()
@@ -44,11 +44,16 @@ def main():
         cmd = cmd[1:]
     if not cmd or (a.backend == 'cgroup' and not a.cgroup_parent):
         p.error('missing command or cgroup parent')
-    if a.backend == 'cgroup':
-        backend = Cgroup(a.cgroup_parent, 'task')
-    else:
-        backend = {'mock': Mock, 'affinity': Affinity, 'observe': Observe}[a.backend]()
-    return run(cmd, backend, lambda event: print(json.dumps(event), flush=True), exit_mode=a.exit_mode)
+    try:
+        with event_sink(a.event_log) as emit:
+            if a.backend == 'cgroup':
+                backend = Cgroup(a.cgroup_parent, 'task')
+            else:
+                backend = {'mock': Mock, 'affinity': Affinity, 'observe': Observe}[a.backend]()
+            return cli_status(run(cmd, backend, emit, exit_mode=a.exit_mode,
+                                  passthrough=a.event_log is not None))
+    except FileExistsError as error:
+        p.error(str(error))
 
 
 if __name__ == '__main__':

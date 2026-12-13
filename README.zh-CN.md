@@ -6,6 +6,18 @@
 
 以编码智能体为例。编译时可能有多个子进程争抢 CPU，等待远程模型时主线程可能已经休眠。两者都可以上报阶段，但只有当系统能据此采取有效动作，且收益足以覆盖上报和控制成本时，这些信息才值得使用。
 
+## 观察器可靠性复核
+
+[对照实验](benchmark/reliability.md) · [原始数据](benchmark/reliability-1.json) · [部署说明](deploy/README.md)
+
+观察模式遇到过长记录会拒绝该行并恢复解析。目标进程退出后，在限定字节数内补读已到达的事件，不再调整资源。本机压力测试中，24 组各 32 条的突发消息从收到 26 条改善到收到 768 条。该结果不代表生产环境零丢失。
+
+```sh
+python3 runtime.py --backend observe --event-log run.jsonl -- python3 demo_runtime.py
+```
+
+日志路径必须是新文件。该模式保留业务的标准输出与错误流。终态 usage 单独记录回收时的资源用量，stream 报告实际读到的记录和排空状态。
+
 ## 研究工作论文 05
 
 [人工智能时代操作系统内核的最小必要集合与边界重构](research/kernel-boundary.zh-CN.md) · [英文摘要](research/kernel-boundary.md) · [退出与启动实验](benchmark/exit-watch.md) · [原始记录](benchmark/exit-watch-1.json)

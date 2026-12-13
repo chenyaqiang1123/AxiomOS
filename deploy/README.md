@@ -57,9 +57,17 @@ Roll out by keeping each artifact and trusted digest under a separate path. Swit
 
 ## Event contract
 
-The child writes one UTF-8 JSON object per line to the inherited descriptor named by AXIOM_EVENT_FD, for example `{"phase":"wait"}` followed by a newline. Allowed labels are plan, compile, test and wait. The launcher emits an initial plan and a terminal done or failed. Applications without instrumentation provide only lifecycle events. Keep messages under 1,024 bytes. There is no acknowledgment or reliable final drain.
+The child writes one UTF-8 JSON object per line to the inherited descriptor named by AXIOM_EVENT_FD, for example `{"phase":"wait"}` followed by a newline. Allowed labels are plan, compile, test and wait. The launcher emits an initial plan and a terminal done or failed. Applications without instrumentation provide only lifecycle events. Each line may contain up to 1,024 bytes before the newline. Oversized input is discarded through the next newline and counted once. An incomplete final line is rejected. No sender acknowledgment or final sender sequence number is available.
 
-Standard output carries JSON lines. Child output goes to standard error together with diagnostics. Record these separately and redact before sharing. CPU time and resident memory samples may be missing. The launcher returns the child's ordinary exit code or 128 plus signal number for a signaled child when the launcher survives.
+By default stdout carries JSON lines and child output goes to stderr together with diagnostics. Pass --event-log with a new file path before the command separator to keep the workload's stdout and stderr intact. The launcher creates a private file with exclusive creation and mode 0600 subject to umask. A pre-existing file prevents launch. A write error during execution disables further logging. A blocked sink can still stall supervision. Do not infer stream completeness from a successful exit. Redact logs before sharing.
+
+```sh
+python3 runtime.py --backend observe --event-log results.jsonl -- python3 demo_runtime.py
+```
+
+The terminal record includes the signed subprocess returncode and a stream summary. received counts valid child frames, late counts valid frames processed after confirmed exit, and rejected counts invalid records. An exit drain reads immediately available bytes without waiting for other writers, at most 256 KiB after the current chunk. The state is eof, writer_open or limit. None certifies sender-side delivery. Late frames carry late=true, no resource writes and null telemetry. Their timestamps are observation times. A writer can be a descendant and origin is not authenticated.
+
+The source runner and packages with process collection include terminal usage from Linux wait4. user_seconds and system_seconds are cumulative CPU charges. max_rss_kib is a peak in KiB. These values cover the bootstrap and the child with OS-accounted waited work. Do not add this to earlier cumulative samples or interpret it as a live process-tree total. Packages without process collection omit usage. CPU time and resident memory samples may be missing. The launcher returns the child's ordinary exit code or 128 plus signal number for a signaled child when the launcher survives.
 
 ## Direct-child exit observation
 
@@ -70,11 +78,11 @@ python3 runtime.py --backend observe --exit-mode auto -- python3 demo_runtime.py
 python3 runtime.py --backend observe --exit-mode poll -- python3 demo_runtime.py
 ```
 
-For a newly rebuilt package place the same --exit-mode option before the command separator. Previously built packages must be rebuilt to use this option. The additional descriptor is closed on return and error. A closed event pipe does not mark the command successful. The launcher still waits for the direct child. If both exit and pipe data are ready, exit wins and final messages may be missed. Neither mode guarantees a task tree is empty or that remote work has completed. Keep an external supervisor for cancellation and cleanup. See the [exit study](../benchmark/exit-watch.md).
+For a newly rebuilt package place the same --exit-mode option before the command separator. Previously built packages must be rebuilt to use this option. The additional descriptor is closed on return and error. A closed event pipe does not mark the command successful. The launcher still waits for the direct child. If both exit and pipe data are ready, the process is reaped first and the bounded drain follows. Neither mode guarantees a task tree is empty or that remote work has completed. Keep an external supervisor for cancellation and cleanup. See the [exit study](../benchmark/exit-watch.md).
 
 ## CPU counters
 
-When telemetry is available, cpu_seconds is cumulative process CPU time and waited_children_cpu_seconds is cumulative CPU time propagated from waited-for children. Both fields include user and system time in seconds, at clock-tick resolution. The latter excludes live children and can become visible after the work occurred. Do not add it to a control-group total. Terminal telemetry can be null. Consumers with a strict schema should allow the new field before updating. See [accounting limits](../benchmark/accounting.md).
+When telemetry is available, cpu_seconds is cumulative process CPU time and waited_children_cpu_seconds is cumulative CPU time propagated from waited-for children. Both fields include user and system time in seconds, at clock-tick resolution. The latter excludes live children and can become visible after the work occurred. Do not add it to a control-group total. Terminal telemetry remains null because there is no live process sample. Consumers with a strict schema should allow the new field before updating. See [accounting limits](../benchmark/accounting.md).
 
 The optional leader_sched_cpu_ns field reports cumulative scheduled CPU nanoseconds for the managed process leader only, via Linux schedstat. It is null if unavailable. It overlaps process CPU time and must never be added to it. This adds a procfs read per sample. Its overhead under load is unmeasured. No child discovery or request attribution occurs automatically. The separate [offline tool](../benchmark/windows.md) needs exclusive labelled intervals from the workload.
 

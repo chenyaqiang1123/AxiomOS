@@ -21,7 +21,7 @@ class Lifecycle:
         self.seq = 0
         self.policies = policies
 
-    def event(self, phase):
+    def event(self, phase, *, late=False):
         if self.phase in TERMINAL:
             raise ValueError('terminal task')
         if phase not in PHASES and phase not in TERMINAL:
@@ -29,12 +29,12 @@ class Lifecycle:
         if self.phase == 'created' and phase in TERMINAL:
             raise ValueError('task not started')
         applied = {}
-        if phase in PHASES and self.policies is not None:
+        if not late and phase in PHASES and self.policies is not None:
             applied = self.backend.apply(self.policies[phase])
         self.phase = phase
         self.seq += 1
         self.emit(dict(seq=self.seq, phase=phase, monotonic_ns=time.monotonic_ns(),
-                       backend=type(self.backend).__name__, applied=applied))
+                       backend=type(self.backend).__name__, applied=applied, late=late))
 
 
 class Observe:
@@ -54,23 +54,105 @@ def notify(phase):
     os.write(int(os.environ['AXIOM_EVENT_FD']), (json.dumps({'phase': phase}) + '\n').encode())
 
 
-def consume(buf, proc, task, emit):
-    while b'\n' in buf:
-        line, buf = buf.split(b'\n', 1)
+MAX_LINE = 1024
+DRAIN_LIMIT = 256 * 1024
+
+
+def cli_status(rc):
+    return rc if rc >= 0 else 128 - rc
+
+
+@contextmanager
+def event_sink(path):
+    """Opening the sink is admission. A later write failure must not kill a job."""
+    stream = sys.stdout
+    if path is not None:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        stream = os.fdopen(fd, 'w', encoding='utf-8')
+
+    failed = False
+
+    def emit(record):
+        nonlocal failed
+        if failed:
+            return
         try:
-            if len(line) > 1024:
-                raise ValueError('oversize')
-            phase = json.loads(line)['phase']
-            if not isinstance(phase, str) or phase not in PHASES:
-                raise ValueError('invalid phase')
-        except (ValueError, KeyError, TypeError):
-            emit({'rejected': True})
-            continue
-        if proc.poll() is None:
-            task.event(phase)
-    if len(buf) > 1024:
-        raise ValueError('oversize incomplete event')
-    return buf
+            print(json.dumps(record), file=stream, flush=True)
+        except OSError as error:
+            failed = True
+            try:
+                print(f'event output disabled: {error}', file=sys.stderr)
+            except OSError:
+                pass
+
+    try:
+        yield emit
+    finally:
+        if path is not None:
+            try:
+                stream.close()
+            except OSError as error:
+                if not failed:
+                    raise
+
+
+class Frames:
+    """Limit retained bytes even if a writer never sends a delimiter."""
+    def __init__(self, emit):
+        self.emit = emit
+        self.pending = b''
+        self.discard = False
+        self.rejected = 0
+
+    def reject(self):
+        self.rejected += 1
+        self.emit({'rejected': True})
+
+    def feed(self, chunk):
+        parts = chunk.split(b'\n')
+        for i, part in enumerate(parts):
+            complete = i < len(parts) - 1
+            if self.discard:
+                self.discard = not complete
+                continue
+            if len(self.pending) + len(part) > MAX_LINE:
+                self.reject()
+                self.pending = b''
+                self.discard = not complete
+                continue
+            self.pending += part
+            if not complete:
+                continue
+            line, self.pending = self.pending, b''
+            try:
+                phase = json.loads(line.decode('utf-8'))['phase']
+                if not isinstance(phase, str) or phase not in PHASES:
+                    raise ValueError('invalid phase')
+            except (ValueError, KeyError, TypeError, RecursionError):
+                self.reject()
+                continue
+            yield phase
+
+    def finish(self):
+        if self.pending:
+            self.reject()
+            self.pending = b''
+
+
+class ChildExit:
+    """Single wait4 owner on the normal path. Keep Popen's returncode in sync."""
+    def __init__(self, proc):
+        self.proc = proc
+        self.usage = None
+
+    def collect(self, block=False):
+        if self.proc.returncode is None:
+            pid, status, usage = os.wait4(self.proc.pid, 0 if block else os.WNOHANG)
+            if pid:
+                self.proc.returncode = os.waitstatus_to_exitcode(status)
+                self.usage = dict(user_seconds=usage.ru_utime, system_seconds=usage.ru_stime,
+                                  max_rss_kib=usage.ru_maxrss)
+        return self.proc.returncode
 
 
 BOOTSTRAP = """
@@ -114,11 +196,30 @@ def exit_watch(proc, pipe, mode='auto'):
                 os.close(fd)
 
 
-def wait_events(proc, pipe, watch, task, emit):
-    """Observe the direct child only. Event delivery remains best effort."""
+def wait_events(proc, pipe, watch, task, emit, *, settlement=None):
+    """Consume live records, then drain queued data without waiting for other writers."""
     selector, fd = watch
-    buf = b''
-    while proc.poll() is None:
+    child = ChildExit(proc)
+    frames = Frames(emit)
+    late = 0
+    received = 0
+
+    def process(chunk):
+        nonlocal received, late
+        for phase in frames.feed(chunk):
+            received += 1
+            if child.collect() is None:
+                try:
+                    task.event(phase)
+                    continue
+                except ProcessLookupError:
+                    # Only suppress a backend lookup race when the exit is confirmed.
+                    if child.collect() is None:
+                        raise
+            task.event(phase, late=True)
+            late += 1
+
+    while child.collect() is None:
         ready = selector.select(.05 if fd is None else None)
         if fd is not None and any(key.fd == fd for key, _ in ready):
             break
@@ -126,11 +227,32 @@ def wait_events(proc, pipe, watch, task, emit):
             chunk = os.read(pipe, 4096)
             if not chunk:
                 break
-            buf = consume(buf + chunk, proc, task, emit)
-    return proc.wait()
+            process(chunk)
+    rc = child.collect(block=True)
+    os.set_blocking(pipe, False)
+    remaining = DRAIN_LIMIT
+    state = 'limit'
+    while remaining:
+        try:
+            chunk = os.read(pipe, min(4096, remaining))
+        except BlockingIOError:
+            state = 'writer_open'
+            break
+        if not chunk:
+            state = 'eof'
+            break
+        remaining -= len(chunk)
+        process(chunk)
+    frames.finish()
+    if settlement is not None:
+        settlement.update(returncode=rc, usage=child.usage,
+                          stream=dict(received=received, late=late,
+                                      rejected=frames.rejected, drain=state))
+    return rc
 
 
-def supervise(cmd, backend, emit, sampler, policies=None, *, exit_mode="auto"):
+def supervise(cmd, backend, emit, sampler, policies=None, *, exit_mode="auto",
+              passthrough=False, include_usage=True):
     """The first sample precedes command exec. Later samples are best effort."""
     if not cmd:
         raise ValueError('missing command')
@@ -140,16 +262,20 @@ def supervise(cmd, backend, emit, sampler, policies=None, *, exit_mode="auto"):
         gate, release = os.pipe()
         env = dict(os.environ, AXIOM_EVENT_FD=str(w))
         proc = subprocess.Popen([sys.executable, '-I', '-S', '-c', BOOTSTRAP, str(gate), *cmd],
-                                env=env, pass_fds=(w, gate), stdout=sys.stderr)
+                                env=env, pass_fds=(w, gate), stdout=None if passthrough else sys.stderr)
         os.close(w)
         w = None
         os.close(gate)
         gate = None
         backend.attach(proc.pid)
 
+        settlement = {}
+
         def log(event):
             data = None
-            if event['phase'] not in TERMINAL:
+            if event['phase'] in TERMINAL:
+                event.update(settlement)
+            elif not event['late']:
                 data = sampler(proc.pid, event['seq'] == 1)
             emit(dict(event, telemetry=data))
 
@@ -159,7 +285,9 @@ def supervise(cmd, backend, emit, sampler, policies=None, *, exit_mode="auto"):
             os.write(release, b'x')
             os.close(release)
             release = None
-            rc = wait_events(proc, r, watch, task, emit)
+            rc = wait_events(proc, r, watch, task, emit, settlement=settlement)
+            if not include_usage:
+                del settlement['usage']
         task.event('done' if rc == 0 else 'failed')
         return rc
     finally:

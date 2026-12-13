@@ -2,6 +2,7 @@
 import os, json, time, subprocess, argparse, sys
 from pathlib import Path
 from dataclasses import dataclass
+from axiom_core import cli_status
 from axiom_core import Lifecycle
 
 
@@ -35,8 +36,12 @@ class Cgroup:
         try:
             for k,v in [('cpu.weight',str(policy.weight)),('cpu.max',policy.quota)]:
                 (self.path/k).write_text(v)
-        except Exception:
-            for k,v in old.items(): (self.path/k).write_text(v)
+        except Exception as cause:
+            for key, value in old.items():
+                try:
+                    (self.path / key).write_text(value)
+                except OSError as rollback:
+                    cause.add_note(f'rollback of {key} failed: {rollback}')
             raise
         return self.read()
     def close(self): self.path.rmdir()
@@ -74,4 +79,4 @@ def main():
     finally:
         if proc is not None and proc.poll() is None: proc.kill(); proc.wait()
         b.close()
-if __name__=='__main__': raise SystemExit(main())
+if __name__=='__main__': raise SystemExit(cli_status(main()))

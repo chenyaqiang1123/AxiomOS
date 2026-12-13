@@ -1,9 +1,10 @@
 """Entrypoint for a composed observation-only zipapp."""
+import argparse
 import json
 import os
 import sys
 
-from axiom_core import Observe, supervise
+from axiom_core import Observe, cli_status, event_sink, supervise
 
 
 class MissingCounter(RuntimeError):
@@ -49,22 +50,26 @@ def main():
     if sys.argv[1:] == ['--describe']:
         print(json.dumps(PROFILE, sort_keys=True))
         return 0
-    args = sys.argv[1:]
-    mode = 'auto'
-    if len(args) >= 2 and args[0] == '--exit-mode':
-        mode, args = args[1], args[2:]
-    if mode not in ('auto', 'pidfd', 'poll') or len(args) < 2 or args[0] != '--':
-        sys.exit('usage: python3 -I observe.pyz [--exit-mode auto|pidfd|poll] -- COMMAND [ARG ...]')
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--event-log')
+    parser.add_argument('--exit-mode', choices=['auto', 'pidfd', 'poll'], default='auto')
+    parser.add_argument('command', nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    if len(args.command) < 2 or args.command[0] != '--':
+        parser.error('expected -- COMMAND [ARG ...]')
     if os.geteuid() == 0:
         sys.exit('use an unprivileged account')
     try:
-        rc = supervise(args[1:], Observe(),
-                       lambda event: print(json.dumps(event), flush=True), compose(PROFILE),
-                       exit_mode=mode)
+        with event_sink(args.event_log) as emit:
+            rc = supervise(args.command[1:], Observe(), emit, compose(PROFILE),
+                           exit_mode=args.exit_mode, passthrough=args.event_log is not None,
+                           include_usage='process' in PROFILE['required'] + PROFILE['optional'])
+    except FileExistsError as error:
+        parser.error(str(error))
     except MissingCounter as error:
         print(f'required counter unavailable: {error}', file=sys.stderr)
         return 78
-    return rc if rc >= 0 else 128 - rc
+    return cli_status(rc)
 
 
 if __name__ == '__main__':

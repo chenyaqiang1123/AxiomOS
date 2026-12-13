@@ -2,6 +2,7 @@
 """Userspace prototype: task lifecycle policy dispatch, bounded policy selection."""
 import argparse, json, os, subprocess, time
 from dataclasses import dataclass
+from axiom_core import cli_status
 
 @dataclass(frozen=True)
 class Policy:
@@ -26,4 +27,4 @@ def main():
     if cmd and cmd[0]=='--': cmd=cmd[1:]
     if not cmd and not a.dry_run: p.error('command required')
     return run(a.phase,cmd,a.dry_run)
-if __name__=='__main__': raise SystemExit(main())
+if __name__=='__main__': raise SystemExit(cli_status(main()))

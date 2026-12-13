@@ -1,6 +1,6 @@
 # Historical implementation notes
 
-These describe earlier snapshots. Paths are relative to the repository root. TEST_RESULTS.txt, DEMO*.jsonl and SCHED_PROBE.json are historical outputs.
+These describe earlier snapshots. Paths are relative to the repository root. See [historical outputs](snapshots/README.md) for TEST_RESULTS.txt, DEMO*.jsonl and SCHED_PROBE.json.
 
 ## v0.1.0 lifecycle prototype
 Userspace prototype, not a bootable OS. Python 3 on Linux. Previous CLI retained in axiomos.py.
@@ -9,7 +9,7 @@ Userspace prototype, not a bootable OS. Python 3 on Linux. Previous CLI retained
 
 `python lifecycle.py --cgroup-parent /path/to/delegated/cgroup -- sleep 2` uses real cgroup v2 CPU controls. Requires a writable delegated parent with cpu controller enabled for children. Do not run against an arbitrary system cgroup. The workload must not leave descendants running; cleanup otherwise fails visibly. Two control writes are not atomic; rollback is best effort. CPU weight is relative; quota is a cap, not a reservation. Current environment has read-only cgroup mount; real backend not integration-tested. Policies are illustrative, not tuned. No SchedCP/eBPFOS/sched_ext integration yet. Backend contract: attach(pid), apply(Policy) returning observed settings, close(). Future adapters require separate validation. No AI-generated privileged code is executed.
 
-`python -m unittest -v` runs tests. TEST_RESULTS.txt and DEMO.jsonl record current execution.
+`python -m unittest -v` runs tests. TEST_RESULTS.txt and DEMO.jsonl record the original execution.
 
 ## v0.2.0: cooperative runtime events
 Run `python3 runtime.py -- python3 demo_runtime.py` and `python3 -m unittest -v`.

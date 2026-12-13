@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 */
-/* Experimental Linux 6.12+ sched_ext source. Build against matching upstream scx headers. */
+/* Unverified sched_ext sketch. Pin the target kernel and matching scx headers before testing. */
 #include <scx/common.bpf.h>
 #include "policy.h"
 char _license[] SEC("license") = "GPL";

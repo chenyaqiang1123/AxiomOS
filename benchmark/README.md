@@ -1,5 +1,7 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[Observer reliability regression study](reliability.md)
+
 [Sixth study: process exit notification and launch overhead](exit-watch.md)
 
 [Fifth study: capability resolution and locked replay](delivery.md)
