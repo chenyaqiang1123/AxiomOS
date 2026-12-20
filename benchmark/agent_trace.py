@@ -91,7 +91,10 @@ def manifest(run):
         raise ValueError('unexpected index')
     if run == REPLICA:
         prefix = f'https://raw.githubusercontent.com/SWE-bench/{run}/{REVISION}/trajs/'
-        return [(i, prefix + i + '.traj.json') for i in ids]
+        # These two basenames repeat the suffix in the pinned public tree.
+        stems = {'mrdoob__three.js-25687': 'mrdoob__three.js-25687.js-25687',
+                 'mrdoob__three.js-26589': 'mrdoob__three.js-26589.js-26589'}
+        return [(i, prefix + stems.get(i, i) + '.traj.json') for i in ids]
     prefix = BUCKET + folder + 'trajs/'
     # Object reads need no bucket listing. Probe one indexed public task.
     for layout in ('{0}/{0}.traj.json', '{0}.traj.json'):
