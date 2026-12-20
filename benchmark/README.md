@@ -18,6 +18,8 @@
 
 [Fourth study: composable observation packages and matched pruning](composition.md)
 
+[Matched range hints and reporting precision](range.md) · [Range protocol](range-plan.md) · [Tier protocol](range-tier-plan.md)
+
 [Third study: observation windows and shared workers](windows.md)
 
 [Second study: CPU accounting across process boundaries](accounting.md)

@@ -67,3 +67,50 @@ class RangeTests(unittest.TestCase):
         row['decisions'][0][3] += 1
         with self.assertRaises(RuntimeError):
             replay(row)
+
+    def test_tier_design(self):
+        from benchmark.range_hints import TIERS, tier_schedule, quantize, answers_for
+        z = list(tier_schedule())
+        self.assertEqual([quantize(i, 'binary') for i in (1024, 1025)], [512, 2048])
+        self.assertEqual([quantize(i, 'ternary') for i in (512, 513, 1536, 1537)],
+                         [384, 1280, 1280, 2560])
+        self.assertEqual(Counter(sum(r[3]) for r in z[::6]),
+                         dict.fromkeys((4224, 6336, 7392, 8448, 10560), 4))
+        for k in range(1, 6):
+            self.assertEqual(Counter(r[1] for r in z[k::6]), {a: 4 for a in TIERS})
+        pairs = Counter((r[1], z[i+1][1]) for i, r in enumerate(z) if 1 <= i%6 < 5)
+        self.assertEqual(pairs, {pair: 4 for pair in permutations(TIERS, 2)})
+        answers = answers_for(True)
+        for b, arm, order, sizes, hints in z:
+            self.assertEqual((order, sizes), z[b*6][2:4])
+            self.assertTrue(set(sizes) <= answers.keys())
+            if arm in TIERS[:3]:
+                self.assertEqual(hints, [quantize(n, arm) for n in sizes])
+            else:
+                self.assertFalse(hints)
+
+    def test_tier_replay(self):
+        for arch in ('x86_64', 'aarch64'):
+            raw = load(arch, True)
+            path = Path(__file__).parent/'benchmark'/f'range-tier-results-{arch}.json'
+            self.assertEqual(evaluate(raw, True), json.loads(path.read_text()))
+            raw['rows'][0][3][0] += 1
+            with self.assertRaises(RuntimeError):
+                evaluate(raw, True)
+
+    def test_threshold_refinement(self):
+        from benchmark.range_refine import BOUNDS, refine
+        for x in (1, 512, 513, 1536, 1537, 6143):
+            for slots in (6143, 6144+x-1, 6144+x, 12288+x, 20000):
+                bounds = [next(b for b in BOUNDS.values() if b[0] <= x <= b[1])]
+                count = refine(bounds, {0}, slots, 2, lambda i: x)
+                self.assertEqual(count, max(0, min(2, (slots-x)//6144)))
+        with self.assertRaises(RuntimeError):
+            refine([(1, 512)], {0}, 6200, 1, lambda i: 513)
+
+    def test_refinement_matches_archives(self):
+        from benchmark.range_refine import audit
+        for arch in ('x86_64', 'aarch64'):
+            stats = audit(arch)
+            self.assertEqual(stats['blocks'], 20)
+            self.assertLessEqual(stats['requests'], 100)
