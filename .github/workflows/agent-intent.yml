@@ -1,0 +1,27 @@
+name: Public agent action traces
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/agent-build-intent]
+    paths:
+      - 'benchmark/agent_trace.py'
+      - '.github/workflows/agent-intent.yml'
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        cohort: [codex, opus]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Read public JSON and emit only action classes and provenance
+        run: python3 -m benchmark.agent_trace "$COHORT"
+        env:
+          COHORT: ${{ matrix.cohort }}
