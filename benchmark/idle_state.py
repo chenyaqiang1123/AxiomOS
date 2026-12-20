@@ -106,11 +106,12 @@ def reaped_cpu():
     return round(1e6 * (r.ru_utime + r.ru_stime))
 
 
-def trial(core, block, wait, arm):
+def trial(core, block, wait, arm, *, supplied_bit=None):
     expected()
     # Fixture supplies a bit to the hint arms only. No policy sees the duration.
-    bit = None
-    if arm in ('hint', 'inverse'):
+    bit = supplied_bit
+    if bit is None and arm in ('hint', 'inverse'):
+        require(wait in WAITS, 'only the primary fixture supplies a default bit')
         bit = (wait == WAITS[1]) != (arm == 'inverse')
     with ExitStack() as stack:
         def launch():
@@ -181,7 +182,20 @@ def trial(core, block, wait, arm):
                     peer_tail=sorted(times)[-5:], count=len(times))
 
 
-def run():
+DURATIONS = (20, 30, 30, 40, 40, 150, 170, 190, 220, 250)
+
+
+def jitter_schedule():
+    rng = random.Random(911)
+    for block in range(12):
+        wrong = rng.randrange(5) + 5 * (block % 2)
+        for slot in rng.sample(range(10), 10):
+            bit = (slot >= 5) != (slot == wrong)
+            for arm in rng.sample(['timer', 'hint'], 2):
+                yield block, slot, DURATIONS[slot]*1000, arm, bit if arm == 'hint' else None
+
+
+def run(jitter=False):
     cores = sorted(os.sched_getaffinity(0))
     require(len(cores) >= 2, 'need two CPUs')
     os.sched_setaffinity(0, {cores[1]})
@@ -189,10 +203,16 @@ def run():
                 python=platform.python_version(), sqlite=sqlite3.sqlite_version,
                 digest=expected(), sha=os.getenv('GITHUB_SHA'), run=os.getenv('GITHUB_RUN_ID'))
     print('IDLE_META ' + json.dumps(meta), flush=True)
+    if jitter:
+        for block, slot, wait, arm, bit in jitter_schedule():
+            row = trial(cores[0], block, wait, arm, supplied_bit=bit)
+            row.update(slot=slot, bit=bit)
+            print('IDLE_ROW ' + json.dumps(row, separators=(',', ':')), flush=True)
+        return
     for args in schedule():
         row = trial(cores[0], *args)
         print('IDLE_ROW ' + json.dumps(row, separators=(',', ':')), flush=True)
 
 
 if __name__ == '__main__':
-    run()
+    run(jitter='--jitter' in sys.argv)

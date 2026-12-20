@@ -23,4 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Compare wait decisions on disposable child processes
+        if: github.event_name == 'workflow_dispatch'
         run: python3 -m benchmark.idle_state
+      - name: Verify jitter and injected prediction errors
+        run: python3 -m benchmark.idle_state --jitter
