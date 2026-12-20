@@ -10,6 +10,8 @@
 
 [Observer reliability regression study](reliability.md)
 
+[Waiting, memory and tail latency](idle.md) · [Initial plan](idle-plan.md) · [Jitter follow-up](idle-jitter-plan.md)
+
 [Sixth study: process exit notification and launch overhead](exit-watch.md)
 
 [Fifth study: capability resolution and locked replay](delivery.md)
