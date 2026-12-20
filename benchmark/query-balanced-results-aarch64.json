@@ -1,0 +1,232 @@
+{
+  "208": {
+    "stats": {
+      "eager": {
+        "first": 95.28637,
+        "full": 220.00188,
+        "peer": 0.54819,
+        "early": 5.0,
+        "first_cap": 16,
+        "hit": 16,
+        "extended": 0,
+        "calls": 4000,
+        "cold": 149.36353,
+        "end": 207.91699,
+        "decisions": 6.0
+      },
+      "barrier": {
+        "first": 46.10531,
+        "full": 208.68594,
+        "peer": 0.52687,
+        "early": 0.0,
+        "first_cap": 0,
+        "hit": 16,
+        "extended": 0,
+        "calls": 4000,
+        "cold": 149.26074,
+        "end": 207.94287,
+        "decisions": 6.0
+      },
+      "free": {
+        "first": 61.54425,
+        "full": 208.5745,
+        "peer": 0.55069,
+        "early": 1.0,
+        "first_cap": 0,
+        "hit": 16,
+        "extended": 0,
+        "calls": 4000,
+        "cold": 149.27759,
+        "end": 207.93286,
+        "decisions": 6.0
+      },
+      "reserve": {
+        "first": 46.18325,
+        "full": 208.44538,
+        "peer": 0.55619,
+        "early": 0.0,
+        "first_cap": 0,
+        "hit": 16,
+        "extended": 0,
+        "calls": 4000,
+        "cold": 149.20532,
+        "end": 207.93652,
+        "decisions": 6.0
+      },
+      "initial": {
+        "first": 96.20087,
+        "full": 220.46925,
+        "peer": 0.602,
+        "early": 5.0,
+        "first_cap": 16,
+        "hit": 16,
+        "extended": 0,
+        "calls": 4000,
+        "cold": 150.2561,
+        "end": 207.93848,
+        "decisions": 6.0
+      }
+    },
+    "pairs": {
+      "reserve-free": {
+        "delta": {
+          "first": [
+            -15.361,
+            -16.29469,
+            -14.40813
+          ],
+          "full": [
+            -0.12913,
+            -1.69356,
+            1.3565
+          ],
+          "peer": [
+            0.0055,
+            -0.02163,
+            0.0325
+          ]
+        },
+        "saved_pct": 24.959,
+        "checks": {
+          "first": true,
+          "full": true,
+          "peer": true
+        },
+        "differing": 16
+      },
+      "reserve-eager": {
+        "delta": {
+          "first": [
+            -49.10312,
+            -52.47012,
+            -46.04356
+          ],
+          "full": [
+            -11.5565,
+            -15.16744,
+            -7.80638
+          ],
+          "peer": [
+            0.008,
+            -0.0175,
+            0.034
+          ]
+        },
+        "saved_pct": 51.532,
+        "checks": {
+          "first": true,
+          "full": true,
+          "peer": true
+        },
+        "differing": 16
+      },
+      "reserve-barrier": {
+        "delta": {
+          "first": [
+            0.07794,
+            -0.84694,
+            1.0275
+          ],
+          "full": [
+            -0.24056,
+            -1.66887,
+            1.16881
+          ],
+          "peer": [
+            0.02931,
+            0.00587,
+            0.05144
+          ]
+        },
+        "saved_pct": -0.169,
+        "checks": {
+          "first": false,
+          "full": true,
+          "peer": true
+        },
+        "differing": 0
+      },
+      "free-eager": {
+        "delta": {
+          "first": [
+            -33.74213,
+            -37.188,
+            -30.73406
+          ],
+          "full": [
+            -11.42738,
+            -15.05944,
+            -7.66325
+          ],
+          "peer": [
+            0.0025,
+            -0.01831,
+            0.0245
+          ]
+        },
+        "saved_pct": 35.411,
+        "checks": {
+          "first": true,
+          "full": true,
+          "peer": true
+        },
+        "differing": 16
+      },
+      "barrier-eager": {
+        "delta": {
+          "first": [
+            -49.18106,
+            -52.71612,
+            -45.93169
+          ],
+          "full": [
+            -11.31594,
+            -14.958,
+            -7.56344
+          ],
+          "peer": [
+            -0.02131,
+            -0.04625,
+            0.00163
+          ]
+        },
+        "saved_pct": 51.614,
+        "checks": {
+          "first": true,
+          "full": true,
+          "peer": true
+        },
+        "differing": 16
+      },
+      "initial-eager": {
+        "delta": {
+          "first": [
+            0.9145,
+            -3.77844,
+            5.58594
+          ],
+          "full": [
+            0.46737,
+            -2.69169,
+            4.0955
+          ],
+          "peer": [
+            0.05381,
+            0.01588,
+            0.09837
+          ]
+        },
+        "saved_pct": -0.96,
+        "checks": {
+          "first": false,
+          "full": true,
+          "peer": true
+        },
+        "differing": 0
+      }
+    }
+  },
+  "pressure": true,
+  "distinct": true,
+  "passes": true
+}

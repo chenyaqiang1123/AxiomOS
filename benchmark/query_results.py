@@ -5,7 +5,8 @@ import random
 from statistics import fmean
 
 from benchmark.query_admission import (ARMS, BLOCKS, CAPS, MIB, N, ROWS, SEED, admit,
-                                       expected, require, schedule, series)
+                                       expected, require, schedule, series, balanced,
+                                       GROUPS, REPEAT_SEED)
 
 PAIRS = [('reserve', 'free'), ('reserve', 'eager'), ('reserve', 'barrier'),
          ('free', 'eager'), ('barrier', 'eager')]
@@ -73,24 +74,30 @@ def interval(values, draws):
     return [round(x, 5) for x in (fmean(values), samples[249], samples[9749])]
 
 
-def evaluate(bundle):
+def evaluate(bundle, repeat=False):
     rows = bundle['rows']
     keys = [(r['b'], r['cap'], r['arm'], r['order'], r['sizes']) for r in rows]
-    require(keys == list(schedule()), 'changed assignment or missing wave')
+    require(keys == list(balanced() if repeat else schedule()), 'changed assignment or missing wave')
     answers = {str(n): list(v) for n, v in expected(series()).items()}
     require(bundle['meta']['answers'] == answers, 'changed answers')
-    rng = random.Random(SEED)
-    draws = [rng.choices(range(BLOCKS), k=BLOCKS) for _ in range(10000)]
+    rng = random.Random(REPEAT_SEED if repeat else SEED)
+    blocks = GROUPS if repeat else BLOCKS
+    draws = [rng.choices(range(blocks), k=blocks) for _ in range(10000)]
+    if repeat:
+        rows = [dict(r, arm='initial') if i % 5 == 0 else r for i, r in enumerate(rows)]
+    arms = (*ARMS, 'initial') if repeat else ARMS
+    contrasts = PAIRS + [('initial', 'eager')] if repeat else PAIRS
     report = {}
-    for cap in CAPS:
+    for cap in ((208,) if repeat else CAPS):
         measures, stats, pairs = {}, {}, {}
-        for arm in ARMS:
-            group = [replay(r) for r in rows if r['arm'] == arm and r['cap'] == cap]
+        for arm in arms:
+            group = [replay(dict(r, arm='eager') if arm == 'initial' else r)
+                     for r in rows if r['arm'] == arm and r['cap'] == cap]
             measures[arm] = group
             stats[arm] = {key: (sum(v[key] for v in group)
                                 if key in ('calls', 'hit', 'first_cap', 'extended')
                                 else round(fmean(v[key] for v in group), 5)) for key in group[0]}
-        for a, b in PAIRS:
+        for a, b in contrasts:
             delta = {k: interval([i[k]-j[k] for i, j in zip(measures[a], measures[b])], draws)
                      for k in TIMES}
             saved = -100*delta['first'][0]/stats[b]['first']
@@ -102,16 +109,17 @@ def evaluate(bundle):
                                                  for x, y in zip(measures[a], measures[b])))
         report[str(cap)] = dict(stats=stats, pairs=pairs)
     tight = report['208']
-    report['pressure'] = (tight['stats']['eager']['hit'] >= 10
-                          and report['384']['stats']['eager']['hit'] <= 2)
-    report['distinct'] = tight['pairs']['reserve-free']['differing'] >= 6
+    report['pressure'] = (tight['stats']['eager']['hit'] >= (14 if repeat else 10)
+                          and (repeat or report['384']['stats']['eager']['hit'] <= 2))
+    report['distinct'] = tight['pairs']['reserve-free']['differing'] >= (8 if repeat else 6)
     report['passes'] = report['pressure'] and report['distinct'] and all(
         all(tight['pairs'][pair]['checks'].values()) for pair in ('reserve-free', 'reserve-eager'))
     return report
 
 
-def load(arch):
-    parts = [json.loads(Path(__file__).with_name(f'query-1-{arch}-{i}.json').read_text())
+def load(arch, repeat=False):
+    prefix = 'query-balanced' if repeat else 'query'
+    parts = [json.loads(Path(__file__).with_name(f'{prefix}-1-{arch}-{i}.json').read_text())
              for i in range(1, 5)]
     require(all(p['meta'] == parts[0]['meta'] and p['meta']['arch'] == arch for p in parts),
             'mixed runs')
@@ -120,4 +128,5 @@ def load(arch):
 
 if __name__ == '__main__':
     for arch in ('x86_64', 'aarch64'):
-        print(arch, json.dumps(evaluate(load(arch)), indent=2))
+        for repeat in (False, True):
+            print(arch, repeat, json.dumps(evaluate(load(arch, repeat), repeat), indent=2))
