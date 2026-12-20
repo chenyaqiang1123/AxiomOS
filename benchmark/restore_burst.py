@@ -2,6 +2,7 @@
 from contextlib import contextmanager, ExitStack
 import hashlib
 import io
+import itertools
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,7 @@ import uuid
 from benchmark.burst_scope import CAPS, N, MIB, require
 
 BLOCKS, SEED = 12, 1110
+REPEATS, CROSS_SEED = 24, 1111
 POLICIES = {'all': (N, False), 'two': (2, False),
             'hot_all': (N, True), 'hot_two': (2, True)}
 PERIOD, COUNT = 2000, 250
@@ -30,6 +32,23 @@ def schedule():
         for cap in rng.sample(CAPS, len(CAPS)):
             for arm in rng.sample(list(POLICIES), len(POLICIES)):
                 yield b, cap, arm, order
+
+
+def crossover():
+    rng = random.Random(CROSS_SEED)
+    for b in range(REPEATS):
+        order = rng.sample(range(N), N)
+        for width in rng.sample([1, 2], 2):
+            for arm in rng.sample(['all', 'hot_all'], 2):
+                yield b, width, arm, order
+
+
+def set_cpus(ids, cpus):
+    spec = ','.join(map(str, cpus))
+    docker('update', '--cpuset-cpus='+spec, *ids)
+    pids = docker('inspect', '--format', '{{.State.Pid}}', *ids).splitlines()
+    require(len(pids) == N and all(os.sched_getaffinity(int(pid)) == set(cpus)
+                                   for pid in pids), 'wrong worker affinity')
 
 
 def clock():
@@ -132,7 +151,7 @@ def cohort(tag, cpu):
         ctl = stack.enter_context(child('sudo', '-n', '/usr/bin/python3', '-I', '-S',
                                         str(Path(__file__).with_name('burst_scope.py')), name, *ids))
         require(read(ctl) == b'ready', 'helper startup')
-        yield apps, ctl
+        yield apps, ctl, ids
         send(ctl, b'end\n')
         require(ctl.wait(timeout=5) == 0, 'helper exit')
         for p in apps:
@@ -200,7 +219,7 @@ def wave(apps, ctl, neighbor, b, cap, arm, order):
                 partial=partial, thaw=thaw, scans=scans, count=count, tail=tail)
 
 
-def run(binary):
+def run(binary, repeat=False):
     cores = sorted(os.sched_getaffinity(0))
     require(len(cores) >= 2, 'need at least two CPUs')
     info = docker('info', '--format', '{{.ServerVersion}} {{.CgroupVersion}} {{.CgroupDriver}}')
@@ -208,16 +227,25 @@ def run(binary):
     meta = dict(arch=platform.machine(), kernel=platform.release(), docker=info,
                 cpu=cores[0], host_cpus=len(cores), sha=os.getenv('GITHUB_SHA'),
                 run=os.getenv('GITHUB_RUN_ID'))
+    if repeat:
+        require(len(cores) >= 3, 'need two worker CPUs plus controller')
+        meta['other_cpu'] = cores[2]
     print('WAVE_META ' + json.dumps(meta), flush=True)
     with image(binary) as tag, child(sys.executable, '-m', 'benchmark.restore_burst',
                                     '--peer', str(cores[0])) as neighbor:
         require(read(neighbor) == b'ready', 'no peer')
         os.sched_setaffinity(0, {cores[1]})
-        import itertools
-        for _, trials in itertools.groupby(schedule(), key=lambda entry: entry[0]):
-            with cohort(tag, cores[0]) as (apps, ctl):
-                for args in trials:
-                    r = wave(apps, ctl, neighbor, *args)
+        sequence = crossover() if repeat else schedule()
+        for _, trials in itertools.groupby(sequence, key=lambda entry: entry[0]):
+            with cohort(tag, cores[0]) as (apps, ctl, ids):
+                last_width = None
+                for b, setting, arm, order in trials:
+                    if repeat and last_width != setting:
+                        set_cpus(ids, [cores[0], cores[2]][:setting])
+                        last_width = setting
+                    r = wave(apps, ctl, neighbor, b, 208 if repeat else setting, arm, order)
+                    if repeat:
+                        r['width'] = setting
                     print('WAVE_ROW ' + json.dumps(r, separators=(',', ':')), flush=True)
 
 
@@ -225,4 +253,4 @@ if __name__ == '__main__':
     if sys.argv[1] == '--peer':
         peer(int(sys.argv[2]))
     else:
-        run(sys.argv[1])
+        run(sys.argv[1], '--crossover' in sys.argv)

@@ -23,7 +23,11 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - name: Restore a disposable group with a shared memory limit
+      - name: Compile local worker
         run: |
           cc -std=c11 -Wall -Wextra -Werror -static -O2 benchmark/box_worker.c -o "$RUNNER_TEMP/worker"
-          /usr/bin/python3 -m benchmark.restore_burst "$RUNNER_TEMP/worker"
+      - name: Measure the two original memory budgets
+        if: github.event_name == 'workflow_dispatch'
+        run: /usr/bin/python3 -m benchmark.restore_burst "$RUNNER_TEMP/worker"
+      - name: Cross one and two CPUs with two response orders
+        run: /usr/bin/python3 -m benchmark.restore_burst "$RUNNER_TEMP/worker" --crossover
