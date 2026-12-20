@@ -18,6 +18,8 @@
 
 [Third study: observation windows and shared workers](windows.md)
 
+[Container reclaim and prefetch](box.md) · [Primary protocol](box-plan.md) · [Staged protocol](box-staged-plan.md)
+
 [Second study: CPU accounting across process boundaries](accounting.md)
 
 **Question.** How much end-to-end time does a short fixed job spend in each launch configuration? This exploratory pilot cannot establish the value of phase information over OS counters.

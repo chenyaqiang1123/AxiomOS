@@ -20,6 +20,10 @@
 
 比较进程退出通知与事件管道的语义边界。当前未验证设备回收、进程树清理或新内核。
 
+## 容器内存回收与预取
+
+[冻结、按需读入、热区命中与分段预取](../benchmark/box.md)分别比较首个结果、全量完成和控制组内存计费。
+
 ## Engineering note 04 · C 测试任务的链接方式、体积约束与回放
 
 [中文全文](capability-delivery.zh-CN.md) · [English brief](capability-delivery.md) · [Delivery experiment](../benchmark/delivery.md)
