@@ -53,14 +53,15 @@ class Region(ct.Structure):
     _fields_ = [('start', ct.c_void_p), ('size', ct.c_size_t)]
 
 
-def advise(fd, addresses, size):
-    require(size in (FULL, HOT), 'unexpected advice size')
+def advise(fd, addresses, size, offset=0):
+    require((size, offset) in ((FULL, 0), (HOT, 0), (HOT, FULL-HOT),
+                               (FULL-HOT, HOT), (FULL-HOT, 0)), 'invalid advice range')
     func = ct.CDLL(None, use_errno=True).process_madvise
     func.argtypes = [ct.c_int, ct.POINTER(Region), ct.c_size_t, ct.c_int, ct.c_uint]
     func.restype = ct.c_ssize_t
     read = []
     for address in addresses:
-        n = func(fd, ct.byref(Region(address, size)), 1, mmap.MADV_WILLNEED, 0)
+        n = func(fd, ct.byref(Region(address + offset, size)), 1, mmap.MADV_WILLNEED, 0)
         if n < 0:
             raise OSError(ct.get_errno(), 'process_madvise')
         require(n == size, 'partial advice')
@@ -85,6 +86,7 @@ def run(cid, pid, addresses):
     require((group / 'memory.reclaim').exists(), 'reclaim unavailable')
     print('ready', flush=True)
     frozen = False
+    first = None
     try:
         for line in sys.stdin:
             op = line.strip()
@@ -106,8 +108,13 @@ def run(cid, pid, addresses):
                     if exc.errno != errno.EAGAIN:
                         raise
                     result = exc.errno
-            elif op in ('full', 'hot') and frozen:
-                result = advise(fd, addresses, HOT if op == 'hot' else FULL)
+            elif op in ('full', 'hot', 'wrong') and frozen and first is None:
+                first = op
+                result = advise(fd, addresses, FULL if op == 'full' else HOT,
+                                FULL-HOT if op == 'wrong' else 0)
+            elif op == 'rest' and not frozen and first in ('hot', 'wrong'):
+                result = advise(fd, addresses, FULL-HOT, HOT if first == 'hot' else 0)
+                first = 'done'
             elif op == 'end' and not frozen:
                 break
             else:

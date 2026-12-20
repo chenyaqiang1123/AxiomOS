@@ -22,6 +22,16 @@ WAIT, LEAD = 400000, 80000
 HELPER = Path(__file__).with_name('box_control.py')
 
 
+SECOND = ('demand', 'early_full', 'early_hot', 'early_wrong', 'stage_hot', 'stage_wrong')
+
+
+def second_schedule():
+    rng = random.Random(1011)
+    for b in range(BLOCKS):
+        for arm in rng.sample(SECOND, len(SECOND)):
+            yield b, arm
+
+
 def schedule():
     rng = random.Random(SEED)
     for b in range(BLOCKS):
@@ -105,9 +115,13 @@ def container(tag):
         docker('rm', '-f', cid)
 
 
-def scan(app, hot):
-    put(app, b'h' if hot else b'f')
-    size, start, end, minor, major = map(int, get(app).split())
+def scan(app, hot, record=None):
+    put(app, b'm' if record is not None else b'h' if hot else b'f')
+    fields = list(map(int, get(app).split()))
+    if record is not None:
+        record['resident'] = fields[:2]
+        fields = fields[2:]
+    size, start, end, minor, major = fields
     require(size == 2*(HOT if hot else FULL) and end >= start, 'bad result')
     return [start, end, minor, major]
 
@@ -117,7 +131,7 @@ def until(t):
         time.sleep(delay/1e6)
 
 
-def trial(tag, block, arm):
+def trial(tag, block, arm, second=False):
     with container(tag) as (app, ctl):
         scan(app, False)
         before = rpc(ctl, 'read')[1]
@@ -130,9 +144,9 @@ def trial(tag, block, arm):
         pre = rpc(ctl, 'read')[1]
         pre_at = now()-t
         aid = advise = count = 0
-        if arm in ('early_full', 'early_hot'):
+        if arm.startswith(('early_', 'stage_')):
             aid = now()-t
-            advise, count = rpc(ctl, 'hot' if arm == 'early_hot' else 'full')
+            advise, count = rpc(ctl, arm.split('_')[1])
         until(t + WAIT - 2000)
         due = rpc(ctl, 'read')[1]
         due_at = now()-t
@@ -142,8 +156,11 @@ def trial(tag, block, arm):
             aid = fired
             advise, count = rpc(ctl, 'full')
         thaw = rpc(ctl, 'thaw')[0] if frozen else 0
-        hot = scan(app, True)
+        more = {}
+        hot = scan(app, True, more if second else None)
         reply = now()-t
+        if arm.startswith('stage_'):
+            more['rest_us'], more['rest_bytes'] = rpc(ctl, 'rest')
         final = scan(app, False)
         complete = now()-t
         after = rpc(ctl, 'read')[1]
@@ -153,10 +170,10 @@ def trial(tag, block, arm):
         return dict(b=block, arm=arm, before=before, pre=pre, due=due, after=after,
                     freeze=freeze, reclaim=reclaim, status=status, pre_at=pre_at,
                     aid=aid, advise=advise, count=count, due_at=due_at, fired=fired,
-                    thaw=thaw, hot=hot, reply=reply, final=final, complete=complete)
+                    thaw=thaw, hot=hot, reply=reply, final=final, complete=complete, **more)
 
 
-def run(binary):
+def run(binary, second=False):
     swap = int(Path('/proc/meminfo').read_text().split('SwapFree:')[1].split()[0])
     require(swap >= 256*1024, 'requires existing swap, leaving host unchanged')
     meta = dict(arch=platform.machine(), kernel=platform.release(), free_swap_kib=swap,
@@ -164,10 +181,10 @@ def run(binary):
                 sha=os.getenv('GITHUB_SHA'), run=os.getenv('GITHUB_RUN_ID'))
     print('BOX_META ' + json.dumps(meta), flush=True)
     with image(binary) as tag:
-        for args in schedule():
-            row = trial(tag, *args)
+        for args in (second_schedule() if second else schedule()):
+            row = trial(tag, *args, second=second)
             print('BOX_ROW ' + json.dumps(row, separators=(',', ':')), flush=True)
 
 
 if __name__ == '__main__':
-    run(sys.argv[1])
+    run(sys.argv[1], second='--staged' in sys.argv)

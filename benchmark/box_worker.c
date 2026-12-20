@@ -36,6 +36,16 @@ static int scan(uint64_t *a, uint64_t *f, size_t bytes, int fill) {
     return 0;
 }
 
+/* The worker owns both mappings. Query residency before the first scan. */
+static long present(void *ptr) {
+    unsigned char vec[REGION / 4096];
+    long page = sysconf(_SC_PAGESIZE);
+    if (page < 4096 || REGION % page || mincore(ptr, REGION, vec)) return -1;
+    long bytes = 0;
+    for (long j = 0; j < REGION / page; j++) bytes += (vec[j] & 1) * page;
+    return bytes;
+}
+
 int main(void) {
     int fd = open("payload", O_CREAT | O_EXCL | O_RDWR, 0600);
     if (fd < 0 || unlink("payload") || ftruncate(fd, REGION)) return 2;
@@ -49,7 +59,13 @@ int main(void) {
     for (;;) {
         int c = getchar();
         if (c == EOF || c == 'q') break;
-        if (c != 'h' && c != 'f') return 5;
+        if (c != 'h' && c != 'f' && c != 'm') return 5;
+        if (c == 'm') {
+            long x = present(a), y = present(f);
+            if (x < 0 || y < 0) return 9;
+            printf("%ld %ld ", x, y);
+            c = 'h';
+        }
         struct rusage before, after;
         if (getrusage(RUSAGE_SELF, &before)) return 6;
         int64_t start = micros();
