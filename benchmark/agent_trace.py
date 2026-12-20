@@ -9,7 +9,9 @@ from urllib.request import urlopen
 from urllib.error import HTTPError
 
 SOURCE = '40f164d5b8f1d249bf95a6df8b74b577fd8e519d'
-RUNS = {'codex': '20260220_mini-v2.0.0_gpt-5-2-codex',
+REPLICA = '20260902_mini-v2.4.6_gemini-3-5-flash'
+REVISION = '8dcca98587e7f698753903e3b1747eb5dc013cb1'
+RUNS = {'gemini': REPLICA, 'codex': '20260220_mini-v2.0.0_gpt-5-2-codex',
         'opus': '20260213_mini-v2.0.0a0_claude-4-6-opus'}
 BUCKET = 'https://swe-bench-submissions.s3.amazonaws.com/'
 ID = re.compile(r'[a-zA-Z0-9_.-]+__[a-zA-Z0-9_.-]+-\d+')
@@ -45,8 +47,7 @@ def classify(commands):
     return next((k for k in RULES if k in matches), 'O')
 
 
-def reduce_trace(data):
-    turns = []
+def action_turns(data):
     for message in data['messages']:
         # mini v2 chat completions carry a role, Responses records carry output.
         if message.get('role') != 'assistant' and not (
@@ -54,7 +55,11 @@ def reduce_trace(data):
             continue
         actions = message.get('extra', {}).get('actions', [])
         if actions:
-            turns.append(classify([a['command'] for a in actions]))
+            yield [a['command'] for a in actions]
+
+
+def reduce_trace(data):
+    turns = [classify(batch) for batch in action_turns(data)]
     if not turns:
         raise ValueError('no action turns')
     return ''.join(turns)
@@ -82,8 +87,11 @@ def manifest(run):
     folder = 'multilingual/' + run + '/'
     url = 'https://raw.githubusercontent.com/SWE-bench/experiments/' + SOURCE
     ids = sorted(json.loads(read(url + '/evaluation/' + folder + 'per_instance_details.json')))
-    if len(ids) != 300 or not all(ID.fullmatch(i) for i in ids):
+    if len(ids) != (264 if run == REPLICA else 300) or not all(ID.fullmatch(i) for i in ids):
         raise ValueError('unexpected index')
+    if run == REPLICA:
+        prefix = f'https://raw.githubusercontent.com/SWE-bench/{run}/{REVISION}/trajs/'
+        return [(i, prefix + i + '.traj.json') for i in ids]
     prefix = BUCKET + folder + 'trajs/'
     # Object reads need no bucket listing. Probe one indexed public task.
     for layout in ('{0}/{0}.traj.json', '{0}.traj.json'):
@@ -99,13 +107,29 @@ def manifest(run):
     raise ValueError('no public object for index probe')
 
 
+# Broad textual matches are diagnostics only. They include comments and arguments.
+MENTION = re.compile(r'(?<![\w-])(?:' + '|'.join(RULES[k] for k in FAMILIES) + ')', re.M)
+WRAPPER = re.compile(r'^\s*(?:(?:/bin/)?(?:bash|sh|zsh)\s+-|sudo\s|timeout\s)')
+PYTHON = re.compile(START + r'python[\d.]*\b', re.M)
+
+
+def audit(data):
+    turns = list(action_turns(data))
+    return [sum(len(b) > 1 for b in turns)] + [
+        sum(any(pat.search(c) for c in b) for b in turns)
+        for pat in (MENTION, WRAPPER, PYTHON)]
+
+
 def collect(item):
     name, key = item
     try:
         raw = read(key)
-        return [name, sha256(raw).hexdigest(), reduce_trace(json.loads(raw))]
+        data = json.loads(raw)
+        if data.get('instance_id', name) != name:
+            raise ValueError('different task')
+        return [name, sha256(raw).hexdigest(), reduce_trace(data), audit(data)]
     except Exception as error:
-        return [name, type(error).__name__, '']
+        return [name, type(error).__name__, '', None]
 
 
 if __name__ == '__main__':
