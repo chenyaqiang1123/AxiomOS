@@ -152,10 +152,11 @@ def calibrate(folder, policy):
     return refs
 
 
-def trial(folder, policy, meta, name, arm):
+def trial(folder, policy, meta, name, arm, *, hold_two=False):
+    require(not hold_two or arm == 'lru', 'hold requires LRU')
     cache = Store(arm, meta['budget'])
     steps = []
-    for letter in TRACES[name]:
+    for step, letter in enumerate(TRACES[name]):
         wait, flags = variant(letter)
         ref = meta['refs'][letter]
         select_header(folder, policy, wait)
@@ -171,7 +172,10 @@ def trial(folder, policy, meta, name, arm):
             obj = cache.lookup(k, median(ref['costs']))
             if obj is None:
                 obj = compile_one(folder, flags, 'test.i')
-                status = 'M' if cache.offer(k, obj) else 'B'
+                if hold_two and step in (6, 7):
+                    status = 'B'
+                else:
+                    status = 'M' if cache.offer(k, obj) else 'B'
             else:
                 (folder/'test.o').write_bytes(obj)
                 status = 'H'
@@ -182,7 +186,7 @@ def trial(folder, policy, meta, name, arm):
     return dict(steps=steps, peak=cache.peak)
 
 
-def run():
+def run(*, followup=False):
     require(os.geteuid() != 0, 'use an ordinary user')
     with tempfile.TemporaryDirectory() as path:
         folder = Path(path)
@@ -195,10 +199,22 @@ def run():
                     compiler=command(folder, 'cc', '--version').decode().splitlines()[0],
                     budget=budget, refs=refs)
         print('BUILD_META ' + json.dumps(meta), flush=True)
+        if followup:
+            rng = random.Random(709)
+            for block in range(12):
+                for name in rng.sample(list(TRACES), len(TRACES)):
+                    for hold in rng.sample([False, True], 2):
+                        data = trial(folder, policy, meta, name, 'lru', hold_two=hold)
+                        row = dict(block=block, trace=name, hold=hold, **data)
+                        print('HOLD_ROW ' + json.dumps(row, separators=(',', ':')), flush=True)
+            return
         for block, name, arm in schedule():
             row = dict(block=block, trace=name, arm=arm, **trial(folder, policy, meta, name, arm))
             print('BUILD_ROW ' + json.dumps(row, separators=(',', ':')), flush=True)
 
 
 if __name__ == '__main__':
-    run()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--followup', action='store_true')
+    run(followup=parser.parse_args().followup)

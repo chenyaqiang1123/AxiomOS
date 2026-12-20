@@ -22,4 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Rebuild or restore a native test object in a disposable directory
+        if: github.event_name == 'workflow_dispatch'
         run: python3 -m benchmark.build_state
+      - name: Compare normal LRU with a two-request admission pause
+        run: python3 -m benchmark.build_state --followup
