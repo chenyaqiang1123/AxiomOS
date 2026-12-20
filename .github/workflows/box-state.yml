@@ -33,3 +33,5 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -static -O2 benchmark/box_worker.c -o "$RUNNER_TEMP/worker"
           cd "$RUNNER_TEMP"
           printf hfq | ./worker | tail -n 2
+      - name: Freeze only fresh benchmark cgroups and validate restored data
+        run: /usr/bin/python3 -m benchmark.box_state "$RUNNER_TEMP/worker"
