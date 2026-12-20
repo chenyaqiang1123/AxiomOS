@@ -43,6 +43,24 @@ def schedule():
                 yield block, cap, arm, order, sizes
 
 
+REPEAT_SEED, GROUPS = 1213, 16
+
+
+def balanced():
+    """One recorded common first wave, then a balanced four-treatment sequence."""
+    rng = random.Random(REPEAT_SEED)
+    rows = [0, 1, 2, 3]
+    for group in range(GROUPS//4):
+        rng.shuffle(rows)
+        for k, offset in enumerate(rows):
+            b = group*4 + k
+            order = rng.sample(range(N), N)
+            sizes = rng.sample(RANGES, N)
+            yield b, 208, 'eager', order, sizes
+            for step in (0, 1, 3, 2):
+                yield b, 208, ARMS[(offset+step) % 4], order, sizes
+
+
 def admit(arm, cap, current, pending, active):
     """Conservative estimates charge full ranges even when partly resident."""
     require(arm in ARMS and cap in CAPS, 'bad policy')
@@ -127,7 +145,7 @@ def execute(apps, order, sizes, arm, cap, answers, due, observe):
     return records, samples
 
 
-def run(binary):
+def run(binary, repeat=False):
     cpus = sorted(os.sched_getaffinity(0))
     info = docker('info', '--format', '{{.ServerVersion}} {{.CgroupVersion}} {{.CgroupDriver}}')
     require(len(cpus) >= 3 and info.endswith(' 2 systemd'), 'need 3 CPUs and cgroup v2')
@@ -139,7 +157,8 @@ def run(binary):
                                     '--peer', str(cpus[0])) as peer:
         require(read(peer) == b'ready', 'peer')
         os.sched_setaffinity(0, {cpus[1]})
-        for _, trials in itertools.groupby(schedule(), key=lambda x: x[0]):
+        sequence = balanced() if repeat else schedule()
+        for _, trials in itertools.groupby(sequence, key=lambda x: x[0]):
             with cohort(tag, cpus[0]) as (apps, ctl, ids):
                 set_cpus(ids, [cpus[0], cpus[2]])
                 name = docker('inspect', '--format', '{{.HostConfig.CgroupParent}}', ids[0])
@@ -175,4 +194,4 @@ if __name__ == '__main__':
     elif sys.argv[1] == '--peer':
         monitor(int(sys.argv[2]))
     else:
-        run(sys.argv[1])
+        run(sys.argv[1], '--balanced' in sys.argv)

@@ -32,5 +32,8 @@ jobs:
           fi
           dpkg-query -W libsqlite3-dev
           cc -static -O2 -Wall -Wextra -Werror -I"$RUNNER_TEMP" benchmark/query_worker.c -lsqlite3 -lm -ldl -pthread -o "$RUNNER_TEMP/query"
-      - name: Collect matched queries in disposable containers
+      - name: Collect original two-budget comparisons
+        if: github.event_name == 'workflow_dispatch'
         run: /usr/bin/python3 -m benchmark.query_admission "$RUNNER_TEMP/query"
+      - name: Record a common first wave and balance all later positions
+        run: /usr/bin/python3 -m benchmark.query_admission "$RUNNER_TEMP/query" --balanced
