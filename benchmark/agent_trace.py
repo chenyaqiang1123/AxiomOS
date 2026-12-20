@@ -48,7 +48,9 @@ def classify(commands):
 def reduce_trace(data):
     turns = []
     for message in data['messages']:
-        if message['role'] != 'assistant':
+        # mini v2 chat completions carry a role, Responses records carry output.
+        if message.get('role') != 'assistant' and not (
+                message.get('role') is None and isinstance(message.get('output'), list)):
             continue
         actions = message.get('extra', {}).get('actions', [])
         if actions:
@@ -99,8 +101,6 @@ def manifest(run):
 
 def collect(item):
     name, key = item
-    if not key:
-        return [name, 'missing', '']
     try:
         raw = read(key)
         return [name, sha256(raw).hexdigest(), reduce_trace(json.loads(raw))]
@@ -111,5 +111,9 @@ def collect(item):
 if __name__ == '__main__':
     items = manifest(RUNS[sys.argv[1]])
     with ThreadPoolExecutor(max_workers=6) as pool:
+        valid = 0
         for row in pool.map(collect, items):
+            valid += bool(row[2])
             print('LABELS', json.dumps(row, separators=(',', ':')), flush=True)
+    if valid < 0.9 * len(items):
+        raise SystemExit('insufficient trace coverage')
