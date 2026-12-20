@@ -5,7 +5,8 @@ import random
 from statistics import fmean, median
 
 from benchmark.burst_scope import N, MIB, CAPS, require
-from benchmark.restore_burst import BLOCKS, SEED, COUNT, PERIOD, POLICIES, schedule
+from benchmark.restore_burst import (BLOCKS, SEED, COUNT, PERIOD, POLICIES, schedule,
+                                     CROSS_SEED, REPEATS, crossover)
 
 PAIRS = [('two', 'all'), ('hot_all', 'all'), ('hot_two', 'all'), ('hot_two', 'hot_all')]
 TIMES = ('last_hot', 'last_full', 'peer_p99')
@@ -54,7 +55,7 @@ def measure(row):
 
 
 def interval(values, samples):
-    draws = sorted(sum(values[i] for i in idx)/BLOCKS for idx in samples)
+    draws = sorted(sum(values[i] for i in idx)/len(values) for idx in samples)
     return [round(v, 5) for v in (fmean(values), draws[249], draws[9749])]
 
 
@@ -95,9 +96,56 @@ def evaluate(bundle):
     return result
 
 
-def load(arch):
+def replication(bundle):
+    rows = bundle['rows']
+    require(bundle['meta']['cpu'] != bundle['meta']['other_cpu'], 'CPU masks identical')
+    require([(r['b'], r['width'], r['arm'], r['order']) for r in rows] == list(crossover())
+            and all(r['cap'] == 208 for r in rows), 'wrong crossover')
+    rng = random.Random(CROSS_SEED)
+    samples = [rng.choices(range(REPEATS), k=REPEATS) for _ in range(10000)]
+    result, deltas = {}, {}
+    for width in (1, 2):
+        values, means = {}, {}
+        for arm in ('all', 'hot_all'):
+            group = [r for r in rows if r['width'] == width and r['arm'] == arm]
+            values[arm] = items = [measure(r) for r in group]
+            stats = {k: round(fmean(v[k] for v in items), 5) for k in items[0]}
+            stats.update(hit_cap=sum(v['max_events'] > 0 for v in items),
+                         outside=sum(v['over_window'] for v in items),
+                         overlap=sum(min(s[5] for s in r['scans']) < max(s[3] for s in r['scans'])
+                                     for r in group),
+                         median_hot=round(median(v['last_hot'] for v in items), 5),
+                         median_full=round(median(v['last_full'] for v in items), 5))
+            means[arm] = stats
+        differences = {k: [a[k]-b[k] for a, b in zip(values['hot_all'], values['all'])]
+                       for k in TIMES}
+        deltas[width] = differences
+        delta = {k: interval(ds, samples) for k, ds in differences.items()}
+        saved = -100*delta['last_hot'][0]/means['all']['last_hot']
+        checks = dict(pressure=means['all']['hit_cap'] >= 20,
+                      hot=saved >= 10 and delta['last_hot'][2] < 0,
+                      full=delta['last_full'][2] <= .10*means['all']['last_full'],
+                      peer=delta['peer_p99'][2] <= .5)
+        # Exploratory influence diagnostic only. All decision rules retain all blocks.
+        hot = differences['last_hot']
+        leave_one_out = [fmean(hot[:i] + hot[i+1:]) for i in range(len(hot))]
+        influence = dict(median_delta=round(median(hot), 5),
+                         min_loo=round(min(leave_one_out), 5),
+                         max_loo=round(max(leave_one_out), 5))
+        result[str(width)] = dict(means=means, delta=delta, saved_pct=round(saved, 3),
+                                  exploratory=influence,
+                                  wins=sum(x < 0 for x in differences['last_hot']),
+                                  checks=checks, passes=all(checks.values()))
+    result['interaction'] = {k: interval([b-a for a, b in zip(deltas[1][k], deltas[2][k])],
+                                        samples) for k in TIMES}
+    result['advance'] = result['1']['passes'] and result['2']['passes']
+    return result
+
+
+def load(arch, repeat=False):
     base = Path(__file__).parent
-    parts = [json.loads((base / f'burst-1-{arch}-{i}.json').read_text()) for i in (1, 2, 3)]
+    stage = 'burst-cross' if repeat else 'burst'
+    parts = [json.loads((base / f'{stage}-1-{arch}-{i}.json').read_text()) for i in (1, 2, 3)]
     require(all(p['meta'] == parts[0]['meta'] and p['meta']['arch'] == arch
                 for p in parts), 'mixed runs')
     return dict(meta=parts[0]['meta'], rows=[r for p in parts for r in p['rows']])
@@ -106,3 +154,4 @@ def load(arch):
 if __name__ == '__main__':
     for arch in ('x86_64', 'aarch64'):
         print(arch, json.dumps(evaluate(load(arch)), indent=2))
+        print(arch, json.dumps(replication(load(arch, True)), indent=2))

@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from benchmark.burst_results import evaluate, load, measure, verify_dispatch
+from benchmark.burst_results import evaluate, load, measure, replication, verify_dispatch
 from benchmark.burst_scope import paths, N
 from benchmark.restore_burst import (BLOCKS, CAPS, POLICIES, clock, dispatch,
                                      read, schedule, send)
@@ -69,6 +69,15 @@ class BurstTests(unittest.TestCase):
         broken[first][5] = wave['thaw']
         with self.assertRaises(RuntimeError):
             verify_dispatch(dict(wave, scans=broken))
+
+    def test_crossover_replay_and_condition_integrity(self):
+        for arch in ('x86_64', 'aarch64'):
+            bundle = load(arch, True)
+            path = Path(__file__).parent / 'benchmark' / f'burst-cross-results-{arch}.json'
+            self.assertEqual(replication(bundle), json.loads(path.read_text()))
+            bundle['rows'][0]['width'] = 3
+            with self.assertRaises(RuntimeError):
+                replication(bundle)
 
     def test_archive_replay(self):
         for arch in ('x86_64', 'aarch64'):
