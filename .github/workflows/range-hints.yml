@@ -34,4 +34,7 @@ jobs:
           dpkg-query -W libsqlite3-dev
           cc -static -O2 -Wall -Wextra -Werror -I"$RUNNER_TEMP" benchmark/query_worker.c -lsqlite3 -lm -ldl -pthread -o "$RUNNER_TEMP/query"
       - name: Compare aligned ranges with shuffled ranges and fixed limits
+        if: github.event_name == 'workflow_dispatch'
         run: /usr/bin/python3 -m benchmark.range_hints "$RUNNER_TEMP/query"
+      - name: Compare fixed and coarsened range reports on five query scales
+        run: /usr/bin/python3 -m benchmark.range_hints "$RUNNER_TEMP/query" --tiers

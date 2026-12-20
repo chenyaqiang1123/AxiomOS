@@ -43,9 +43,51 @@ def schedule():
             yield b, arm, order, sizes, hints
 
 
+TIERS = ('exact', 'binary', 'ternary', 'one', 'zero')
+TIER_SEED = 1314
+SCALES = (4, 6, 7, 8, 10)
+
+
+def quantize(n, arm):
+    if arm == 'binary':
+        return 512 if n <= 1024 else 2048
+    if arm == 'ternary':
+        return 384 if n <= 512 else 1280 if n <= 1536 else 2560
+    require(arm == 'exact', 'unknown hint kind')
+    return n
+
+
+def tier_schedule():
+    rng = random.Random(TIER_SEED)
+    layout = []
+    for rep in range(4):
+        for start in range(5):
+            steps = (0, 1, 4, 2, 3) if rep%2 == 0 else (3, 2, 4, 1, 0)
+            arms = [TIERS[(start+s) % 5] for s in steps]
+            layout.append((arms, SCALES[(start + rep) % 5]))
+    rng.shuffle(layout)
+    for b, (arms, scale) in enumerate(layout):
+        order = rng.sample(range(q.N), q.N)
+        sizes = rng.sample([v*scale//8 for v in q.RANGES], q.N)
+        for arm in ['initial', *arms]:
+            hints = [quantize(v, arm) for v in sizes] if arm in TIERS[:3] else []
+            yield b, arm, order, sizes, hints
+
+
+def answers_for(tiers):
+    data = q.series()
+    answers = q.expected(data)
+    if tiers:
+        for scale in SCALES:
+            for v in q.RANGES:
+                n = v*scale//8
+                answers[n] = (n, sum(data[:n]), max(data[:n]))
+    return answers
+
+
 def release(arm, current, pending, active, issued, queued):
     """Return the number of full scans to start now. No true ranges passed separately."""
-    require(arm in (*ARMS, 'initial'), 'unknown arm')
+    require(arm in (*ARMS, 'initial', 'binary', 'ternary'), 'unknown arm')
     if not pending or arm == 'initial':
         return queued
     if arm == 'zero':
@@ -97,20 +139,22 @@ def execute(apps, order, sizes, arm, hints, answers, due, observe):
     return scans, decisions
 
 
-def run(binary):
+def run(binary, tiers=False):
     cpus = sorted(os.sched_getaffinity(0))
     info = q.docker('info', '--format', '{{.ServerVersion}} {{.CgroupVersion}} {{.CgroupDriver}}')
     require(len(cpus) >= 3 and info.endswith(' 2 systemd'), 'need 3 CPUs and cgroup v2')
-    answers = q.expected(q.series())
+    answers = answers_for(tiers)
     meta = dict(arch=platform.machine(), kernel=platform.release(), cpus=cpus, docker=info,
                 sha=os.getenv('GITHUB_SHA'), run=os.getenv('GITHUB_RUN_ID'), cap=CAP,
                 answers=answers, fields=FIELDS)
-    print('RANGE_META '+json.dumps(meta), flush=True)
+    prefix = 'TIER' if tiers else 'RANGE'
+    print(prefix+'_META '+json.dumps(meta), flush=True)
     with q.image(binary) as tag, q.child(sys.executable, '-m', 'benchmark.query_admission',
                                         '--peer', str(cpus[0])) as peer:
         require(q.read(peer) == b'ready', 'peer')
         os.sched_setaffinity(0, {cpus[1]})
-        for _, trials in itertools.groupby(schedule(), key=lambda x: x[0]):
+        sequence = tier_schedule() if tiers else schedule()
+        for _, trials in itertools.groupby(sequence, key=lambda x: x[0]):
             with q.cohort(tag, cpus[0]) as (apps, ctl, ids):
                 q.set_cpus(ids, [cpus[0], cpus[2]])
                 name = q.docker('inspect', '--format', '{{.HostConfig.CgroupParent}}', ids[0])
@@ -135,8 +179,8 @@ def run(binary):
                     require(not any(x[3] or x[5] or x[6] for x in (warm, cold, end)), 'swap/OOM')
                     row = [b, arm, order, sizes, hints, warm, partial, cold,
                            thaw, scans, decisions, end, count, tail]
-                    print('RANGE_ROW '+json.dumps(row, separators=(',', ':')), flush=True)
+                    print(prefix+'_ROW '+json.dumps(row, separators=(',', ':')), flush=True)
 
 
 if __name__ == '__main__':
-    run(sys.argv[1])
+    run(sys.argv[1], '--tiers' in sys.argv)
