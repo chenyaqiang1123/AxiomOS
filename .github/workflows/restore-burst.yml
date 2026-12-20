@@ -1,0 +1,29 @@
+name: Shared memory recovery bursts
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/restore-burst]
+    paths:
+      - 'benchmark/restore_burst.py'
+      - 'benchmark/burst_scope.py'
+      - 'benchmark/box_worker.c'
+      - '.github/workflows/restore-burst.yml'
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Restore a disposable group with a shared memory limit
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -static -O2 benchmark/box_worker.c -o "$RUNNER_TEMP/worker"
+          /usr/bin/python3 -m benchmark.restore_burst "$RUNNER_TEMP/worker"
