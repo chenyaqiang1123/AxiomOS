@@ -10,6 +10,10 @@ AxiomOS is an open systems research project and a Linux prototype. The agent cho
 
 **Development after v0.3.0 · lab use only.** There is no bootable distribution or production scheduler. The [experimental kernel code](kernel/README.md) is separate from the running user-space path.
 
+## Build state after a revision switch
+
+In a [native compilation pilot](benchmark/build-state.md), retaining old objects helped on a quick return and hurt on a lasting switch. The two traces shared their first eight requests. All 3,456 test requests passed object and execution checks. No runtime cache is enabled.
+
 ## When does earlier weighting help?
 
 A [two-host contention experiment](benchmark/onset.md) advanced the same weight change by 50 ms. Under high contention the task finished about 14 ms sooner while service p99 rose by 2.6–2.8 ms. One host missed the predeclared uncertainty bound. The early arm also behaves like a fixed high weight, so these data alone cannot justify adding hints.
