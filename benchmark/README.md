@@ -1,5 +1,7 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[Native build state reuse](build-state.md) · [Initial protocol](build-state-plan.md) · [Admission follow-up](build-hold-plan.md)
+
 [Contention and weight timing](onset.md) · [Pre-measurement plan](onset-plan.md)
 
 [CPU weight study](weights.md) · [Pre-measurement plan](weights-plan.md) · [Equal-budget placement](equal-budget.md)

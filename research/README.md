@@ -2,6 +2,10 @@
 
 **Status** — working hypotheses for review. The first pilot measures cost. The central hypothesis is open.
 
+## 执行状态复用
+
+[编译状态与工作区切换](../benchmark/build-state.md)对比真实构建过程中的准入与淘汰。下一步验证真实工作流能否提前区分临时试编译和长期切换，并计入获取意图的成本。
+
 ## 任务树核算与接入成本
 
 [在双架构上核对计数更新时机](../benchmark/tree-window.md) · [在单台 x86-64 主机上拆解启动成本](../benchmark/launch-cost.md)
