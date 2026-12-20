@@ -6,7 +6,7 @@ import re
 import sys
 import time
 from urllib.request import urlopen
-from xml.etree import ElementTree
+from urllib.error import HTTPError
 
 SOURCE = '40f164d5b8f1d249bf95a6df8b74b577fd8e519d'
 RUNS = {'codex': '20260220_mini-v2.0.0_gpt-5-2-codex',
@@ -66,6 +66,10 @@ def read(url):
             if len(data) > 16 * 1024**2:
                 raise ValueError('oversize')
             return data
+        except HTTPError as exc:
+            if exc.code < 500 or attempt == 2:
+                raise
+            time.sleep(1 + attempt)
         except OSError:
             if attempt == 2:
                 raise
@@ -78,22 +82,19 @@ def manifest(run):
     ids = sorted(json.loads(read(url + '/evaluation/' + folder + 'per_instance_details.json')))
     if len(ids) != 300 or not all(ID.fullmatch(i) for i in ids):
         raise ValueError('unexpected index')
-    prefix = folder + 'trajs/'
-    root = ElementTree.fromstring(read(BUCKET + '?list-type=2&prefix=' + prefix))
-    keys = [el.text for el in root.findall('.//{*}Key')]
-    found = {}
-    for key in keys:
-        if not key.startswith(prefix) or not re.fullmatch(r'[\w./-]+', key) or '..' in key:
-            continue
-        name = key.split('/')[-1].split('.traj')[0].removesuffix('.json')
-        if name in ids and key.endswith('.json'):
-            if name in found:
-                raise ValueError('duplicate trace')
-            found[name] = key
-    print('Index', len(ids), 'objects', len(keys), 'matched', len(found), flush=True)
-    if not found:
-        raise ValueError('unknown archive layout')
-    return [(i, found.get(i)) for i in ids]
+    prefix = BUCKET + folder + 'trajs/'
+    # Object reads need no bucket listing. Probe one indexed public task.
+    for layout in ('{0}/{0}.traj.json', '{0}.traj.json'):
+        try:
+            read(prefix + layout.format(ids[0]))
+        except HTTPError as exc:
+            print('public object status', exc.code, flush=True)
+            if exc.code in (403, 404):
+                continue
+            raise
+        print('Index', len(ids), 'layout', layout, flush=True)
+        return [(i, prefix + layout.format(i)) for i in ids]
+    raise ValueError('no public object for index probe')
 
 
 def collect(item):
@@ -101,7 +102,7 @@ def collect(item):
     if not key:
         return [name, 'missing', '']
     try:
-        raw = read(BUCKET + key)
+        raw = read(key)
         return [name, sha256(raw).hexdigest(), reduce_trace(json.loads(raw))]
     except Exception as error:
         return [name, type(error).__name__, '']
