@@ -8,6 +8,8 @@ from statistics import fmean
 
 from benchmark.agent_trace import FAMILIES, ID, RUNS
 
+PRIMARY = ('codex', 'opus')
+
 ARMS = ('history', 'action', 'joint', 'lag')
 ROOT = Path(__file__).resolve().parent
 LABELS = set(FAMILIES + 'XIEOS')
@@ -35,19 +37,22 @@ def load_rows(name):
     for part in (1, 2):
         path = ROOT / f'agent-{name}-{part}.jsonl'
         rows.extend(json.loads(line) for line in path.read_text().splitlines())
-    validate(rows)
+    validate(rows, 264 if name == 'gemini' else 300)
     return rows
 
 
-def validate(rows):
+def validate(rows, size=300):
     keys = [row[0] for row in rows]
-    if len(keys) != 300 or keys != sorted(set(keys)):
+    if len(keys) != size or keys != sorted(set(keys)):
         raise ValueError('incomplete or duplicate task index')
-    for task, digest, labels in rows:
+    for task, digest, labels, counts in rows:
         if not ID.fullmatch(task) or not set(labels) <= LABELS:
             raise ValueError('unexpected task or action')
         if labels and not re.fullmatch('[0-9a-f]{64}', digest):
             raise ValueError('missing source digest')
+        if labels and (not isinstance(counts, list) or len(counts) != 4 or
+                       any(type(n) is not int or not 0 <= n <= len(labels) for n in counts)):
+            raise ValueError('invalid diagnostic counts')
         if not labels and digest not in ('HTTPError', 'TimeoutError', 'KeyError',
                                         'ValueError', 'JSONDecodeError', 'URLError'):
             raise ValueError('unexplained missing record')
@@ -88,10 +93,10 @@ def bootstrap(ds):
 
 
 def evaluate(rows, mode='all'):
-    if mode not in ('all', 'full', 'native'):
+    if mode not in ('all', 'full', 'native', 'frozen', 'errors'):
         raise ValueError('unknown subset')
     grouped = defaultdict(list)
-    for task, _, seq in rows:
+    for task, _, seq, _ in rows:
         session = [e for e in events(seq) if (mode != 'full' or e[4] == 3)
                    and (mode != 'native' or e[0][0] == 'C')]
         if session:
@@ -100,31 +105,47 @@ def evaluate(rows, mode='all'):
     scores = {}
     if len(grouped) < 2:
         raise ValueError('need two projects to hold one out')
+    evaluated = []
     for held, sessions in grouped.items():
         train = fit(s for p, tasks in grouped.items() if p != held for s in tasks)
         per_session = []
         for session in sessions:
+            if mode == 'frozen':
+                session = [e for e in session if e[4] == 3]
+                if not session:
+                    continue
+            evaluated.append(session)
             losses = []
             for h, a, lag, y, _ in session:
                 probs = predict(train, h, a, lag)
                 losses.append([(p - y)**2 for p in probs] +
                               [float((p >= .5) != y) for p in probs])
+                if mode == 'errors':
+                    losses[-1].extend([float(y), float(probs[0] >= .5 and not y),
+                                       float(probs[2] >= .5 and not y)])
             per_session.append([fmean(c) for c in zip(*losses)])
-        scores[held] = [fmean(c) for c in zip(*per_session)]
+        if per_session:
+            scores[held] = [fmean(c) for c in zip(*per_session)]
+    if not scores:
+        raise ValueError("no test samples")
     avg = [fmean(c) for c in zip(*scores.values())]
+    if mode == 'errors':
+        return dict(always_absent=avg[8], history_fp=avg[9], joint_fp=avg[10],
+                    history_fn=avg[4] - avg[9], joint_fn=avg[6] - avg[10],
+                    joint_minus_history=bootstrap([v[6] - v[4] for v in scores.values()]))
     diffs = [v[2] - v[0] for v in scores.values()]
-    return dict(projects=len(scores), sessions=sum(map(len, grouped.values())),
-                decisions=sum(len(s) for tasks in grouped.values() for s in tasks),
-                returns=sum(e[3] for tasks in grouped.values() for s in tasks for e in s),
+    return dict(projects=len(scores), sessions=len(evaluated),
+                decisions=sum(map(len, evaluated)),
+                returns=sum(e[3] for s in evaluated for e in s),
                 brier=dict(zip(ARMS, avg[:4])), error=dict(zip(ARMS, avg[4:])),
                 joint_minus_history=bootstrap(diffs),
                 improved_projects=sum(d < 0 for d in diffs),
                 by_project={k: v[2] - v[0] for k, v in scores.items()})
 
 
-def analyze(rows):
-    validate(rows)
-    valid = [s for _, _, s in rows if s]
+def analyze(rows, size=300):
+    validate(rows, size)
+    valid = [s for _, _, s, _ in rows if s]
     main = evaluate(rows)
     return dict(indexed=len(rows), valid=len(valid), turns=sum(map(len, valid)),
                 no_family=sum(not set(s).intersection(FAMILIES) for s in valid),
@@ -136,7 +157,7 @@ def analyze(rows):
 
 
 def study():
-    data = {name: load_rows(name) for name in RUNS}
+    data = {name: load_rows(name) for name in PRIMARY}
     if len({tuple(x[0] for x in rows) for rows in data.values()}) != 1:
         raise ValueError('different task indices')
     result = {name: analyze(rows) for name, rows in data.items()}
@@ -144,5 +165,23 @@ def study():
     return result
 
 
+def extension():
+    result = {}
+    for name in RUNS:
+        rows = load_rows(name)
+        valid = [r for r in rows if r[2]]
+        counts = [r[3] for r in valid]
+        audit = dict(zip(('multiple', 'mention', 'wrapper', 'python'),
+                         [sum(col) for col in zip(*counts)]))
+        audit['mention_sessions'] = sum(bool(c[1]) for c in counts)
+        audit['single_family_turns'] = sum(c in FAMILIES for r in valid for c in r[2])
+        result[name] = dict(audit=audit, frozen=evaluate(rows, 'frozen'),
+                            errors=evaluate(rows, 'errors'))
+        if name == 'gemini':
+            result[name]['replication'] = analyze(rows, 264)
+    return result
+
+
 if __name__ == '__main__':
-    print(json.dumps(study(), indent=2))
+    import sys
+    print(json.dumps(extension() if '--extension' in sys.argv else study(), indent=2))
