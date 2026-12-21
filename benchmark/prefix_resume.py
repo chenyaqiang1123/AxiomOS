@@ -56,15 +56,31 @@ class Directory:
             db.commit()
             self.parts.append(db)
 
-    def read(self, sql, args=()):
-        rows = []
+    def _batches(self, sql, args=()):
+        """Keep the source connection until the caller has checked its rows."""
+        if len(self.parts) != SHARDS or len(set(self.parts)) != SHARDS:
+            raise ValueError("expected four distinct shards")
+        batches = []
         for db in self.parts:
             self.queries += 1
-            rows.extend(db.execute(sql, args))
-        return rows
+            batches.append(list(db.execute(sql, args)))
+        return batches
+
+    def read(self, sql, args=()):
+        return [row for rows in self._batches(sql, args) for row in rows]
+
+    def slots(self, start, end):
+        sql = "SELECT pos,ident FROM slots WHERE pos>=? AND pos<?"
+        return [(shard, pos, ident)
+                for shard, rows in enumerate(self._batches(sql, (start, end)))
+                for pos, ident in rows]
 
     def generations(self):
-        return tuple(v for v, in self.read("SELECT value FROM generation"))
+        batches = self._batches("SELECT value FROM generation")
+        if any(len(rows) != 1 or type(rows[0][0]) is not int or rows[0][0] < 1
+               for rows in batches):
+            raise ValueError("expected one positive generation per shard")
+        return tuple(rows[0][0] for rows in batches)
 
     def inject(self, event, n, replacement):
         # No reads below count towards a decision. A migration copies to a
@@ -136,11 +152,12 @@ def decision(db, method, receipt, cut, current, blocks, pool):
                 checks = len(generations)
                 if generations == receipt.generations:
                     start = cut
-    rows = db.read("SELECT pos,ident FROM slots WHERE pos>=? AND pos<?", (start, len(expected)))
-    # Reject duplicate positions across shards, even if the row count matches.
+    rows = db.slots(start, len(expected))
+    # Shard identity comes from the connection, not the returned position.
     accepted = (len(rows) == len(expected) - start and
-                len(dict(rows)) == len(rows) and
-                all(start <= i < len(expected) and expected[i] == v for i, v in rows))
+                len({i for _, i, _ in rows}) == len(rows) and
+                all(start <= i < len(expected) and i % SHARDS == shard and expected[i] == v
+                    for shard, i, v in rows))
     return dict(accepted=accepted, start=start, fallback=method != "full" and start == 0,
                 rows=len(rows), generations=checks, queries=db.queries-before,
                 payload=16*len(rows) + 8*checks, identities=len(current)+extra)
@@ -178,10 +195,13 @@ def trial(n, cut, event):
     with ExitStack() as stack:
         db = Directory(stack, initial)
         # Prior prefix verification is a sunk cost shared by all methods.
-        seen = dict(db.read("SELECT pos,ident FROM slots WHERE pos<?", (cut,)))
-        if seen != dict(enumerate(initial[:cut])):
+        seen = db.slots(0, cut)
+        if len(seen) != cut or set(seen) != {(i % SHARDS, i, initial[i]) for i in range(cut)}:
             raise RuntimeError("unverified initial prefix")
+        before_parts = tuple(db.parts)
         receipt = Receipt(cut, initial[cut-1], db.generations())
+        if receipt.generations != (1,) * SHARDS:
+            raise RuntimeError("unexpected initial generations")
         if event == "lost_receipt":
             receipt = None
         destination = (stack.enter_context(closing(sqlite3.connect(":memory:")))
@@ -190,10 +210,22 @@ def trial(n, cut, event):
         # Also detect a wrong mutation that happens to leave validity unchanged.
         fixture = {i: initial[i] if source != ("foreign",) else -1
                    for i, source in enumerate(sources) if source is not None}
+        # Fixture audit only. Keep direct observations outside decision costs.
+        target = (n - 1) % SHARDS if event == "last" else 0
+        advances = event in {"last", "evicted", "rebound", "unrelated", "migrated"}
+        if len(db.parts) != SHARDS:
+            raise RuntimeError("wrong shard count after injection")
         for shard, part in enumerate(db.parts):
+            expected = destination if event == "migrated" and shard == 0 else before_parts[shard]
+            if part is not expected:
+                raise RuntimeError("wrong connection after injection")
             found = dict(part.execute("SELECT pos,ident FROM slots"))
             if found != {i: v for i, v in fixture.items() if i % SHARDS == shard}:
                 raise RuntimeError("wrong slot after injection")
+        for shard, part in enumerate(db.parts):
+            versions = list(part.execute("SELECT value FROM generation"))
+            if versions != [(1 + int(advances and shard == target),)]:
+                raise RuntimeError("wrong generation after injection")
         actual = observed_valid(db, original, initial, resumed)
         if actual != valid:
             raise RuntimeError("injected fixture differs from observed directory")
