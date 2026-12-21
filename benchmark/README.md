@@ -12,6 +12,8 @@
 
 [CPU weight study](weights.md) · [Pre-measurement plan](weights-plan.md) · [Equal-budget placement](equal-budget.md)
 
+[Multi-file zlib cache experiment](density.md) · [Initial plan](density-plan.md) · [Admission and subset controls](density-followup.md)
+
 [Observation launch cost](launch-cost.md) · [Task-tree CPU before and after reap](tree-window.md)
 
 [Agent action traces and tool recurrence](agent-intent.md) · [Protocol](agent-intent-plan.md)
