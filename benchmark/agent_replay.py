@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from hashlib import sha256
 from io import BytesIO
+from http.client import HTTPConnection
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import platform
 import random
 import re
 import select
+import socket
 import subprocess
 import sys
 import tarfile
@@ -35,6 +37,23 @@ def schedule():
             offset = (offsets[k]+2*STATES.index(state)) % 4
             for step in (0, 1, 3, 2):
                 yield model, name, state, ARMS[(step+offset) % 4], versions(actions, rows, state)
+
+
+API_SEED = 1516
+API_ARMS = (*ARMS, 'api_build', 'api_cache')
+
+
+def api_schedule():
+    rng = random.Random(API_SEED)
+    items = [(m, name, actions, rows) for m in MODELS for name, actions, rows in load(m)]
+    rng.shuffle(items)
+    offsets = []
+    while len(offsets) < len(items):
+        offsets.extend(rng.sample(range(6), 6))
+    for offset, (m, name, actions, rows) in zip(offsets, items):
+        seq = versions(actions, rows, 'edited')
+        for step in (0, 1, 5, 2, 4, 3):
+            yield m, name, 'edited', API_ARMS[(step+offset) % 6], seq
 
 
 def check_key(cmd, revision):
@@ -147,19 +166,51 @@ def worker(payload):
         docker('image', 'rm', tag)
 
 
-def measure(cid, proc, arm, keys, oracle):
+class Engine(HTTPConnection):
+    """Only the locally created worker. No mount or socket access inside it."""
+    def __init__(self, cid):
+        require(re.fullmatch('[a-f0-9]{64}', cid), 'bad worker id')
+        super().__init__('localhost', timeout=15)
+        self.cid = cid
+        self.connections = 0
+
+    def connect(self):
+        self.connections += 1
+        client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            client.settimeout(self.timeout)
+            client.connect('/var/run/docker.sock')
+            self.sock = client
+        except BaseException:
+            client.close()
+            raise
+
+    def change(self, op):
+        require(op in ('pause', 'unpause'), 'bad transition')
+        self.request('POST', f'/v1.47/containers/{self.cid}/{op}', body=b'')
+        response = self.getresponse()
+        require(response.read() == b'' and response.status == 204, 'engine transition')
+        require(self.connections == 1 and self.sock is not None, 'lost persistent channel')
+
+
+def measure(cid, proc, arm, keys, oracle, engine=None):
     send(proc, 'reset')
     require(receive(proc) == 'reset', 'state leak')
     trace = []
+    def change(op):
+        if arm.startswith('api_'):
+            engine.change(op)
+        else:
+            require(docker(op, cid) == cid, 'CLI transition')
     for j, key in enumerate(keys):
         check_key(*key)
-        frozen = j > 0 and arm.startswith('pause')
+        frozen = j > 0 and arm.startswith(('pause_', 'api_'))
         start = clock()
         if frozen:
-            require(docker('pause', cid) == cid, 'pause error')
+            change('pause')
         due = clock()
         if frozen:
-            require(docker('unpause', cid) == cid, 'resume error')
+            change('unpause')
         dispatch = clock()
         send(proc, '%s %d %d' % (arm.split('_')[1], *key))
         status, digest = receive(proc).split()
@@ -171,8 +222,8 @@ def measure(cid, proc, arm, keys, oracle):
     return trace
 
 
-def run():
-    plan = list(schedule())
+def run(api=False):
+    plan = list(api_schedule() if api else schedule())
     seed, files = fixture(), members()
     keys = {key for *_, seq in plan for key in seq}
     oracle = clean(seed, keys, files['bin/cc1'])
@@ -183,10 +234,18 @@ def run():
           sha=os.getenv('GITHUB_SHA'), run=os.getenv('GITHUB_RUN_ID'),
           reference=[[a,b,d] for (a,b),d in oracle.items()])), flush=True)
     with worker(pack(seed, files)) as (cid, proc):
-        for i, (_, _, _, arm, seq) in enumerate(plan):
-            trace = measure(cid, proc, arm, seq, oracle)
-            print('TOOL '+json.dumps([i, trace], separators=(',', ':')), flush=True)
+        engine = Engine(cid) if api else None
+        try:
+            if api:
+                engine.change('pause')
+                engine.change('unpause')
+            for i, (_, _, _, arm, seq) in enumerate(plan):
+                trace = measure(cid, proc, arm, seq, oracle, engine)
+                print('TOOL '+json.dumps([i, trace], separators=(',', ':')), flush=True)
+        finally:
+            if engine is not None:
+                engine.close()
 
 
 if __name__ == '__main__':
-    run()
+    run(api='--api' in sys.argv)
