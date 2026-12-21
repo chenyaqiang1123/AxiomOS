@@ -31,4 +31,6 @@ jobs:
           ref: 51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf
           path: upstream/B
           persist-credentials: false
-      - run: LC_ALL=C python3 -m benchmark.build_density upstream
+      - if: github.event_name == 'workflow_dispatch'
+        run: LC_ALL=C python3 -m benchmark.build_density upstream
+      - run: LC_ALL=C python3 -m benchmark.build_density upstream --follow
