@@ -14,6 +14,8 @@
 
 [Sixth study: process exit notification and launch overhead](exit-watch.md)
 
+[Line markers and build reuse](key-audit.md) · [Two-window protocol](key-audit-plan.md)
+
 [Fifth study: capability resolution and locked replay](delivery.md)
 
 [Fourth study: composable observation packages and matched pruning](composition.md)

@@ -69,3 +69,54 @@ class KeyAuditTests(unittest.TestCase):
         data['objects'][1][3] = data['objects'][0][3]+1
         with self.assertRaisesRegex(ValueError, 'conflicting outputs'):
             report(data)
+
+
+class MemoTests(unittest.TestCase):
+    def test_one_mapping_per_unit(self):
+        from benchmark.key_audit import LastKey
+        memo = LastKey()
+        for unit, key in [('a', 'k'), ('b', 'h'), ('a', 'k'), ('a', 'q'), ('a', 'k')]:
+            raw = key.encode()
+            self.assertEqual(memo.select(unit, 'cc', key, raw), candidate(unit, 'cc', key, raw))
+        self.assertEqual(memo.computations, 4)
+        self.assertEqual(len(memo.pairs), 2)
+
+    def test_three_way_balance(self):
+        from benchmark.key_audit import memo_schedule
+        order = list(memo_schedule())
+        self.assertEqual(len(order), 9)
+        for i in range(3):
+            self.assertEqual({a for _,a in order[i::3]}, {'strict','candidate','memo'})
+
+    def test_followup(self):
+        for window in ENDS:
+            for arch in ('x86_64', 'aarch64'):
+                data = load(window, arch, True)
+                self.assertEqual(data['meta']['sha'], '0337d13711aba224843be51d3937738663691d53')
+                self.assertEqual(data['meta']['run'], '50720766481')
+                self.assertEqual([r[0] for r in data['revs']],
+                                 [r[0] for r in load(window, arch)['revs']])
+                expected = ROOT/f'memo-results-{window}-{arch}.json'
+                self.assertEqual(report(data, True), json.loads(expected.read_text()))
+                next(r for r in data['rows'] if r[1] == 'memo')[5] += 1
+                with self.assertRaisesRegex(ValueError, 'computation count'):
+                    report(data, True)
+
+
+class AccountingTests(unittest.TestCase):
+    def test_elapsed_and_hit_totals(self):
+        from benchmark.key_tradeoff import decompose
+        for window in ENDS:
+            for arch in ('x86_64', 'aarch64'):
+                for follow in (False, True):
+                    data = load(window, arch, follow)
+                    totals = decompose(data, follow)
+                    means = report(data, follow)['means']
+                    left = 'memo' if follow else 'candidate'
+                    self.assertAlmostEqual(totals['total_ms'],
+                                           means[left]['ms']-means['strict']['ms'], places=3)
+                    self.assertAlmostEqual(totals['total_ms'], sum(totals[k+'_ms'] for k in
+                                           ('gained', 'lost', 'both_miss', 'other')), places=3)
+                    counts = totals['events']
+                    self.assertEqual(counts.get('gained_hits', 0)-counts.get('lost_hits', 0),
+                                     means[left]['hits']-means['strict']['hits'])

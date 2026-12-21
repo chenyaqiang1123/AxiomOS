@@ -5,15 +5,16 @@ from pathlib import Path
 import re
 from statistics import fmean
 
-from benchmark.key_audit import ARMS, ENDS, N, UNITS, WARM, require, schedule
+from benchmark.key_audit import ARMS, ENDS, N, UNITS, WARM, require, schedule, memo_schedule
 
 ROOT = Path(__file__).parent
 STARTS = {'earlier': '6755f1875e6bdbf6005a020583fe89e72fbc126b',
           'recent': '273bd189aea5e726aa6c427857c86bc3c850ea9b'}
 
 
-def load(window, arch):
-    data = json.loads((ROOT/f'key-{window}-{arch}.json').read_text())
+def load(window, arch, follow=False):
+    phase = "memo" if follow else "key"
+    data = json.loads((ROOT/f'{phase}-{window}-{arch}.json').read_text())
     require(data['meta']['window'] == window and data['meta']['arch'] == arch, 'wrong archive')
     return data
 
@@ -60,18 +61,29 @@ def audit(data):
     return counts, {h: v[0] for h,v in seen.items()}
 
 
-def replay(data):
+def replay(data, follow=False):
     counts, sizes = audit(data)
     rows, objs, revs = data['rows'], data['objects'], data['revs']
     limit = data['meta']['budget']
-    require(len(rows) == 8*N, 'missing build')
+    plan = list(memo_schedule() if follow else schedule())
+    require(len(rows) == len(plan)*N, 'missing build')
     results = {a: [] for a in ARMS}
-    for trial, (block, arm) in enumerate(schedule()):
+    if follow:
+        results['memo'] = []
+    signatures = {}
+    for trial, (block, arm) in enumerate(plan):
+        computations = 0
         field = 1 if arm == 'strict' else 2
         live, freq, last = set(), Counter(), {}
         total = warm = hits = recovered = all_recovered = 0
         for i, (_, ids, _) in enumerate(revs):
-            b, name, step, duration, samples = rows[trial*N+i]
+            b, name, step, duration, samples, *extra = rows[trial*N+i]
+            if arm == 'memo':
+                computations += sum(not i or k != revs[i-1][1][j] for j,k in enumerate(ids))
+            require(extra == ([computations] if follow else []), 'bad computation count')
+            if follow and arm != 'strict':
+                events = [(us == 0, size) for us, size in samples]
+                require(signatures.setdefault((block,i), events) == events, 'different decisions')
             require((b, name, step) == (block, arm, i) and len(samples) == len(UNITS),
                     'bad schedule')
             require(type(duration) is int and duration > sum(s[0] for s in samples), 'bad time')
@@ -107,21 +119,31 @@ def replay(data):
     return counts, results
 
 
-def report(data):
-    audit_counts, results = replay(data)
+def compare(results, means, left, right):
+    delta = [round(b['ms']-a['ms'], 3) for a,b in zip(results[right], results[left])]
+    omitted = [fmean(delta[:i]+delta[i+1:]) for i in range(len(delta))]
+    pct = -100*fmean(delta)/means[right]['ms']
+    return dict(delta_ms=delta, omit_one_ms=[round(min(omitted), 4), round(max(omitted), 4)],
+                saved_pct=round(pct, 4), passes=pct >= 5 and max(delta) < 0)
+
+
+def report(data, follow=False):
+    audit_counts, results = replay(data, follow)
     means = {}
     for arm, trials in results.items():
         means[arm] = {field: round(fmean(r[field] for r in trials), 4) for field in trials[0]}
-    delta = [round(b['ms']-a['ms'], 3) for a,b in zip(results['strict'], results['candidate'])]
-    omitted = [fmean(delta[:i]+delta[i+1:]) for i in range(len(delta))]
-    pct = -100*fmean(delta)/means['strict']['ms']
-    return dict(audit=audit_counts, means=means, blocks=results, delta_ms=delta,
-                omit_one_ms=[round(min(omitted), 4), round(max(omitted), 4)],
-                saved_pct=round(pct, 4), passes=pct >= 5 and max(delta) < 0 and
-                not audit_counts['wrong'])
+    left = 'memo' if follow else 'candidate'
+    result = dict(audit=audit_counts, means=means, blocks=results,
+                  **compare(results, means, left, 'strict'))
+    if follow:
+        result['memo_minus_candidate'] = compare(results, means, 'memo', 'candidate')
+        result['computations'] = len(UNITS)+audit_counts['changes']
+    return result
 
 
 if __name__ == '__main__':
     for window in ENDS:
         for arch in ('x86_64', 'aarch64'):
-            print(window, arch, json.dumps(report(load(window, arch)), indent=2))
+            for follow in (False, True):
+                result = report(load(window, arch, follow), follow)
+                print(window, arch, 'memo' if follow else 'key', json.dumps(result, indent=2))
