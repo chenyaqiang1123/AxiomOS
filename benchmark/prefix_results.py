@@ -12,13 +12,22 @@ def summarize(trace):
     oid, _, count = FILES[name]
     check(trace['pin'] == PIN and trace['oid'] == oid and info['requests'] == count,
           'wrong trace')
+    check(all(type(x) is int and x >= 0 for x in info.values()), 'invalid counts')
+    check(info['blocks'] <= count*info['paths'] and
+          info['reordered'] <= count and info['fewer_ids'] + info['extra_ids'] <= count and
+          info['multiple_parents'] <= info['paths']//2, 'invalid metadata')
     check(0 < info['paths'] <= info['blocks'] and info['blocks']*BLOCK <= info['tokens'],
           'bad denominator')
     expected = [(c,d,r) for c in CAPS for d in DELAYS for r in (False, True)]
     check([tuple(row[:3]) for row in trace['rows']] == expected, 'incomplete sweep')
     rows, ceilings = {}, {}
     for cap, delay, reverse, hits, useful, upper, broken in trace['rows']:
-        check(0 <= useful <= hits <= upper <= info['blocks'] and
+        # Every distinct path must miss on its first occurrence, even at zero delay.
+        check(type(reverse) is bool and
+              all(type(v) is int for v in (cap, delay, hits, useful, upper, broken)) and
+              0 <= useful <= hits <= upper <= info['blocks'] - info['paths'] and
+              hits <= cap * count and broken <= info['blocks'] - hits and
+              (not reverse or hits == useful) and
               0 <= broken <= min(hits-useful, count) and bool(broken) == (hits > useful),
               'invalid totals')
         check(ceilings.setdefault(delay, upper) == upper, 'inconsistent ceiling')
@@ -31,6 +40,8 @@ def summarize(trace):
         else:
             row.update(reverse_pct=pct(useful), reverse_fragmented=broken,
                        gain_pp=pct(useful-trace['rows'][expected.index((cap,delay,False))][4]))
+    check(all(ceilings[a] >= ceilings[b] for a, b in zip(DELAYS, DELAYS[1:])),
+          'increasing publication ceiling')
     gains = [r['gain_pp'] for r in rows.values()]
     return dict(sweep=rows, min_gain=min(gains), max_gain=max(gains))
 
