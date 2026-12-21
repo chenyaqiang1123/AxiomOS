@@ -1,0 +1,100 @@
+{
+  "audit": {
+    "transitions": 248,
+    "changes": 53,
+    "identical": 41,
+    "recognized": 25,
+    "wrong": 0,
+    "recognized_scored": 24
+  },
+  "means": {
+    "strict": {
+      "ms": 8770.4983,
+      "full_ms": 11111.4637,
+      "hits": 113.0,
+      "recovered": 0.0,
+      "all_recovered": 0.0
+    },
+    "candidate": {
+      "ms": 8328.476,
+      "full_ms": 10730.576,
+      "hits": 127.0,
+      "recovered": 14.0,
+      "all_recovered": 14.0
+    }
+  },
+  "blocks": {
+    "strict": [
+      {
+        "ms": 8791.629,
+        "full_ms": 11173.908,
+        "hits": 113,
+        "recovered": 0,
+        "all_recovered": 0
+      },
+      {
+        "ms": 8763.168,
+        "full_ms": 11100.775,
+        "hits": 113,
+        "recovered": 0,
+        "all_recovered": 0
+      },
+      {
+        "ms": 8731.836,
+        "full_ms": 11067.795,
+        "hits": 113,
+        "recovered": 0,
+        "all_recovered": 0
+      },
+      {
+        "ms": 8795.36,
+        "full_ms": 11103.377,
+        "hits": 113,
+        "recovered": 0,
+        "all_recovered": 0
+      }
+    ],
+    "candidate": [
+      {
+        "ms": 8404.155,
+        "full_ms": 10816.396,
+        "hits": 127,
+        "recovered": 14,
+        "all_recovered": 14
+      },
+      {
+        "ms": 8476.593,
+        "full_ms": 10883.603,
+        "hits": 127,
+        "recovered": 14,
+        "all_recovered": 14
+      },
+      {
+        "ms": 8239.63,
+        "full_ms": 10627.794,
+        "hits": 127,
+        "recovered": 14,
+        "all_recovered": 14
+      },
+      {
+        "ms": 8193.526,
+        "full_ms": 10594.511,
+        "hits": 127,
+        "recovered": 14,
+        "all_recovered": 14
+      }
+    ]
+  },
+  "delta_ms": [
+    -387.474,
+    -286.575,
+    -492.206,
+    -601.834
+  ],
+  "omit_one_ms": [
+    -493.838,
+    -388.7517
+  ],
+  "saved_pct": 5.0399,
+  "passes": true
+}
