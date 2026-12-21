@@ -13,6 +13,14 @@ def action(*commands):
 
 
 class NativeRecurrence(unittest.TestCase):
+    def test_historical_heredoc_labels_stay_separate(self):
+        from benchmark import agent_trace
+        data = dict(messages=[action("cat <<'END'\ntext\nEND\nmake all")])
+        self.assertEqual(agent_trace.reduce_trace(data), 'C')
+        self.assertEqual(reduce_ids(data, 'I'), [])
+        with self.assertRaisesRegex(ValueError, 'label drift'):
+            reduce_ids(data, 'C')
+
     def test_equality_and_edits(self):
         data = dict(messages=[
             action('make all'), dict(role='tool', content='result'),

@@ -1,0 +1,40 @@
+name: Matched SQLite range hints
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/range-hints]
+    paths:
+      - 'benchmark/query_worker.c'
+      - 'benchmark/query_admission.py'
+      - 'benchmark/range_hints.py'
+      - '.github/workflows/range-hints.yml'
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Compile isolated SQLite worker
+        run: |
+          python3 -m benchmark.query_admission --header > "$RUNNER_TEMP/samples.h"
+          lib="$(cc -print-file-name=libsqlite3.a)"
+          if ! test -f "$lib"; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install --no-install-recommends -y libsqlite3-dev
+          fi
+          dpkg-query -W libsqlite3-dev
+          cc -static -O2 -Wall -Wextra -Werror -I"$RUNNER_TEMP" benchmark/query_worker.c -lsqlite3 -lm -ldl -pthread -o "$RUNNER_TEMP/query"
+      - name: Compare aligned ranges with shuffled ranges and fixed limits
+        if: github.event_name == 'workflow_dispatch'
+        run: /usr/bin/python3 -m benchmark.range_hints "$RUNNER_TEMP/query"
+      - name: Compare fixed and coarsened range reports on five query scales
+        run: /usr/bin/python3 -m benchmark.range_hints "$RUNNER_TEMP/query" --tiers

@@ -1,0 +1,40 @@
+name: Container state and memory
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/container-reclaim]
+    paths:
+      - 'benchmark/box_worker.c'
+      - 'benchmark/box_state.py'
+      - 'benchmark/box_control.py'
+      - '.github/workflows/box-state.yml'
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Record host capabilities
+        run: |
+          uname -mrs
+          docker info --format '{{.ServerVersion}} {{.CgroupVersion}} {{.Driver}} {{.CgroupDriver}}'
+          grep -E '^Swap(Total|Free):' /proc/meminfo
+          cat /sys/fs/cgroup/cgroup.controllers
+          /usr/bin/python3 -I -S -c 'import ctypes; assert ctypes.CDLL(None).process_madvise'
+          cc -std=c11 -Wall -Wextra -Werror -static -O2 benchmark/box_worker.c -o "$RUNNER_TEMP/worker"
+          cd "$RUNNER_TEMP"
+          printf hfq | ./worker | tail -n 2
+      - name: Freeze only fresh benchmark cgroups and validate restored data
+        if: github.event_name == 'workflow_dispatch'
+        run: /usr/bin/python3 -m benchmark.box_state "$RUNNER_TEMP/worker"
+      - name: Compare staged, full and misdirected prefetch
+        run: /usr/bin/python3 -m benchmark.box_state "$RUNNER_TEMP/worker" --staged

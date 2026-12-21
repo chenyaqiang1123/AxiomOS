@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import sys
 
-from benchmark import agent_trace as source
+# Reproduce the frozen cohort labels, including the historical heredoc rule.
+from benchmark import agent_trace_v1 as source
 
 ROOT = Path(__file__).parent
 

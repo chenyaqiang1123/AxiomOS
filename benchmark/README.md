@@ -1,6 +1,10 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[SQLite range queries under a shared cap](query.md) · [Initial design](query-plan.md) · [Balanced replication](query-balanced-plan.md)
+
 [Native build state reuse](build-state.md) · [Initial protocol](build-state-plan.md) · [Admission follow-up](build-hold-plan.md)
+
+[Live SQLite range refinement](live.md) · [IPC and timeout protocol](live-plan.md)
 
 [Contention and weight timing](onset.md) · [Pre-measurement plan](onset-plan.md)
 
@@ -10,17 +14,27 @@
 
 [Observation launch cost](launch-cost.md) · [Task-tree CPU before and after reap](tree-window.md)
 
+[Agent action traces and tool recurrence](agent-intent.md) · [Protocol](agent-intent-plan.md)
+
 [Co-located build and request service](contention.md) · [Raw records](contention-1.json)
 
 [Observer reliability regression study](reliability.md)
+
+[Waiting, memory and tail latency](idle.md) · [Initial plan](idle-plan.md) · [Jitter follow-up](idle-jitter-plan.md)
 
 [Sixth study: process exit notification and launch overhead](exit-watch.md)
 
 [Fifth study: capability resolution and locked replay](delivery.md)
 
+[Concurrent container recovery](burst.md) · [Shared budget plan](burst-plan.md) · [CPU crossover](burst-cross-plan.md)
+
 [Fourth study: composable observation packages and matched pruning](composition.md)
 
+[Matched range hints and reporting precision](range.md) · [Range protocol](range-plan.md) · [Tier protocol](range-tier-plan.md)
+
 [Third study: observation windows and shared workers](windows.md)
+
+[Container reclaim and prefetch](box.md) · [Primary protocol](box-plan.md) · [Staged protocol](box-staged-plan.md)
 
 [Second study: CPU accounting across process boundaries](accounting.md)
 

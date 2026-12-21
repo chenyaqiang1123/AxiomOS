@@ -6,6 +6,8 @@
 
 ## 公开轨迹中能观察到什么
 
+本实验沿用归档时的标签及其首行 heredoc 规则。复核原 88 个会话使用 [历史解析器](agent_trace_v1.py)，新分析使用[修正后的解析器](agent_trace.py)。两种口径的差异见[敏感性分析](agent-sensitivity.md)。下表保留原始分母。
+
 从 [SWE-bench Multilingual 三次提交](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/multilingual)的 864 个会话中，选取全部 88 个有原生工具标签 C 的会话。沿用[先前归档](https://github.com/chenyaqiang1123/AxiomOS/blob/a2ec9a78322a8fed73d539e5194a2077c0ccf00b/benchmark/agent-intent.md)和 [Gemini 轨迹版本](https://github.com/SWE-bench/20260902_mini-v2.4.6_gemini-3-5-flash/tree/8dcca98587e7f698753903e3b1747eb5dc013cb1/trajs)。88 份原始对象的摘要和动作序列均通过核对。C 包括配置、构建和测试，一个回合可以有多条命令。回访指同一会话中首次 C 之后的每个 C。
 
 | 提交 | 会话 | C 回合 | 回访 | 与上次 C 命令批次相同 | 其中有中间编辑标签 | 其中回复相同¹ |
