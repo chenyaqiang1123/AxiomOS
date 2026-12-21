@@ -22,6 +22,8 @@
 
 [Second study: CPU accounting across process boundaries](accounting.md)
 
+[Training recovery, prefix replay and agent effects](../research/ai-state.md) · [Protocol](ai-state-plan.md)
+
 **Question.** How much end-to-end time does a short fixed job spend in each launch configuration? This exploratory pilot cannot establish the value of phase information over OS counters.
 
 Run from the repository root on an isolated Linux host with at least two allowed CPUs, Python 3.12 and permission to set your own child's affinity.
