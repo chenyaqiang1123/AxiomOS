@@ -28,6 +28,8 @@
 
 [Sixth study: process exit notification and launch overhead](exit-watch.md)
 
+[Line markers and build reuse](key-audit.md) · [Two-window protocol](key-audit-plan.md)
+
 [Fifth study: capability resolution and locked replay](delivery.md)
 
 [Concurrent container recovery](burst.md) · [Shared budget plan](burst-plan.md) · [CPU crossover](burst-cross-plan.md)
