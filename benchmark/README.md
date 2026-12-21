@@ -20,6 +20,8 @@
 
 [Co-located build and request service](contention.md) · [Raw records](contention-1.json)
 
+[Consecutive zlib revisions](history.md) · [Retirement protocol](history-plan.md)
+
 [Observer reliability regression study](reliability.md)
 
 [Waiting, memory and tail latency](idle.md) · [Initial plan](idle-plan.md) · [Jitter follow-up](idle-jitter-plan.md)

@@ -2,6 +2,10 @@
 
 **Status** — working hypotheses for review. The first pilot measures cost. The central hypothesis is open.
 
+## 连续构建中的版本淘汰
+
+[连续 32 次提交的缓存实验](../benchmark/history.md)追踪直接源文件、头文件、缓存键和目标文件的变化，比较主动释放旧版本与保留旧版本。
+
 ## 执行状态复用
 
 [编译状态与工作区切换](../benchmark/build-state.md)对比真实构建过程中的准入与淘汰。下一步验证真实工作流能否提前区分临时试编译和长期切换，并计入获取意图的成本。
