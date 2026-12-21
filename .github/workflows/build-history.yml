@@ -1,0 +1,29 @@
+name: Replay pinned zlib commit history
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/build-commit-history]
+    paths: ['benchmark/build_history.py', '.github/workflows/build-history.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: madler/zlib
+          ref: 3a4e51569cbdf19726935cd308e69d395d051935
+          path: upstream
+          fetch-depth: 32
+          persist-credentials: false
+      - run: LC_ALL=C python3 -m benchmark.build_history upstream

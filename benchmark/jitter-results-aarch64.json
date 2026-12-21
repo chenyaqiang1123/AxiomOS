@@ -1,0 +1,86 @@
+{
+  "means": {
+    "timer": {
+      "mib_seconds": 1.278097,
+      "resume_ms": 11.144017,
+      "peer_p99_ms": 0.573792,
+      "total_cpu_ms": 23.043825,
+      "worker_cpu_ms": 21.825933,
+      "control_ms": 1.217892
+    },
+    "hint": {
+      "mib_seconds": 0.920181,
+      "resume_ms": 12.079183,
+      "peer_p99_ms": 0.563075,
+      "total_cpu_ms": 22.446567,
+      "worker_cpu_ms": 21.516658,
+      "control_ms": 0.929908
+    }
+  },
+  "recovery": {
+    "timer": {
+      "p95": 18.39,
+      "p99": 18.688,
+      "over25": 0
+    },
+    "hint": {
+      "p95": 18.789,
+      "p99": 27.72,
+      "over25": 6
+    }
+  },
+  "by_kind": {
+    "long_correct": {
+      "n": 54,
+      "delta_ms": 0.0755,
+      "timer_over25": 0,
+      "hint_over25": 0
+    },
+    "short_correct": {
+      "n": 54,
+      "delta_ms": 0.027185,
+      "timer_over25": 0,
+      "hint_over25": 0
+    },
+    "short_error": {
+      "n": 6,
+      "delta_ms": 17.414333,
+      "timer_over25": 0,
+      "hint_over25": 6
+    },
+    "long_error": {
+      "n": 6,
+      "delta_ms": 0.364833,
+      "timer_over25": 0,
+      "hint_over25": 0
+    }
+  },
+  "delta": {
+    "mib_seconds": [
+      -0.357916,
+      -0.439312,
+      -0.278143
+    ],
+    "resume_ms": [
+      0.935167,
+      0.480775,
+      1.379458
+    ],
+    "peer_p99_ms": [
+      -0.010717,
+      -0.102175,
+      0.079717
+    ],
+    "total_cpu_ms": [
+      -0.597258,
+      -1.4966,
+      0.287792
+    ]
+  },
+  "saved_pct": 28.004,
+  "outside": 0,
+  "max_lag_us": 2669,
+  "late_over_5ms": 0,
+  "mean_gate": true,
+  "passes": false
+}

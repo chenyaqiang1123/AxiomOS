@@ -1,0 +1,238 @@
+{
+  "key-earlier-aarch64": {
+    "archive": "c9ef9348903b77cca243d4338b9cd7fd23c127865afd14f8b37d9c214b90f00d",
+    "breakdown": {
+      "both_miss_ms": -147.515,
+      "events": {
+        "gained_adler32": 1.0,
+        "gained_crc32": 2.0,
+        "gained_hits": 5.0,
+        "gained_inftrees": 1.0,
+        "gained_zutil": 1.0,
+        "lost_hits": 3.0,
+        "lost_infback": 2.0,
+        "lost_inffast": 1.0
+      },
+      "gained_ms": -190.663,
+      "lost_ms": 231.1118,
+      "other_ms": 265.7507,
+      "total_ms": 158.6845
+    },
+    "capacity": {
+      "before_eviction": 48136,
+      "limit": 31675,
+      "misses": 864,
+      "over": 672,
+      "retained": 31032
+    },
+    "objects": 48,
+    "paired_digest": "319f788d146be92cbdcac5aea0ceca5a5d0fdcd1c54f207b66889830e283730e",
+    "wrong": 0
+  },
+  "key-earlier-x86_64": {
+    "archive": "ad5863f027d1a66ec9d75115f5e645cb0cd4edf5f450cf22b91f8a861e89fb0a",
+    "breakdown": {
+      "both_miss_ms": 2.7305,
+      "events": {
+        "gained_adler32": 1.0,
+        "gained_crc32": 2.0,
+        "gained_hits": 5.0,
+        "gained_inftrees": 1.0,
+        "gained_zutil": 1.0,
+        "lost_hits": 3.0,
+        "lost_infback": 2.0,
+        "lost_inffast": 1.0
+      },
+      "gained_ms": -199.9,
+      "lost_ms": 252.4402,
+      "other_ms": 286.235,
+      "total_ms": 341.5057
+    },
+    "capacity": {
+      "before_eviction": 49456,
+      "limit": 32155,
+      "misses": 800,
+      "over": 600,
+      "retained": 30944
+    },
+    "objects": 48,
+    "paired_digest": "262c7718f2d5dee3e1c1accf22f35a97c28b26ab52a7ab7a8a2630992c081e1c",
+    "wrong": 0
+  },
+  "key-recent-aarch64": {
+    "archive": "9583fd19b19d1e9d329a06a3821b012c1ff90bfb4314dbe1c7bf3941eda68373",
+    "breakdown": {
+      "both_miss_ms": 22.6043,
+      "events": {
+        "gained_adler32": 4.0,
+        "gained_hits": 14.0,
+        "gained_infback": 2.0,
+        "gained_inffast": 2.0,
+        "gained_inftrees": 1.0,
+        "gained_uncompr": 2.0,
+        "gained_zutil": 3.0
+      },
+      "gained_ms": -830.0398,
+      "lost_ms": 0.0,
+      "other_ms": 365.4133,
+      "total_ms": -442.0222
+    },
+    "capacity": {
+      "before_eviction": 50128,
+      "limit": 34496,
+      "misses": 752,
+      "over": 512,
+      "retained": 33024
+    },
+    "objects": 61,
+    "paired_digest": "3228e4720ef5ddff606946306ef664547ecab64e96fa5126612f2c2fcddee223",
+    "wrong": 0
+  },
+  "key-recent-x86_64": {
+    "archive": "838440427474b0d153057cee4d59a485b5bc5ffa207fcbb7515b00d43d080de4",
+    "breakdown": {
+      "both_miss_ms": -21.7613,
+      "events": {
+        "gained_adler32": 5.0,
+        "gained_hits": 16.0,
+        "gained_infback": 2.0,
+        "gained_inffast": 2.0,
+        "gained_inftrees": 1.0,
+        "gained_uncompr": 2.0,
+        "gained_zutil": 4.0
+      },
+      "gained_ms": -604.48,
+      "lost_ms": 0.0,
+      "other_ms": 257.7085,
+      "total_ms": -368.5328
+    },
+    "capacity": {
+      "before_eviction": 48616,
+      "limit": 33132,
+      "misses": 716,
+      "over": 516,
+      "retained": 32968
+    },
+    "objects": 56,
+    "paired_digest": "0c14e59766dd7be08598d9f9517ac200983a654d565dac356ed2343216c7b342",
+    "wrong": 0
+  },
+  "memo-earlier-aarch64": {
+    "archive": "c50252872aa90ffb5e441b69c416239312c8a4437789ab195c6ad0c9af024905",
+    "breakdown": {
+      "both_miss_ms": 7.239,
+      "events": {
+        "gained_adler32": 1.0,
+        "gained_crc32": 2.0,
+        "gained_hits": 5.0,
+        "gained_inftrees": 1.0,
+        "gained_zutil": 1.0,
+        "lost_hits": 3.0,
+        "lost_infback": 2.0,
+        "lost_inffast": 1.0
+      },
+      "gained_ms": -191.435,
+      "lost_ms": 226.587,
+      "other_ms": 69.3307,
+      "total_ms": 111.7217
+    },
+    "capacity": {
+      "before_eviction": 48136,
+      "limit": 31675,
+      "misses": 969,
+      "over": 759,
+      "retained": 31032
+    },
+    "objects": 48,
+    "paired_digest": "fbc2c60b12b2b45bf24b2a173e2fd3f15d7e4156865afd1f907b328bfc7f9ec4",
+    "wrong": 0
+  },
+  "memo-earlier-x86_64": {
+    "archive": "1f2d172e724db2d9fff1f1671707891a0da28f0e8658dc0c6f84c6a3808449e6",
+    "breakdown": {
+      "both_miss_ms": 3.1647,
+      "events": {
+        "gained_adler32": 1.0,
+        "gained_crc32": 2.0,
+        "gained_hits": 5.0,
+        "gained_inftrees": 1.0,
+        "gained_zutil": 1.0,
+        "lost_hits": 3.0,
+        "lost_infback": 2.0,
+        "lost_inffast": 1.0
+      },
+      "gained_ms": -145.6897,
+      "lost_ms": 190.399,
+      "other_ms": 55.2577,
+      "total_ms": 103.1317
+    },
+    "capacity": {
+      "before_eviction": 49456,
+      "limit": 32155,
+      "misses": 897,
+      "over": 678,
+      "retained": 30944
+    },
+    "objects": 48,
+    "paired_digest": "350dbcee879de2f16ec632efedab0663a50ff77d395e7b9083bc673c1a665d99",
+    "wrong": 0
+  },
+  "memo-recent-aarch64": {
+    "archive": "ee9f59d9b486fd8eeb0d734b4b5be89ea2227ceea8461a05e5e321d468f5d92e",
+    "breakdown": {
+      "both_miss_ms": 450.7943,
+      "events": {
+        "gained_adler32": 4.0,
+        "gained_hits": 14.0,
+        "gained_infback": 2.0,
+        "gained_inffast": 2.0,
+        "gained_inftrees": 1.0,
+        "gained_uncompr": 2.0,
+        "gained_zutil": 3.0
+      },
+      "gained_ms": -1180.1477,
+      "lost_ms": 0.0,
+      "other_ms": 509.5913,
+      "total_ms": -219.762
+    },
+    "capacity": {
+      "before_eviction": 50128,
+      "limit": 34496,
+      "misses": 825,
+      "over": 576,
+      "retained": 33024
+    },
+    "objects": 61,
+    "paired_digest": "6ce98a9b9ef37562a42e5f13b83cbb5b566dec6f1897d043445d766cb38a7e9e",
+    "wrong": 0
+  },
+  "memo-recent-x86_64": {
+    "archive": "ca22dddc4897f027cbd1fc6724dd7092e736d8403c2dfdb08b2b9c1672eab2fd",
+    "breakdown": {
+      "both_miss_ms": 24.9617,
+      "events": {
+        "gained_adler32": 5.0,
+        "gained_hits": 16.0,
+        "gained_infback": 2.0,
+        "gained_inffast": 2.0,
+        "gained_inftrees": 1.0,
+        "gained_uncompr": 2.0,
+        "gained_zutil": 4.0
+      },
+      "gained_ms": -892.7243,
+      "lost_ms": 0.0,
+      "other_ms": 173.4277,
+      "total_ms": -694.335
+    },
+    "capacity": {
+      "before_eviction": 48616,
+      "limit": 33132,
+      "misses": 783,
+      "over": 582,
+      "retained": 32968
+    },
+    "objects": 56,
+    "paired_digest": "5abf9cc93cb3fbd57e730724256b08f08f0c512a179c6f5e8c67dec3d8b30a24",
+    "wrong": 0
+  }
+}

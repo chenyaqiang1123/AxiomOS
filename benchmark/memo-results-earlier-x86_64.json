@@ -1,0 +1,129 @@
+{
+  "audit": {
+    "transitions": 248,
+    "changes": 40,
+    "identical": 24,
+    "recognized": 9,
+    "wrong": 0,
+    "recognized_scored": 9
+  },
+  "means": {
+    "strict": {
+      "ms": 7939.4417,
+      "full_ms": 10401.0377,
+      "hits": 115.0,
+      "recovered": 0.0,
+      "all_recovered": 0.0
+    },
+    "candidate": {
+      "ms": 8141.815,
+      "full_ms": 10643.5187,
+      "hits": 117.0,
+      "recovered": 4.0,
+      "all_recovered": 4.0
+    },
+    "memo": {
+      "ms": 8042.5733,
+      "full_ms": 10505.9723,
+      "hits": 117.0,
+      "recovered": 4.0,
+      "all_recovered": 4.0
+    }
+  },
+  "blocks": {
+    "strict": [
+      {
+        "ms": 7898.257,
+        "full_ms": 10348.977,
+        "hits": 115,
+        "recovered": 0,
+        "all_recovered": 0
+      },
+      {
+        "ms": 7863.055,
+        "full_ms": 10301.511,
+        "hits": 115,
+        "recovered": 0,
+        "all_recovered": 0
+      },
+      {
+        "ms": 8057.013,
+        "full_ms": 10552.625,
+        "hits": 115,
+        "recovered": 0,
+        "all_recovered": 0
+      }
+    ],
+    "candidate": [
+      {
+        "ms": 8134.606,
+        "full_ms": 10623.144,
+        "hits": 117,
+        "recovered": 4,
+        "all_recovered": 4
+      },
+      {
+        "ms": 8143.687,
+        "full_ms": 10654.708,
+        "hits": 117,
+        "recovered": 4,
+        "all_recovered": 4
+      },
+      {
+        "ms": 8147.152,
+        "full_ms": 10652.704,
+        "hits": 117,
+        "recovered": 4,
+        "all_recovered": 4
+      }
+    ],
+    "memo": [
+      {
+        "ms": 7968.832,
+        "full_ms": 10426.961,
+        "hits": 117,
+        "recovered": 4,
+        "all_recovered": 4
+      },
+      {
+        "ms": 8029.535,
+        "full_ms": 10471.29,
+        "hits": 117,
+        "recovered": 4,
+        "all_recovered": 4
+      },
+      {
+        "ms": 8129.353,
+        "full_ms": 10619.666,
+        "hits": 117,
+        "recovered": 4,
+        "all_recovered": 4
+      }
+    ]
+  },
+  "delta_ms": [
+    70.575,
+    166.48,
+    72.34
+  ],
+  "omit_one_ms": [
+    71.4575,
+    119.41
+  ],
+  "saved_pct": -1.299,
+  "passes": false,
+  "memo_minus_candidate": {
+    "delta_ms": [
+      -165.774,
+      -114.152,
+      -17.799
+    ],
+    "omit_one_ms": [
+      -139.963,
+      -65.9755
+    ],
+    "saved_pct": 1.2189,
+    "passes": false
+  },
+  "computations": 48
+}
