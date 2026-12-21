@@ -46,6 +46,10 @@
 
 构建产物、启动准入与运行期缺失处理分别验证。当前未验证独立系统镜像、异构设备或跨节点迁移。
 
+## 多容器恢复
+
+[共享内存上限下的读取顺序与排队](../benchmark/burst.md)对照首个结果、全量完成和同核服务尾延迟。
+
 ## Working paper 02
 
 [中文全文](execution-state.zh-CN.md) · [English brief](execution-state.md) · [Window experiment](../benchmark/windows.md)

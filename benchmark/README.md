@@ -20,6 +20,8 @@
 
 [Fifth study: capability resolution and locked replay](delivery.md)
 
+[Concurrent container recovery](burst.md) · [Shared budget plan](burst-plan.md) · [CPU crossover](burst-cross-plan.md)
+
 [Fourth study: composable observation packages and matched pruning](composition.md)
 
 [Third study: observation windows and shared workers](windows.md)
