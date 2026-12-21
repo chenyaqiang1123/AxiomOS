@@ -108,6 +108,10 @@ An operating system can observe runnable threads and queues but may lack early i
 
 **关键反例**：一个阻塞等待的线程本来就不消耗可观的 CPU。缩小其亲和性掩码不会自动释放一颗独占核心。编译子进程还可能独立运行。必须同时测任务树和邻居，才能判断整机收益。
 
+## 身份与故障域
+
+[状态能否复用](state-boundaries.md)比较独立查块和连续扫描，穷举同等副本预算下的故障覆盖，保留双节点零增益和未提交备份的反例。
+
 ## Proposed next experiment · 待预注册
 
 1. 固定编译项目版本、工具链、缓存状态和机器配额。增加真实编译与测试回放、可控远程等待、同机延迟敏感服务。至少分别报告单任务与并发争用场景。

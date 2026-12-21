@@ -68,6 +68,8 @@ One untimed warm-up per arm, then 24 blocks with one run per arm in seeded rando
 
 Subtract within each block, then take the median. Observe minus direct was **+51.51 ms**, affinity minus observe **−0.31 ms**, affinity minus direct **+51.61 ms**. Both wrapped arms were slower than direct in all 24 blocks. Affinity was faster than observation in 12. Medians of differences need not equal differences of medians.
 
+[State boundaries](../research/state-boundaries.md) tests independent prefix lookups and correlated checkpoint failures with finite offline controls. See the [protocol](boundaries-plan.md) and [counts](boundaries-results.json).
+
 ## Limits
 
 This compares whole programs. It cannot attribute 51.51 ms to a particular syscall, scheduler, sampling step or polling interval. A received event does not prove timely application. The pilot does not measure tail latency, energy, throughput or behavior of a real agent. An incomplete stream, failed process, mask mismatch or timeout aborts the run. Retain the failure report when replicating. Never discard failures to produce a clean series.
