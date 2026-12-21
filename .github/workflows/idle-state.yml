@@ -1,0 +1,29 @@
+name: Idle process state
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/idle-state-recovery]
+    paths:
+      - 'benchmark/idle_actor.py'
+      - 'benchmark/idle_state.py'
+      - '.github/workflows/idle-state.yml'
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Compare wait decisions on disposable child processes
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 -m benchmark.idle_state
+      - name: Verify jitter and injected prediction errors
+        run: python3 -m benchmark.idle_state --jitter
