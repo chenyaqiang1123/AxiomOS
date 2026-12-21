@@ -1,0 +1,1735 @@
+{
+  "cache": {
+    "adapter": {
+      "adapter": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 96,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 96,
+          "wrong_scope": 0
+        }
+      },
+      "filled": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "first": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "image": {
+        "independent": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "middle": {
+        "independent": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "same": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "scope": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "tail": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      }
+    },
+    "full": {
+      "adapter": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "filled": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "first": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "image": {
+        "independent": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "middle": {
+        "independent": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "same": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "scope": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "tail": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      }
+    },
+    "image": {
+      "adapter": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "filled": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "first": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "image": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 64,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 64,
+          "wrong_scope": 0
+        }
+      },
+      "middle": {
+        "independent": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "same": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "scope": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "tail": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      }
+    },
+    "parent": {
+      "adapter": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "filled": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "first": {
+        "independent": {
+          "hits": 64,
+          "missed_valid": 0,
+          "wrong_kv": 64,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "image": {
+        "independent": {
+          "hits": 64,
+          "missed_valid": 0,
+          "wrong_kv": 32,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "middle": {
+        "independent": {
+          "hits": 64,
+          "missed_valid": 0,
+          "wrong_kv": 32,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "same": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "scope": {
+        "independent": {
+          "hits": 64,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 64
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "tail": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      }
+    },
+    "scope": {
+      "adapter": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "filled": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "first": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "image": {
+        "independent": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "middle": {
+        "independent": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "same": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "scope": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 96
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 96
+        }
+      },
+      "tail": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      }
+    },
+    "tokens": {
+      "adapter": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "filled": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "first": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 96,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 96,
+          "wrong_scope": 0
+        }
+      },
+      "image": {
+        "independent": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 32,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "middle": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 64,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 64,
+          "wrong_scope": 0
+        }
+      },
+      "same": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "scope": {
+        "independent": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 0,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      },
+      "tail": {
+        "independent": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        },
+        "prefix": {
+          "hits": 96,
+          "missed_valid": 0,
+          "wrong_kv": 0,
+          "wrong_scope": 0
+        }
+      }
+    }
+  },
+  "placements": {
+    "0": {
+      "domain_ok": 0,
+      "domain_trials": 8,
+      "kept110": [
+        4,
+        32,
+        96,
+        128,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "placements": 4,
+      "trials": [
+        4,
+        32,
+        112,
+        224,
+        280,
+        224,
+        112,
+        32,
+        4
+      ]
+    },
+    "2": {
+      "domain_ok": 0,
+      "domain_trials": 32,
+      "kept110": [
+        16,
+        128,
+        384,
+        512,
+        256,
+        0,
+        0,
+        0,
+        0
+      ],
+      "placements": 16,
+      "trials": [
+        16,
+        128,
+        448,
+        896,
+        1120,
+        896,
+        448,
+        128,
+        16
+      ]
+    },
+    "4": {
+      "domain_ok": 8,
+      "domain_trials": 8,
+      "kept110": [
+        4,
+        32,
+        96,
+        128,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "placements": 4,
+      "trials": [
+        4,
+        32,
+        112,
+        224,
+        280,
+        224,
+        112,
+        32,
+        4
+      ]
+    }
+  },
+  "timeline": {
+    "1/3": {
+      "far": [
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 0,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 1,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 2,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 3,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 4,
+          "uploaded": 3
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 110,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": 110,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 5,
+          "uploaded": 4
+        }
+      ],
+      "mixed": [
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 0,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 1,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 2,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 3,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 4,
+          "uploaded": 3
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 110,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": 110,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 5,
+          "uploaded": 4
+        }
+      ],
+      "near": [
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 0,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 1,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 2,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 3,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 4,
+          "uploaded": 3
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 110,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": 110,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 5,
+          "uploaded": 4
+        }
+      ]
+    },
+    "2/2": {
+      "far": [
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 0,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 1,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 2,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 3,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 4,
+          "uploaded": 3
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 110,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": 110,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 5,
+          "uploaded": 4
+        }
+      ],
+      "mixed": [
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 0,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 1,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 2,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 3,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 4,
+          "uploaded": 3
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 110,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": 110,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 5,
+          "uploaded": 4
+        }
+      ],
+      "near": [
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 0,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 1,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 2,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 3,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 4,
+          "uploaded": 3
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 110,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": 110,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 5,
+          "uploaded": 4
+        }
+      ]
+    },
+    "3/1": {
+      "far": [
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 0,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 1,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 2,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 3,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 4,
+          "uploaded": 3
+        },
+        {
+          "peers_ready": [
+            6,
+            7,
+            2,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 110,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": 110,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 5,
+          "uploaded": 4
+        }
+      ],
+      "mixed": [
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 0,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 1,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            6,
+            3
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 2,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 3,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 4,
+          "uploaded": 3
+        },
+        {
+          "peers_ready": [
+            2,
+            6,
+            3,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 110,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": 110,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 5,
+          "uploaded": 4
+        }
+      ],
+      "near": [
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 0,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 1,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 100
+          },
+          "tick": 2,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 3,
+          "uploaded": 0
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 100,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": null,
+            "domain_A": 100,
+            "domain_B": 100,
+            "node0": 110
+          },
+          "tick": 4,
+          "uploaded": 3
+        },
+        {
+          "peers_ready": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "recovered_step": {
+            "cloud_only": 110,
+            "cluster": 110,
+            "cluster_and_cloud": null,
+            "cluster_old_deleted": 110,
+            "domain_A": 110,
+            "domain_B": 110,
+            "node0": 110
+          },
+          "tick": 5,
+          "uploaded": 4
+        }
+      ]
+    }
+  }
+}
