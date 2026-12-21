@@ -22,4 +22,8 @@ jobs:
           path: source-traces
           sparse-checkout: FAST25-release/traces
           persist-credentials: false
-      - run: python3 -m benchmark.prefix_replay source-traces/FAST25-release/traces
+      - name: Reproduce original sweep on manual dispatch
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 -m benchmark.prefix_replay source-traces/FAST25-release/traces
+      - name: Check cross-file overlap and tie ordering
+        run: python3 -m benchmark.prefix_audit source-traces/FAST25-release/traces

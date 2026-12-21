@@ -73,12 +73,19 @@ def simulate(requests, cap, delay, reverse):
     return [hits, contiguous, upper, broken]
 
 
-def collect(folder, name):
+def read_trace(folder, name):
     oid, size, count = FILES[name]
     raw = (folder/(name+'_trace.jsonl')).read_bytes()
     check(len(raw) == size and sha1(b'blob '+str(size).encode()+b'\0'+raw).hexdigest() == oid,
           'upstream file drift')
-    requests, info = encode(raw.splitlines())
+    lines = raw.splitlines()
+    check(len(lines) == count, 'request count drift')
+    return lines
+
+
+def collect(folder, name):
+    oid, _, count = FILES[name]
+    requests, info = encode(read_trace(folder, name))
     check(info['requests'] == count and info['tokens'] > 0, 'request count drift')
     rows = [[cap, delay, rev, *simulate(requests, cap, delay, rev)]
             for cap in CAPS for delay in DELAYS for rev in (False, True)]
