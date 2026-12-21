@@ -4,6 +4,8 @@
 
 [Contention and weight timing](onset.md) · [Pre-measurement plan](onset-plan.md)
 
+[Agent command recurrence and sandbox replay](tool-replay.md) · [Paired engine comparison](agent-api-plan.md)
+
 [CPU weight study](weights.md) · [Pre-measurement plan](weights-plan.md) · [Equal-budget placement](equal-budget.md)
 
 [Observation launch cost](launch-cost.md) · [Task-tree CPU before and after reap](tree-window.md)

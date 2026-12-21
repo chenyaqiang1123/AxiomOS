@@ -30,6 +30,10 @@
 
 将能力声明、节点条件和结果验收分开验证。仅覆盖一项可信原生测试及同机回放。
 
+## 工具回访与沙箱恢复
+
+[重复命令、构建产物与恢复代价](../benchmark/tool-replay.md)分开检验工具回访、产物有效性和请求时延。
+
 ## Engineering note 03 · 四种观察包的模块组合与启动成本
 
 [中文全文](composable-os.zh-CN.md) · [English brief](composable-os.md) · [Composition protocol](../benchmark/composition.md)
