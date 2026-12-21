@@ -56,6 +56,10 @@
 
 单线程同步区间已完成对照。线程退出、并发工作池和独占控制组的实时核算仍待验证。
 
+## SQLite 查询恢复
+
+[任务范围信息与首结果交付](../benchmark/query.md)比较即时继续、固定等待、内存余量和按范围预留。
+
 ## Working paper 01
 
 [中文全文](task-centric-os.zh-CN.md) · [English brief](task-centric-os.md) · [Accounting protocol](../benchmark/accounting.md)

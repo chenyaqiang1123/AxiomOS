@@ -1,5 +1,7 @@
 # Pilot 1 · cost of cooperative phase reporting
 
+[SQLite range queries under a shared cap](query.md) · [Initial design](query-plan.md) · [Balanced replication](query-balanced-plan.md)
+
 [Native build state reuse](build-state.md) · [Initial protocol](build-state-plan.md) · [Admission follow-up](build-hold-plan.md)
 
 [Contention and weight timing](onset.md) · [Pre-measurement plan](onset-plan.md)
