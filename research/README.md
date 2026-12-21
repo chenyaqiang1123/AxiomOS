@@ -14,15 +14,25 @@
 
 ## 运行时提示与对照实验
 
+[编码智能体的动作类别能否预测工具复用？](../benchmark/agent-intent.md) · [预先指定的对照与追加验证](../benchmark/agent-intent-plan.md)
+
 [可选提示 v1 与预注册草案](hints.md) · [同机争用预实验](../benchmark/contention.md)
 
 同为等待阶段，本地依赖与远程依赖的计算需求可能不同。[双架构预实验](../benchmark/weights.md)显示，在固定项目里提前获知本地计算可以降低预测误差。提前调权未达到扩大试验标准。[控制动作实验](../benchmark/onset.md)在高争用下测到了 CPU 时间转移，同时服务排队延长。下一步在明确的服务尾延迟上限内比较共同达标率。
+
+## 等待期间的执行状态
+
+[保活、暂停和重建的得失](../benchmark/idle.md) · [抖动与误判验证](../benchmark/idle-jitter-plan.md)
 
 ## Engineering note 05 · 使用进程文件描述符观察子进程退出
 
 [中文全文](kernel-boundary.zh-CN.md) · [English brief](kernel-boundary.md) · [Exit observation study](../benchmark/exit-watch.md)
 
 比较进程退出通知与事件管道的语义边界。当前未验证设备回收、进程树清理或新内核。
+
+## 容器内存回收与预取
+
+[冻结、按需读入、热区命中与分段预取](../benchmark/box.md)分别比较首个结果、全量完成和控制组内存计费。
 
 ## Engineering note 04 · C 测试任务的链接方式、体积约束与回放
 
@@ -36,11 +46,19 @@
 
 构建产物、启动准入与运行期缺失处理分别验证。当前未验证独立系统镜像、异构设备或跨节点迁移。
 
+## 多容器恢复
+
+[共享内存上限下的读取顺序与排队](../benchmark/burst.md)对照首个结果、全量完成和同核服务尾延迟。
+
 ## Working paper 02
 
 [中文全文](execution-state.zh-CN.md) · [English brief](execution-state.md) · [Window experiment](../benchmark/windows.md)
 
 单线程同步区间已完成对照。线程退出、并发工作池和独占控制组的实时核算仍待验证。
+
+## SQLite 查询恢复
+
+[任务范围信息与首结果交付](../benchmark/query.md)比较即时继续、固定等待、内存余量和按范围预留。
 
 ## Working paper 01
 

@@ -1,0 +1,195 @@
+{
+  "means": {
+    "live": {
+      "hot_ms": 0.835,
+      "full_ms": 3.72333,
+      "freed": 0.01693,
+      "swap_growth": 0.0,
+      "anon_freed": 0.0,
+      "file_freed": 0.0,
+      "regrowth": -0.01432,
+      "remaining_savings": 0.03125,
+      "freeze_ms": 0.0,
+      "thaw_ms": 0.0,
+      "reclaim_ms": 0.0,
+      "advise_ms": 0.0,
+      "late_ms": 0.07967,
+      "hot_major": 0.0,
+      "full_major": 0.0,
+      "partial": 0,
+      "late_pre": 0,
+      "max_late_ms": 0.092
+    },
+    "freeze": {
+      "hot_ms": 1.21417,
+      "full_ms": 3.99675,
+      "freed": 0.01888,
+      "swap_growth": 0.0,
+      "anon_freed": 0.0,
+      "file_freed": 0.0,
+      "regrowth": 0.0,
+      "remaining_savings": 0.01888,
+      "freeze_ms": 0.16183,
+      "thaw_ms": 0.13692,
+      "reclaim_ms": 0.0,
+      "advise_ms": 0.0,
+      "late_ms": 0.08775,
+      "hot_major": 0.0,
+      "full_major": 0.0,
+      "partial": 0,
+      "late_pre": 0,
+      "max_late_ms": 0.102
+    },
+    "demand": {
+      "hot_ms": 33.4495,
+      "full_ms": 143.95742,
+      "freed": 36.91081,
+      "swap_growth": 12.73079,
+      "anon_freed": 12.73079,
+      "file_freed": 24.0,
+      "regrowth": -0.00618,
+      "remaining_savings": 36.91699,
+      "freeze_ms": 0.12692,
+      "thaw_ms": 0.12908,
+      "reclaim_ms": 15.98717,
+      "advise_ms": 0.0,
+      "late_ms": 0.08475,
+      "hot_major": 99.41667,
+      "full_major": 296.16667,
+      "partial": 0,
+      "late_pre": 0,
+      "max_late_ms": 0.098
+    },
+    "at_return": {
+      "hot_ms": 12.19492,
+      "full_ms": 48.62033,
+      "freed": 36.88053,
+      "swap_growth": 12.5778,
+      "anon_freed": 12.5778,
+      "file_freed": 24.0,
+      "regrowth": 0.0,
+      "remaining_savings": 36.88053,
+      "freeze_ms": 0.14083,
+      "thaw_ms": 0.15717,
+      "reclaim_ms": 16.79217,
+      "advise_ms": 7.297,
+      "late_ms": 0.08192,
+      "hot_major": 1.41667,
+      "full_major": 0.0,
+      "partial": 0,
+      "late_pre": 0,
+      "max_late_ms": 0.092
+    },
+    "early_full": {
+      "hot_ms": 7.12683,
+      "full_ms": 90.43875,
+      "freed": 36.86849,
+      "swap_growth": 12.61361,
+      "anon_freed": 12.61361,
+      "file_freed": 24.00879,
+      "regrowth": 12.10417,
+      "remaining_savings": 24.76432,
+      "freeze_ms": 0.13642,
+      "thaw_ms": 0.14417,
+      "reclaim_ms": 17.60367,
+      "advise_ms": 7.14833,
+      "late_ms": 0.08492,
+      "hot_major": 1.25,
+      "full_major": 0.0,
+      "partial": 0,
+      "late_pre": 0,
+      "max_late_ms": 0.107
+    },
+    "early_hot": {
+      "hot_ms": 6.95842,
+      "full_ms": 123.98383,
+      "freed": 37.00488,
+      "swap_growth": 12.72852,
+      "anon_freed": 12.72852,
+      "file_freed": 24.01595,
+      "regrowth": 2.96973,
+      "remaining_savings": 34.03516,
+      "freeze_ms": 0.12792,
+      "thaw_ms": 0.13208,
+      "reclaim_ms": 18.13508,
+      "advise_ms": 2.47242,
+      "late_ms": 0.084,
+      "hot_major": 1.33333,
+      "full_major": 299.66667,
+      "partial": 0,
+      "late_pre": 0,
+      "max_late_ms": 0.092
+    }
+  },
+  "contrasts": {
+    "early_hot-demand": {
+      "hot_ms": [
+        -26.49108,
+        -29.54392,
+        -21.54442
+      ],
+      "full_ms": [
+        -19.97358,
+        -28.91167,
+        -4.604
+      ],
+      "regrowth": [
+        2.97591,
+        2.92806,
+        3.01009
+      ]
+    },
+    "early_full-demand": {
+      "hot_ms": [
+        -26.32267,
+        -29.73367,
+        -20.83767
+      ],
+      "full_ms": [
+        -53.51867,
+        -104.3515,
+        46.83425
+      ],
+      "regrowth": [
+        12.11035,
+        12.00618,
+        12.21452
+      ]
+    },
+    "at_return-demand": {
+      "hot_ms": [
+        -21.25458,
+        -22.36033,
+        -20.33367
+      ],
+      "full_ms": [
+        -95.33708,
+        -97.02217,
+        -93.75183
+      ],
+      "regrowth": [
+        0.00618,
+        0.0,
+        0.01855
+      ]
+    },
+    "early_hot-early_full": {
+      "hot_ms": [
+        -0.16842,
+        -0.73858,
+        0.23033
+      ],
+      "full_ms": [
+        33.54508,
+        -52.80275,
+        77.85942
+      ],
+      "regrowth": [
+        -9.13444,
+        -9.23958,
+        -9.0306
+      ]
+    }
+  },
+  "passes": true
+}
