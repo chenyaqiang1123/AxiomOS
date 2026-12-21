@@ -1,0 +1,165 @@
+{
+  "arms": {
+    "rollback_freq": {
+      "mean_ms": 3034.7395,
+      "step_ms": [
+        618.6519,
+        449.6634,
+        618.5171,
+        450.2258,
+        449.2697,
+        448.4116
+      ],
+      "hits": 160,
+      "by_unit": {
+        "adler32": 32,
+        "crc32": 0,
+        "infback": 0,
+        "inffast": 32,
+        "inflate": 0,
+        "inftrees": 32,
+        "uncompr": 32,
+        "zutil": 32
+      },
+      "peak_bytes": 31736
+    },
+    "rollback_cost": {
+      "mean_ms": 3613.9499,
+      "step_ms": [
+        631.34,
+        539.8106,
+        663.035,
+        563.844,
+        616.5966,
+        599.3236
+      ],
+      "hits": 40,
+      "by_unit": {
+        "adler32": 17,
+        "crc32": 0,
+        "infback": 0,
+        "inffast": 17,
+        "inflate": 0,
+        "inftrees": 1,
+        "uncompr": 1,
+        "zutil": 4
+      },
+      "peak_bytes": 31928
+    },
+    "subset_freq": {
+      "mean_ms": 3422.0709,
+      "step_ms": [
+        616.9745,
+        487.3093,
+        629.9001,
+        449.6612,
+        618.3611,
+        619.8646
+      ],
+      "hits": 72,
+      "by_unit": {
+        "adler32": 8,
+        "crc32": 0,
+        "infback": 0,
+        "inffast": 16,
+        "inflate": 0,
+        "inftrees": 16,
+        "uncompr": 16,
+        "zutil": 16
+      },
+      "peak_bytes": 31736
+    },
+    "subset_cost": {
+      "mean_ms": 3173.7436,
+      "step_ms": [
+        632.784,
+        344.237,
+        618.4946,
+        343.4259,
+        618.3438,
+        616.4584
+      ],
+      "hits": 32,
+      "by_unit": {
+        "adler32": 0,
+        "crc32": 0,
+        "infback": 16,
+        "inffast": 0,
+        "inflate": 16,
+        "inftrees": 0,
+        "uncompr": 0,
+        "zutil": 0
+      },
+      "peak_bytes": 30080
+    }
+  },
+  "pairs": {
+    "subset_cost-subset_freq": {
+      "delta_ms": [
+        -248.3272,
+        -282.342,
+        -211.0165
+      ],
+      "saved_pct": 7.2566,
+      "wins": 8,
+      "omit_one_ms": [
+        -263.2443,
+        -235.5107
+      ]
+    },
+    "rollback_cost-rollback_freq": {
+      "delta_ms": [
+        579.2104,
+        510.3819,
+        693.8019
+      ],
+      "saved_pct": -19.086,
+      "wins": 0,
+      "omit_one_ms": [
+        524.989,
+        592.241
+      ]
+    },
+    "subset_cost-rollback_cost": {
+      "delta_ms": [
+        -440.2062,
+        -568.4694,
+        -352.7221
+      ],
+      "saved_pct": 12.1808,
+      "wins": 8,
+      "omit_one_ms": [
+        -462.8927,
+        -381.8953
+      ]
+    },
+    "subset_freq-rollback_freq": {
+      "delta_ms": [
+        387.3314,
+        361.0054,
+        416.1466
+      ],
+      "saved_pct": -12.7632,
+      "wins": 0,
+      "omit_one_ms": [
+        378.6044,
+        395.1046
+      ]
+    }
+  },
+  "unchanged_keys": [],
+  "posthoc_subset_cost_minus_rollback_freq": {
+    "delta_ms": [
+      139.0041,
+      109.6596,
+      175.7189
+    ],
+    "saved_pct": -4.5804,
+    "wins": 0,
+    "omit_one_ms": [
+      123.7736,
+      146.8749
+    ]
+  },
+  "passes": false
+}
