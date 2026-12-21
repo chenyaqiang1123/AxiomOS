@@ -1,0 +1,27 @@
+name: Verify native tool recurrence
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/agent-tool-replay]
+    paths:
+      - 'benchmark/agent_repeat.py'
+      - '.github/workflows/agent-repeat.yml'
+permissions:
+  contents: read
+jobs:
+  reduce:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        cohort: [codex, opus, gemini]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Check object digests and emit only equality labels
+        run: python3 -m benchmark.agent_repeat "$COHORT"
+        env:
+          COHORT: ${{ matrix.cohort }}

@@ -1,0 +1,29 @@
+name: Paired native tool replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/agent-tool-replay]
+    paths:
+      - 'benchmark/agent_replay.py'
+      - 'benchmark/agent_worker.sh'
+      - '.github/workflows/agent-replay.yml'
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Replay local C builds over equality labels in a disposable sandbox
+        if: github.event_name == 'workflow_dispatch'
+        run: LC_ALL=C python3 -m benchmark.agent_replay
+      - name: Compare command line and persistent Docker control in the same sessions
+        run: LC_ALL=C python3 -m benchmark.agent_replay --api

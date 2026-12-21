@@ -1,0 +1,301 @@
+{
+  "stable": {
+    "means": {
+      "ready_build": {
+        "returns": 195,
+        "hits": 0,
+        "pause": 0.0,
+        "resume": 0.0,
+        "tool": 12.85461,
+        "response": 12.85461,
+        "median": 12.786,
+        "with_pause": 12.85461,
+        "including_first": 12.901996
+      },
+      "ready_cache": {
+        "returns": 195,
+        "hits": 47,
+        "pause": 0.0,
+        "resume": 0.0,
+        "tool": 11.169056,
+        "response": 11.169056,
+        "median": 13.57,
+        "with_pause": 11.169056,
+        "including_first": 12.047569
+      },
+      "pause_build": {
+        "returns": 195,
+        "hits": 0,
+        "pause": 24.026595,
+        "resume": 22.950164,
+        "tool": 13.907831,
+        "response": 36.857995,
+        "median": 32.95,
+        "with_pause": 60.88459,
+        "including_first": 29.45529
+      },
+      "pause_cache": {
+        "returns": 195,
+        "hits": 47,
+        "pause": 23.836728,
+        "resume": 23.058092,
+        "tool": 12.082585,
+        "response": 35.140677,
+        "median": 33.824,
+        "with_pause": 58.977405,
+        "including_first": 28.56718
+      }
+    },
+    "pairs": {
+      "pause_cache-ready_build": {
+        "delta": [
+          22.286067,
+          17.620931,
+          26.35172
+        ],
+        "saved_pct": -173.370225,
+        "equal_project": 21.367048,
+        "omit_one": [
+          21.221339,
+          23.522096
+        ],
+        "cohorts": {
+          "codex": 15.0235,
+          "opus": 23.591025,
+          "gemini": 21.471991
+        }
+      },
+      "ready_cache-ready_build": {
+        "delta": [
+          -1.685554,
+          -4.028988,
+          -0.61979
+        ],
+        "saved_pct": 13.112446,
+        "equal_project": -1.925849,
+        "omit_one": [
+          -2.164277,
+          -1.085018
+        ],
+        "cohorts": {
+          "codex": -4.726,
+          "opus": -1.25558,
+          "gemini": -1.942223
+        }
+      },
+      "pause_cache-pause_build": {
+        "delta": [
+          -1.717318,
+          -7.861108,
+          1.749626
+        ],
+        "saved_pct": 4.659282,
+        "equal_project": -1.925327,
+        "omit_one": [
+          -5.023096,
+          0.316357
+        ],
+        "cohorts": {
+          "codex": -4.8635,
+          "opus": 0.12037,
+          "gemini": -2.990179
+        }
+      },
+      "pause_build-ready_build": {
+        "delta": [
+          24.003385,
+          20.937625,
+          30.082291
+        ],
+        "saved_pct": -186.729773,
+        "equal_project": 23.292375,
+        "omit_one": [
+          22.169745,
+          26.401053
+        ],
+        "cohorts": {
+          "codex": 19.887,
+          "opus": 23.470654,
+          "gemini": 24.46217
+        }
+      },
+      "pause_cache-ready_cache": {
+        "delta": [
+          23.971621,
+          20.741382,
+          28.277961
+        ],
+        "saved_pct": -214.625297,
+        "equal_project": 23.292897,
+        "omit_one": [
+          22.882706,
+          24.607114
+        ],
+        "cohorts": {
+          "codex": 19.7495,
+          "opus": 24.846605,
+          "gemini": 23.414214
+        }
+      }
+    },
+    "projects": {
+      "jqlang__jq": 38,
+      "micropython__micropython": 15,
+      "redis__redis": 29,
+      "fmtlib__fmt": 101,
+      "nlohmann__json": 9,
+      "babel__babel": 1,
+      "valkey-io__valkey": 2
+    }
+  },
+  "edited": {
+    "means": {
+      "ready_build": {
+        "returns": 195,
+        "hits": 0,
+        "pause": 0.0,
+        "resume": 0.0,
+        "tool": 12.921851,
+        "response": 12.921851,
+        "median": 12.871,
+        "with_pause": 12.921851,
+        "including_first": 12.962304
+      },
+      "ready_cache": {
+        "returns": 195,
+        "hits": 30,
+        "pause": 0.0,
+        "resume": 0.0,
+        "tool": 12.207651,
+        "response": 12.207651,
+        "median": 13.736,
+        "with_pause": 12.207651,
+        "including_first": 12.782986
+      },
+      "pause_build": {
+        "returns": 195,
+        "hits": 0,
+        "pause": 25.908103,
+        "resume": 23.291528,
+        "tool": 13.961385,
+        "response": 37.252913,
+        "median": 33.013,
+        "with_pause": 63.161015,
+        "including_first": 29.714686
+      },
+      "pause_cache": {
+        "returns": 195,
+        "hits": 30,
+        "pause": 23.093759,
+        "resume": 22.470021,
+        "tool": 13.180569,
+        "response": 35.65059,
+        "median": 33.772,
+        "with_pause": 58.744349,
+        "including_first": 28.924523
+      }
+    },
+    "pairs": {
+      "pause_cache-ready_build": {
+        "delta": [
+          22.728738,
+          17.899128,
+          28.441431
+        ],
+        "saved_pct": -175.893825,
+        "equal_project": 21.610982,
+        "omit_one": [
+          20.587783,
+          23.778108
+        ],
+        "cohorts": {
+          "codex": 14.3985,
+          "opus": 26.735247,
+          "gemini": 19.979929
+        }
+      },
+      "ready_cache-ready_build": {
+        "delta": [
+          -0.7142,
+          -2.794487,
+          0.104092
+        ],
+        "saved_pct": 5.527072,
+        "equal_project": -0.660278,
+        "omit_one": [
+          -1.25133,
+          -0.201759
+        ],
+        "cohorts": {
+          "codex": -5.605,
+          "opus": 0.927938,
+          "gemini": -1.814482
+        }
+      },
+      "pause_cache-pause_build": {
+        "delta": [
+          -1.602323,
+          -3.927188,
+          4.265214
+        ],
+        "saved_pct": 4.301202,
+        "equal_project": -1.139506,
+        "omit_one": [
+          -3.487331,
+          1.009213
+        ],
+        "cohorts": {
+          "codex": -5.6815,
+          "opus": 0.724889,
+          "gemini": -3.212554
+        }
+      },
+      "pause_build-ready_build": {
+        "delta": [
+          24.331062,
+          20.751308,
+          25.524763
+        ],
+        "saved_pct": -188.293929,
+        "equal_project": 22.750489,
+        "omit_one": [
+          22.75416,
+          24.928319
+        ],
+        "cohorts": {
+          "codex": 20.08,
+          "opus": 26.010358,
+          "gemini": 23.192482
+        }
+      },
+      "pause_cache-ready_cache": {
+        "delta": [
+          23.442938,
+          20.678432,
+          28.464771
+        ],
+        "saved_pct": -192.034798,
+        "equal_project": 22.27126,
+        "omit_one": [
+          21.595656,
+          25.014702
+        ],
+        "cohorts": {
+          "codex": 20.0035,
+          "opus": 25.807309,
+          "gemini": 21.794411
+        }
+      }
+    },
+    "projects": {
+      "jqlang__jq": 38,
+      "micropython__micropython": 15,
+      "redis__redis": 29,
+      "fmtlib__fmt": 101,
+      "nlohmann__json": 9,
+      "babel__babel": 1,
+      "valkey-io__valkey": 2
+    }
+  },
+  "passes": false
+}
