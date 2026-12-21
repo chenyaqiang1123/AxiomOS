@@ -1,0 +1,372 @@
+{
+  "384": {
+    "means": {
+      "all": {
+        "last_hot": 13.22375,
+        "last_full": 74.76242,
+        "peer_p99": 0.49225,
+        "slow_sent": 1.55567,
+        "slow_read": 10.93117,
+        "hot_mean": 11.40621,
+        "hot_major": 6.0,
+        "full_major": 0.0,
+        "cold_mib": 147.3418,
+        "end_mib": 291.36849,
+        "partial": 0.0,
+        "max_events": 0.0,
+        "over_window": 0.0,
+        "hit_cap": 0,
+        "outside": 0,
+        "median_hot": 13.4105,
+        "median_full": 74.487
+      },
+      "two": {
+        "last_hot": 53.106,
+        "last_full": 73.88842,
+        "peer_p99": 0.47783,
+        "slow_sent": 49.61842,
+        "slow_read": 3.08575,
+        "hot_mean": 28.74076,
+        "hot_major": 6.0,
+        "full_major": 0.0,
+        "cold_mib": 147.51335,
+        "end_mib": 291.3418,
+        "partial": 0.0,
+        "max_events": 0.0,
+        "over_window": 0.0,
+        "hit_cap": 0,
+        "outside": 0,
+        "median_hot": 52.547,
+        "median_full": 72.056
+      },
+      "hot_all": {
+        "last_hot": 11.13258,
+        "last_full": 74.71875,
+        "peer_p99": 0.48417,
+        "slow_sent": 1.52208,
+        "slow_read": 8.94467,
+        "hot_mean": 10.71675,
+        "hot_major": 6.0,
+        "full_major": 0.0,
+        "cold_mib": 147.4694,
+        "end_mib": 291.50553,
+        "partial": 0.0,
+        "max_events": 0.0,
+        "over_window": 0.0,
+        "hit_cap": 0,
+        "outside": 0,
+        "median_hot": 11.099,
+        "median_full": 74.8205
+      },
+      "hot_two": {
+        "last_hot": 11.24933,
+        "last_full": 73.68883,
+        "peer_p99": 0.51992,
+        "slow_sent": 8.10725,
+        "slow_read": 2.90508,
+        "hot_mean": 8.04894,
+        "hot_major": 6.0,
+        "full_major": 0.0,
+        "cold_mib": 147.57324,
+        "end_mib": 291.41178,
+        "partial": 0.0,
+        "max_events": 0.0,
+        "over_window": 0.0,
+        "hit_cap": 0,
+        "outside": 0,
+        "median_hot": 11.2125,
+        "median_full": 73.422
+      }
+    },
+    "pairs": {
+      "two-all": {
+        "delta": {
+          "last_hot": [
+            39.88225,
+            38.54392,
+            41.71375
+          ],
+          "last_full": [
+            -0.874,
+            -2.81925,
+            2.262
+          ],
+          "peer_p99": [
+            -0.01442,
+            -0.06517,
+            0.0325
+          ]
+        },
+        "saved_pct": -301.596,
+        "checks": {
+          "hot": false,
+          "full": true,
+          "peer": true
+        }
+      },
+      "hot_all-all": {
+        "delta": {
+          "last_hot": [
+            -2.09117,
+            -2.48558,
+            -1.6505
+          ],
+          "last_full": [
+            -0.04367,
+            -0.96533,
+            0.8315
+          ],
+          "peer_p99": [
+            -0.00808,
+            -0.04225,
+            0.02658
+          ]
+        },
+        "saved_pct": 15.814,
+        "checks": {
+          "hot": true,
+          "full": true,
+          "peer": true
+        }
+      },
+      "hot_two-all": {
+        "delta": {
+          "last_hot": [
+            -1.97442,
+            -2.37392,
+            -1.50967
+          ],
+          "last_full": [
+            -1.07358,
+            -2.00142,
+            -0.17025
+          ],
+          "peer_p99": [
+            0.02767,
+            -0.02383,
+            0.07383
+          ]
+        },
+        "saved_pct": 14.931,
+        "checks": {
+          "hot": true,
+          "full": true,
+          "peer": true
+        }
+      },
+      "hot_two-hot_all": {
+        "delta": {
+          "last_hot": [
+            0.11675,
+            -0.024,
+            0.25167
+          ],
+          "last_full": [
+            -1.02992,
+            -2.11042,
+            0.10667
+          ],
+          "peer_p99": [
+            0.03575,
+            -0.00783,
+            0.07817
+          ]
+        },
+        "saved_pct": -1.049,
+        "checks": {
+          "hot": false,
+          "full": true,
+          "peer": true
+        }
+      }
+    }
+  },
+  "208": {
+    "means": {
+      "all": {
+        "last_hot": 13.02567,
+        "last_full": 79.48358,
+        "peer_p99": 0.49058,
+        "slow_sent": 1.54158,
+        "slow_read": 10.7175,
+        "hot_mean": 11.33176,
+        "hot_major": 6.0,
+        "full_major": 0.0,
+        "cold_mib": 147.64062,
+        "end_mib": 207.91764,
+        "partial": 0.0,
+        "max_events": 655.58333,
+        "over_window": 0.0,
+        "hit_cap": 12,
+        "outside": 0,
+        "median_hot": 13.293,
+        "median_full": 79.811
+      },
+      "two": {
+        "last_hot": 54.97658,
+        "last_full": 77.57933,
+        "peer_p99": 0.54558,
+        "slow_sent": 51.23167,
+        "slow_read": 3.457,
+        "hot_mean": 29.44375,
+        "hot_major": 6.0,
+        "full_major": 0.0,
+        "cold_mib": 147.78841,
+        "end_mib": 207.93132,
+        "partial": 0.0,
+        "max_events": 604.33333,
+        "over_window": 0.0,
+        "hit_cap": 12,
+        "outside": 0,
+        "median_hot": 53.958,
+        "median_full": 76.341
+      },
+      "hot_all": {
+        "last_hot": 11.23808,
+        "last_full": 79.40058,
+        "peer_p99": 0.45575,
+        "slow_sent": 1.59592,
+        "slow_read": 8.482,
+        "hot_mean": 10.66999,
+        "hot_major": 6.0,
+        "full_major": 0.0,
+        "cold_mib": 147.67513,
+        "end_mib": 207.94303,
+        "partial": 0.0,
+        "max_events": 654.91667,
+        "over_window": 0.0,
+        "hit_cap": 12,
+        "outside": 0,
+        "median_hot": 11.246,
+        "median_full": 79.2965
+      },
+      "hot_two": {
+        "last_hot": 11.30675,
+        "last_full": 79.81833,
+        "peer_p99": 0.52717,
+        "slow_sent": 8.11067,
+        "slow_read": 2.90633,
+        "hot_mean": 8.04965,
+        "hot_major": 6.0,
+        "full_major": 5.33333,
+        "cold_mib": 148.18945,
+        "end_mib": 207.91276,
+        "partial": 0.0,
+        "max_events": 608.16667,
+        "over_window": 0.0,
+        "hit_cap": 12,
+        "outside": 0,
+        "median_hot": 11.2285,
+        "median_full": 79.7815
+      }
+    },
+    "pairs": {
+      "two-all": {
+        "delta": {
+          "last_hot": [
+            41.95092,
+            40.80983,
+            43.21783
+          ],
+          "last_full": [
+            -1.90425,
+            -3.27933,
+            -0.5155
+          ],
+          "peer_p99": [
+            0.055,
+            0.00658,
+            0.11417
+          ]
+        },
+        "saved_pct": -322.063,
+        "checks": {
+          "hot": false,
+          "full": true,
+          "peer": true
+        }
+      },
+      "hot_all-all": {
+        "delta": {
+          "last_hot": [
+            -1.78758,
+            -2.27767,
+            -1.27017
+          ],
+          "last_full": [
+            -0.083,
+            -1.0445,
+            0.84308
+          ],
+          "peer_p99": [
+            -0.03483,
+            -0.0695,
+            0.002
+          ]
+        },
+        "saved_pct": 13.724,
+        "checks": {
+          "hot": true,
+          "full": true,
+          "peer": true
+        }
+      },
+      "hot_two-all": {
+        "delta": {
+          "last_hot": [
+            -1.71892,
+            -2.23,
+            -1.20467
+          ],
+          "last_full": [
+            0.33475,
+            -0.56167,
+            1.3275
+          ],
+          "peer_p99": [
+            0.03658,
+            -0.00625,
+            0.07983
+          ]
+        },
+        "saved_pct": 13.196,
+        "checks": {
+          "hot": true,
+          "full": true,
+          "peer": true
+        }
+      },
+      "hot_two-hot_all": {
+        "delta": {
+          "last_hot": [
+            0.06867,
+            -0.08158,
+            0.21525
+          ],
+          "last_full": [
+            0.41775,
+            -0.27433,
+            1.13658
+          ],
+          "peer_p99": [
+            0.07142,
+            0.0275,
+            0.11833
+          ]
+        },
+        "saved_pct": -0.611,
+        "checks": {
+          "hot": false,
+          "full": true,
+          "peer": true
+        }
+      }
+    }
+  },
+  "pressure": true,
+  "screen": {
+    "two": false,
+    "hot_all": true,
+    "hot_two": true
+  }
+}

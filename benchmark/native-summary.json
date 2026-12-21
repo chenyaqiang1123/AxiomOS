@@ -1,0 +1,41 @@
+{
+  "codex": {
+    "sessions": 4,
+    "turns": 6,
+    "returns": 2,
+    "any_prior": 1,
+    "previous": 1,
+    "short": 1,
+    "short_same": 0,
+    "edited": 0,
+    "edited_same": 0,
+    "comparable": 1,
+    "equal_reply": 1
+  },
+  "opus": {
+    "sessions": 45,
+    "turns": 126,
+    "returns": 81,
+    "any_prior": 22,
+    "previous": 16,
+    "short": 42,
+    "short_same": 2,
+    "edited": 34,
+    "edited_same": 16,
+    "comparable": 16,
+    "equal_reply": 3
+  },
+  "gemini": {
+    "sessions": 39,
+    "turns": 151,
+    "returns": 112,
+    "any_prior": 45,
+    "previous": 30,
+    "short": 44,
+    "short_same": 4,
+    "edited": 4,
+    "edited_same": 1,
+    "comparable": 30,
+    "equal_reply": 5
+  }
+}

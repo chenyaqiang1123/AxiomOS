@@ -1,0 +1,267 @@
+{
+  "audit": {
+    "counts": {
+      "transitions": 248,
+      "source": 30,
+      "dependency_only": 35,
+      "input": 65,
+      "key": 48,
+      "binary": 11,
+      "key_without_source": 18,
+      "changed_key_same_output": 37,
+      "return_to_older_key": 0
+    },
+    "keys_changed_per_commit": {
+      "1": 21,
+      "0": 5,
+      "2": 2,
+      "8": 2,
+      "7": 1
+    }
+  },
+  "means": {
+    "keep_freq": {
+      "ms": 10014.371,
+      "full_ms": 12349.036,
+      "hits": 276,
+      "retired": 0,
+      "peak": 32936
+    },
+    "retire_freq": {
+      "ms": 8097.329,
+      "full_ms": 10429.404,
+      "hits": 468,
+      "retired": 108,
+      "peak": 30352
+    },
+    "keep_cost": {
+      "ms": 10116.326,
+      "full_ms": 13393.189,
+      "hits": 128,
+      "retired": 0,
+      "peak": 32016
+    },
+    "retire_cost": {
+      "ms": 8935.402,
+      "full_ms": 12221.715,
+      "hits": 208,
+      "retired": 44,
+      "peak": 32016
+    }
+  },
+  "comparisons": {
+    "retire_freq-keep_freq": {
+      "delta_ms": [
+        -1844.277,
+        -1962.565,
+        -1917.335,
+        -1943.991
+      ],
+      "mean_ms": -1917.042,
+      "saved_pct": 19.1429,
+      "omit_one_ms": [
+        -1941.297,
+        -1901.868
+      ],
+      "passes": true
+    },
+    "retire_cost-keep_cost": {
+      "delta_ms": [
+        -1182.861,
+        -1251.589,
+        -1238.38,
+        -1050.866
+      ],
+      "mean_ms": -1180.924,
+      "saved_pct": 11.6734,
+      "omit_one_ms": [
+        -1224.277,
+        -1157.369
+      ],
+      "passes": true
+    },
+    "keep_cost-keep_freq": {
+      "delta_ms": [
+        154.892,
+        143.662,
+        98.862,
+        10.404
+      ],
+      "mean_ms": 101.955,
+      "saved_pct": -1.0181,
+      "omit_one_ms": [
+        84.309,
+        132.472
+      ],
+      "passes": false
+    },
+    "retire_cost-retire_freq": {
+      "delta_ms": [
+        816.308,
+        854.638,
+        777.817,
+        903.529
+      ],
+      "mean_ms": 838.073,
+      "saved_pct": -10.35,
+      "omit_one_ms": [
+        816.254,
+        858.158
+      ],
+      "passes": false
+    }
+  },
+  "blocks": {
+    "keep_freq": [
+      {
+        "ms": 10019.105,
+        "full_ms": 12352.636,
+        "hits": 69,
+        "retired": 0,
+        "peak": 32936
+      },
+      {
+        "ms": 10077.194,
+        "full_ms": 12426.25,
+        "hits": 69,
+        "retired": 0,
+        "peak": 32936
+      },
+      {
+        "ms": 10036.492,
+        "full_ms": 12368.388,
+        "hits": 69,
+        "retired": 0,
+        "peak": 32936
+      },
+      {
+        "ms": 9924.694,
+        "full_ms": 12248.87,
+        "hits": 69,
+        "retired": 0,
+        "peak": 32936
+      }
+    ],
+    "retire_freq": [
+      {
+        "ms": 8174.828,
+        "full_ms": 10544.309,
+        "hits": 117,
+        "retired": 27,
+        "peak": 30352
+      },
+      {
+        "ms": 8114.629,
+        "full_ms": 10463.753,
+        "hits": 117,
+        "retired": 27,
+        "peak": 30352
+      },
+      {
+        "ms": 8119.157,
+        "full_ms": 10433.744,
+        "hits": 117,
+        "retired": 27,
+        "peak": 30352
+      },
+      {
+        "ms": 7980.703,
+        "full_ms": 10275.81,
+        "hits": 117,
+        "retired": 27,
+        "peak": 30352
+      }
+    ],
+    "keep_cost": [
+      {
+        "ms": 10173.997,
+        "full_ms": 13468.44,
+        "hits": 32,
+        "retired": 0,
+        "peak": 32016
+      },
+      {
+        "ms": 10220.856,
+        "full_ms": 13520.021,
+        "hits": 32,
+        "retired": 0,
+        "peak": 32016
+      },
+      {
+        "ms": 10135.354,
+        "full_ms": 13428.286,
+        "hits": 32,
+        "retired": 0,
+        "peak": 32016
+      },
+      {
+        "ms": 9935.098,
+        "full_ms": 13156.01,
+        "hits": 32,
+        "retired": 0,
+        "peak": 32016
+      }
+    ],
+    "retire_cost": [
+      {
+        "ms": 8991.136,
+        "full_ms": 12285.24,
+        "hits": 52,
+        "retired": 11,
+        "peak": 32016
+      },
+      {
+        "ms": 8969.267,
+        "full_ms": 12267.473,
+        "hits": 52,
+        "retired": 11,
+        "peak": 32016
+      },
+      {
+        "ms": 8896.974,
+        "full_ms": 12176.52,
+        "hits": 52,
+        "retired": 11,
+        "peak": 32016
+      },
+      {
+        "ms": 8884.232,
+        "full_ms": 12157.628,
+        "hits": 52,
+        "retired": 11,
+        "peak": 32016
+      }
+    ]
+  },
+  "exploratory_hits": {
+    "35": {
+      "keep_freq": 52,
+      "retire_freq": 85
+    },
+    "55": {
+      "keep_freq": 69,
+      "retire_freq": 117
+    },
+    "75": {
+      "keep_freq": 82,
+      "retire_freq": 126
+    },
+    "100": {
+      "keep_freq": 97,
+      "retire_freq": 139
+    }
+  },
+  "simulated_returns": {
+    "keep_freq": {
+      "hits": 82,
+      "changed": 43,
+      "changed_hits": 9
+    },
+    "retire_freq": {
+      "hits": 117,
+      "changed": 43,
+      "changed_hits": 0
+    }
+  },
+  "passes": true
+}
