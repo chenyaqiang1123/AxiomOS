@@ -3,7 +3,50 @@ on:
   workflow_dispatch:
   push:
     branches: [research/ai-state-validity]
-    paths: ['benchmark/prefix_replay.py', '.github/workflows/ai-state.yml']
+    paths:
+      - 'benchmark/__init__.py'
+      - 'benchmark/state_trials.py'
+      - 'benchmark/state-trials.json'
+      - 'benchmark/recovery_limits.py'
+      - 'benchmark/recovery-limits.json'
+      - 'benchmark/prefix_audit.py'
+      - 'benchmark/prefix_integrity.py'
+      - 'benchmark/prefix_replay.py'
+      - 'benchmark/prefix_results.py'
+      - 'benchmark/prefix_verify.py'
+      - 'benchmark/prefix-audit.json'
+      - 'benchmark/prefix-calendar.json'
+      - 'benchmark/prefix-dependence.json'
+      - 'benchmark/prefix-results.json'
+      - 'benchmark/prefix-samples.json'
+      - 'benchmark/ai-state-plan.md'
+      - 'research/ai-state*.md'
+      - 'test_ai_state.py'
+      - 'test_prefix_integrity.py'
+      - '.github/workflows/ai-state.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'benchmark/__init__.py'
+      - 'benchmark/state_trials.py'
+      - 'benchmark/state-trials.json'
+      - 'benchmark/recovery_limits.py'
+      - 'benchmark/recovery-limits.json'
+      - 'benchmark/prefix_audit.py'
+      - 'benchmark/prefix_integrity.py'
+      - 'benchmark/prefix_replay.py'
+      - 'benchmark/prefix_results.py'
+      - 'benchmark/prefix_verify.py'
+      - 'benchmark/prefix-audit.json'
+      - 'benchmark/prefix-calendar.json'
+      - 'benchmark/prefix-dependence.json'
+      - 'benchmark/prefix-results.json'
+      - 'benchmark/prefix-samples.json'
+      - 'benchmark/ai-state-plan.md'
+      - 'research/ai-state*.md'
+      - 'test_ai_state.py'
+      - 'test_prefix_integrity.py'
+      - '.github/workflows/ai-state.yml'
 permissions:
   contents: read
 jobs:
@@ -22,8 +65,7 @@ jobs:
           path: source-traces
           sparse-checkout: FAST25-release/traces
           persist-credentials: false
-      - name: Reproduce original sweep on manual dispatch
-        if: github.event_name == 'workflow_dispatch'
-        run: python3 -m benchmark.prefix_replay source-traces/FAST25-release/traces
-      - name: Check cross-file overlap and tie ordering
-        run: python3 -m benchmark.prefix_audit source-traces/FAST25-release/traces
+      - name: Compare every replay, publication count and audit field with its archive
+        run: python3 -B -m benchmark.prefix_verify --traces source-traces/FAST25-release/traces
+      - name: Test counterexamples, exact thresholds and historical controls
+        run: python3 -B -m unittest -v test_ai_state test_prefix_integrity

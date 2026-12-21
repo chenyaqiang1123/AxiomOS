@@ -32,3 +32,5 @@
 在仓库根目录运行 `python3 -m unittest -v test_ai_state` 和 `python3 -m benchmark.recovery_limits`。对照[固定版本的上游文件](https://github.com/kvcache-ai/Mooncake/tree/47e9b5b5934ac6a7e6e98d886699d1b287ddbcec/FAST25-release/traces)，运行 `python3 -m benchmark.prefix_audit PATH_TO_TRACES`，比较 PREFIX_AUDIT 后的 JSON。分支采集工作流保留只读权限，推送仅执行追加审计，手动触发时另可复算原始矩阵。没有运行上游程序。
 
 AI 辅助复核，独立复审待进行。
+
+后续的[事后核验](ai-state-integrity.md)补充样本依赖、构造反例、逐项归档校验与整数判据。上面的手动重放说明记录本轮修改前的工作流。

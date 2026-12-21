@@ -6,6 +6,7 @@ from pathlib import Path
 import random
 import sys
 
+from .prefix_integrity import archive, same_tree
 from .prefix_replay import FILES, PIN, check, encode, read_trace, simulate
 
 
@@ -50,10 +51,10 @@ def collect(folder):
     shared = set(exact[0]) & set(exact[1])
     out = dict(pin=PIN, raw=overlap(a, b), exact=overlap(*exact),
                without_time=overlap(keys(a, True), keys(b, True)), traces={})
-    archive = json.loads(Path(__file__).with_name('prefix-samples.json').read_text())
+    samples = archive('prefix-samples.json')
     for name, raw in lines.items():
         requests, info = encode(raw)
-        original = next(x for x in archive['data'] if x['name'] == name)
+        original = next(x for x in samples['data'] if x['name'] == name)
         check(info == original['info'], 'archive metadata drift')
         times = Counter(row[0] for row in requests)
         ties = [v for v in times.values() if v > 1]
@@ -70,5 +71,12 @@ def collect(folder):
     return out
 
 
+def verify_audit(folder):
+    actual = collect(folder)
+    same_tree(archive('prefix-audit.json'), actual, 'audit')
+    return actual
+
+
 if __name__ == '__main__':
-    print('PREFIX_AUDIT', json.dumps(collect(Path(sys.argv[1])), separators=(',', ':')))
+    actual = verify_audit(Path(sys.argv[1]))
+    print('PREFIX_AUDIT', json.dumps(actual, separators=(',', ':')))
