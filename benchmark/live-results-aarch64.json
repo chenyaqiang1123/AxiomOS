@@ -1,0 +1,399 @@
+{
+  "stats": {
+    "initial": {
+      "mean": {
+        "first": 77.35325,
+        "full": 221.773875,
+        "peer": 0.775062,
+        "ipc": 0.0
+      },
+      "median": {
+        "first": 79.301,
+        "full": 211.6365,
+        "peer": 0.7535,
+        "ipc": 0.0
+      },
+      "packets": 0,
+      "bytes": 0,
+      "precise": 0,
+      "timeout": 0,
+      "hit": 16,
+      "extended": 0,
+      "probes": 4000,
+      "asked": 0
+    },
+    "wait": {
+      "mean": {
+        "first": 42.14325,
+        "full": 214.496813,
+        "peer": 0.711313,
+        "ipc": 0.0
+      },
+      "median": {
+        "first": 43.808,
+        "full": 213.93,
+        "peer": 0.693,
+        "ipc": 0.0
+      },
+      "packets": 0,
+      "bytes": 0,
+      "precise": 0,
+      "timeout": 0,
+      "hit": 16,
+      "extended": 0,
+      "probes": 4000,
+      "asked": 0
+    },
+    "exact": {
+      "mean": {
+        "first": 45.204875,
+        "full": 212.510687,
+        "peer": 0.688937,
+        "ipc": 0.179563
+      },
+      "median": {
+        "first": 47.6125,
+        "full": 211.9905,
+        "peer": 0.6785,
+        "ipc": 0.164
+      },
+      "packets": 16,
+      "bytes": 208,
+      "precise": 96,
+      "timeout": 0,
+      "hit": 16,
+      "extended": 0,
+      "probes": 4000,
+      "asked": 0
+    },
+    "tier": {
+      "mean": {
+        "first": 45.431875,
+        "full": 212.602,
+        "peer": 0.720438,
+        "ipc": 0.189875
+      },
+      "median": {
+        "first": 47.781,
+        "full": 211.953,
+        "peer": 0.7175,
+        "ipc": 0.1885
+      },
+      "packets": 16,
+      "bytes": 48,
+      "precise": 0,
+      "timeout": 0,
+      "hit": 16,
+      "extended": 0,
+      "probes": 4000,
+      "asked": 0
+    },
+    "ask": {
+      "mean": {
+        "first": 45.410562,
+        "full": 212.357063,
+        "peer": 0.687875,
+        "ipc": 0.281125
+      },
+      "median": {
+        "first": 48.612,
+        "full": 212.5575,
+        "peer": 0.684,
+        "ipc": 0.298
+      },
+      "packets": 56,
+      "bytes": 168,
+      "precise": 40,
+      "timeout": 0,
+      "hit": 16,
+      "extended": 0,
+      "probes": 4000,
+      "asked": 12
+    },
+    "plain": {
+      "mean": {
+        "first": 44.41325,
+        "full": 212.307312,
+        "peer": 0.661188,
+        "ipc": 0.269688
+      },
+      "median": {
+        "first": 46.3035,
+        "full": 212.1775,
+        "peer": 0.6435,
+        "ipc": 0.262
+      },
+      "packets": 79,
+      "bytes": 237,
+      "precise": 79,
+      "timeout": 0,
+      "hit": 16,
+      "extended": 0,
+      "probes": 4000,
+      "asked": 16
+    },
+    "exact_cost": {
+      "mean": {
+        "first": 50.766188,
+        "full": 218.067062,
+        "peer": 0.696625,
+        "ipc": 3.205625
+      },
+      "median": {
+        "first": 53.508,
+        "full": 217.824,
+        "peer": 0.6955,
+        "ipc": 3.1985
+      },
+      "packets": 16,
+      "bytes": 208,
+      "precise": 96,
+      "timeout": 0,
+      "hit": 16,
+      "extended": 0,
+      "probes": 4000,
+      "asked": 0
+    },
+    "ask_cost": {
+      "mean": {
+        "first": 43.601875,
+        "full": 212.256812,
+        "peer": 0.691375,
+        "ipc": 1.77175
+      },
+      "median": {
+        "first": 45.5145,
+        "full": 212.2245,
+        "peer": 0.6935,
+        "ipc": 2.0045
+      },
+      "packets": 58,
+      "bytes": 174,
+      "precise": 42,
+      "timeout": 0,
+      "hit": 16,
+      "extended": 0,
+      "probes": 4000,
+      "asked": 12
+    },
+    "drop": {
+      "mean": {
+        "first": 42.952937,
+        "full": 213.155188,
+        "peer": 0.693063,
+        "ipc": 6.229188
+      },
+      "median": {
+        "first": 42.587,
+        "full": 212.4805,
+        "peer": 0.687,
+        "ipc": 8.2335
+      },
+      "packets": 28,
+      "bytes": 60,
+      "precise": 0,
+      "timeout": 12,
+      "hit": 16,
+      "extended": 0,
+      "probes": 4000,
+      "asked": 12
+    }
+  },
+  "pairs": {
+    "ask-exact": {
+      "delta": {
+        "first": [
+          0.205688,
+          -0.982312,
+          1.412875
+        ],
+        "full": [
+          -0.153625,
+          -1.438687,
+          1.064375
+        ],
+        "peer": [
+          -0.001063,
+          -0.024625,
+          0.028625
+        ],
+        "ipc": [
+          0.101562,
+          0.083937,
+          0.118312
+        ]
+      },
+      "equal": 16,
+      "checks": {
+        "pressure": true,
+        "aligned": true,
+        "precise": true,
+        "complete": true,
+        "first": true,
+        "full": true,
+        "peer": true
+      },
+      "passes": true
+    },
+    "ask_cost-exact_cost": {
+      "delta": {
+        "first": [
+          -7.164313,
+          -8.30075,
+          -6.057562
+        ],
+        "full": [
+          -5.81025,
+          -7.23,
+          -4.416313
+        ],
+        "peer": [
+          -0.00525,
+          -0.031438,
+          0.022
+        ],
+        "ipc": [
+          -1.433875,
+          -1.58725,
+          -1.27425
+        ]
+      },
+      "equal": 14,
+      "checks": {
+        "pressure": true,
+        "aligned": true,
+        "precise": true,
+        "complete": true,
+        "first": true,
+        "full": true,
+        "peer": true
+      },
+      "passes": true
+    },
+    "ask-tier": {
+      "delta": {
+        "first": [
+          -0.021312,
+          -1.291,
+          1.176
+        ],
+        "full": [
+          -0.244938,
+          -1.874187,
+          1.343375
+        ],
+        "peer": [
+          -0.032563,
+          -0.05925,
+          -0.005125
+        ],
+        "ipc": [
+          0.09125,
+          0.065375,
+          0.116375
+        ]
+      },
+      "equal": 16
+    },
+    "ask-plain": {
+      "delta": {
+        "first": [
+          0.997313,
+          -0.166937,
+          2.217875
+        ],
+        "full": [
+          0.04975,
+          -1.938312,
+          1.741688
+        ],
+        "peer": [
+          0.026687,
+          0.001688,
+          0.052875
+        ],
+        "ipc": [
+          0.011437,
+          -0.01075,
+          0.03125
+        ]
+      },
+      "equal": 16
+    },
+    "ask-wait": {
+      "delta": {
+        "first": [
+          3.267312,
+          1.983437,
+          4.567687
+        ],
+        "full": [
+          -2.13975,
+          -3.673688,
+          -0.499187
+        ],
+        "peer": [
+          -0.023438,
+          -0.092812,
+          0.035062
+        ],
+        "ipc": [
+          0.281125,
+          0.264875,
+          0.296687
+        ]
+      },
+      "equal": 8
+    },
+    "drop-ask": {
+      "delta": {
+        "first": [
+          -2.457625,
+          -3.9565,
+          -1.051813
+        ],
+        "full": [
+          0.798125,
+          -0.758563,
+          2.505
+        ],
+        "peer": [
+          0.005188,
+          -0.028,
+          0.038125
+        ],
+        "ipc": [
+          5.948062,
+          5.92375,
+          5.9735
+        ]
+      },
+      "equal": 12
+    },
+    "exact-wait": {
+      "delta": {
+        "first": [
+          3.061625,
+          2.23025,
+          3.850312
+        ],
+        "full": [
+          -1.986125,
+          -3.226687,
+          -0.697625
+        ],
+        "peer": [
+          -0.022375,
+          -0.094562,
+          0.034
+        ],
+        "ipc": [
+          0.179563,
+          0.158125,
+          0.201313
+        ]
+      },
+      "equal": 8
+    }
+  }
+}
