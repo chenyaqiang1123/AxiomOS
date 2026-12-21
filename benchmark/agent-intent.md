@@ -1,6 +1,8 @@
 # 编码智能体的当前动作能预测下一次构建吗？
 
-**决策**　保留观测，不新增运行时接口。当前动作能在部分提交中改善概率预测，但按固定阈值判断是否会再用同组工具时，未看到稳定的误判减少。最稀疏的一组只有四次回访，证据不足。
+> 以下表格保留原始解析结果。[评审后的配对复核](agent-sensitivity.md)修正了文档终止符后命令被忽略的问题，并区分窗口和去重回合。
+
+**决策**　保留观测，不新增运行时接口。当前动作能在部分提交中改善概率预测，但按固定阈值判断是否会再用同组工具时，未看到稳定的误判减少。最稀疏的一组只有四个正例窗口，证据不足。
 
 **English summary.** We scored 864 recorded sessions from three public mini-SWE-agent submissions on overlapping SWE-bench Multilingual tasks. Current command class sometimes improved held-out probability forecasts. Decision error did not reliably fall at equal costs. The primary gate failed. No cache, scheduler or agent interface changed.
 
@@ -12,7 +14,7 @@
 
 材料来自 [SWE-bench 公开索引](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/multilingual)。使用 [Codex](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/multilingual/20260220_mini-v2.0.0_gpt-5-2-codex)、[Opus](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/multilingual/20260213_mini-v2.0.0a0_claude-4-6-opus) 两次提交，以及事后指定的 [Gemini 复核组](https://github.com/SWE-bench/20260902_mini-v2.4.6_gemini-3-5-flash/tree/8dcca98587e7f698753903e3b1747eb5dc013cb1/trajs)。名称标识提交目录。首两组为同一批 300 题，第三组覆盖其中 264 题，不作模型能力排名。
 
-| 提交 | 读入会话 | 动作回合 | 有效会话 | 有效项目 | 判断次数 | 三步内回访 |
+| 提交 | 读入会话 | 动作回合 | 有效会话 | 有效项目 | 判断次数 | 三步内正例窗口 |
 |---|---:|---:|---:|---:|---:|---:|
 | Codex | 300 | 11,453 | 10 | 7 | 125 | 4 |
 | Opus | 300 | 8,656 | 200 | 35 | 2,101 | 561 |
@@ -71,4 +73,4 @@ python3 -m benchmark.agent_intent
 python3 -m benchmark.agent_intent --extension
 ```
 
-联网重采可分别运行 `python3 -m benchmark.agent_trace codex`、`opus`、`gemini` 三种参数。只比较输出中以 LABELS 开头的 JSON 数组。原始对象若发生变化应保存为新一轮。常规合并检查只用已归档的标签。代码与分析由 AI 协助完成，待独立评审。
+联网重采可分别运行 `python3 -m benchmark.agent_trace codex`、`opus`、`gemini` 三种参数。当前采集器逐条绑定历史记录，比较输出中的 DELTA 与 PAIRED 行。原始对象若发生变化应保存为新一轮。常规合并检查只用已归档的标签。代码与分析由 AI 协助完成，待独立评审。

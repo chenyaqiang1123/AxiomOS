@@ -117,3 +117,27 @@ class ExtractionAudit(TestCase):
                 mock.patch('builtins.print'):
             with self.assertRaises(SystemExit):
                 collect.recollect('gemini')
+
+
+class PairedSensitivity(TestCase):
+    def test_distinct_targets(self):
+        from benchmark.agent_sensitivity import windows
+        self.assertEqual(windows('CEICCC'), (2, 2, 1, 3))
+        self.assertEqual(windows('CICIC'), (2, 2, 2, 2))
+
+    def test_raw_archive_drift(self):
+        with mock.patch('pathlib.Path.read_bytes', return_value=b'[]'):
+            with self.assertRaisesRegex(ValueError, 'unbound'):
+                stats.load_rows('opus')
+
+    def test_changed_turn_binding(self):
+        from benchmark.agent_sensitivity import corrected
+        rows = [['task', 'digest', 'CI', []]]
+        for i, old in ((0, 'I'), (-1, 'I'), (2, 'C')):
+            with self.assertRaises(ValueError):
+                corrected(rows, [['task', [[i, old, 'T']]]])
+
+    def test_paired_report(self):
+        from benchmark.agent_sensitivity import report
+        saved = json.loads((stats.ROOT / 'agent-sensitivity.json').read_text())
+        self.assertEqual(report(), saved)
