@@ -79,3 +79,57 @@ class LiveTests(unittest.TestCase):
         r['initial'][2][0] += 1
         with self.assertRaises(RuntimeError):
             replay(r)
+
+    def test_sweep_design(self):
+        from benchmark.live_refine import COSTS, SWEEP, unit
+        seq = list(schedule(True))
+        self.assertEqual(len(seq), 144)
+        for k in range(1, 9):
+            self.assertEqual(Counter(r[1] for r in seq[k::9]), dict.fromkeys(SWEEP, 2))
+        for i, cost in enumerate(COSTS):
+            self.assertEqual(unit(SWEEP[2*i]), cost)
+            self.assertEqual(unit(SWEEP[2*i+1]), cost)
+        self.assertEqual(unit('ask'), 0)
+        self.assertEqual(unit('exact_cost'), 500)
+
+    def test_sweep_archive(self):
+        for arch in ('x86_64', 'aarch64'):
+            raw = load(arch, True)
+            path = Path(__file__).parent/'benchmark'/f'live-sweep-results-{arch}.json'
+            report = evaluate(raw, True)
+            self.assertEqual(report, json.loads(path.read_text()))
+            for arm, stages in report['stages'].items():
+                self.assertAlmostEqual(sum(stages), report['stats'][arm]['mean']['first'], places=5)
+            raw['meta']['costs'][1] += 1
+            with self.assertRaises(RuntimeError):
+                evaluate(raw, True)
+
+    def test_ambiguous_requires_exact_response(self):
+        from benchmark.live_results import Verify
+        v = Verify(dict(arm='plain', sizes=list(q.RANGES), initial=[]))
+        with self.assertRaises(RuntimeError):
+            v.decision([[157*q.MIB, 0]], {0, 1, 2, 3, 4}, 0, 1, 0, 0)
+        v = Verify(dict(arm='plain', sizes=list(q.RANGES), initial=[]))
+        with self.assertRaises(RuntimeError):
+            v.decision([[157*q.MIB, 0, [0, 100, [256]]]], {0, 1, 2, 3, 4}, 0, 1, 0, 0)
+
+    def test_no_late_action_after_bad_packet(self):
+        import socket
+        client, server = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        with client, server:
+            client.settimeout(1)
+            server.sendall(bytes(1))
+            with self.assertRaises(RuntimeError):
+                Policy('exact', client)
+
+    def test_refuse_out_of_class_reply(self):
+        import socket
+        import struct
+        client, server = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        with client, server:
+            client.settimeout(1)
+            server.sendall(struct.pack('!H', 2640))
+            p = Policy('ask', client)
+            server.sendall(struct.pack('!H', 1))
+            with self.assertRaises(RuntimeError):
+                p.decide(set(range(1, 6)), 0, 1, lambda: (157*q.MIB, 0))

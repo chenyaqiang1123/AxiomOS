@@ -5,7 +5,8 @@ import random
 from statistics import fmean, median
 
 from benchmark.live_refine import (ARMS, BATCH, BLOCKS, CAP, CLASS, FIELDS, SCALES, SEED,
-                                   TIMEOUT_US, UNIT_US, answers_for, q, require, schedule)
+                                   TIMEOUT_US, UNIT_US, answers_for, q, require, schedule,
+                                   COSTS, SWEEP, SWEEP_SEED, unit)
 
 PAIRS = (('ask', 'exact'), ('ask_cost', 'exact_cost'), ('ask', 'tier'), ('ask', 'plain'),
          ('ask', 'wait'), ('drop', 'ask'), ('exact', 'wait'))
@@ -23,7 +24,7 @@ class Verify:
         if self.arm in ('initial', 'wait', 'plain'):
             require(initial == [], 'unexpected handshake')
             return
-        if self.arm in ('exact', 'exact_cost'):
+        if self.arm.startswith('exact'):
             if self.check(initial, BATCH, self.sizes):
                 self.bounds = [(v, v) for v in self.sizes]
         else:
@@ -47,8 +48,8 @@ class Verify:
         require(values == answer and (self.arm != 'drop' or key == CLASS), 'wrong answer')
         if key != CLASS:
             self.precise += len(values)
-            if self.arm.endswith('_cost'):
-                require(us >= UNIT_US*len(values), 'missing lookup cost')
+            if unit(self.arm):
+                require(us >= unit(self.arm)*len(values), 'missing lookup cost')
         return True
 
     def decision(self, trace, pending, active, queued, events, final):
@@ -138,21 +139,36 @@ def interval(values, draws):
     return [round(x, 6) for x in (fmean(values), samples[249], samples[9749])]
 
 
-def evaluate(bundle):
+def stages(raw, arm):
+    rows = [dict(zip(FIELDS, r)) for r in raw if r[1] == arm]
+    elapsed = []
+    for row in rows:
+        scans = row['scans']
+        launch = min(s[0] for s in scans)
+        done = max(s[2] for s in scans)
+        delivered = max(s[3] for s in scans)
+        elapsed.append((launch, done-launch, delivered-done))
+    return [round(fmean(col)/1000, 6) for col in zip(*elapsed)]
+
+
+def evaluate(bundle, sweep=False):
     meta, raw = bundle['meta'], bundle['rows']
     require(meta['fields'] == list(FIELDS) and meta['cap'] == CAP
             and meta['unit'] == UNIT_US and meta['timeout'] == TIMEOUT_US, 'schema')
     require(meta['answers'] == {str(k): list(v) for k, v in answers_for(True).items()},
             'SQL answer mismatch')
+    if sweep:
+        require(meta['costs'] == list(COSTS), 'wrong cost grid')
     require(all(len(r) == len(FIELDS) for r in raw)
-            and [tuple(r[:4]) for r in raw] == list(schedule()), 'assignment or missing trial')
-    groups = {arm: [] for arm in ('initial', *ARMS)}
+            and [tuple(r[:4]) for r in raw] == list(schedule(sweep)), 'assignment or missing trial')
+    arms = SWEEP if sweep else ARMS
+    groups = {arm: [] for arm in ('initial', *arms)}
     for r in raw:
         groups[r[1]].append(replay(dict(zip(FIELDS, r))))
     levels = [min(r[3])*8//256 for r in raw if r[1] == 'initial']
     strata = [[i for i, scale in enumerate(levels) if scale == s] for s in SCALES]
     require(all(len(g) == 4 for g in strata), 'unbalanced')
-    rng = random.Random(SEED)
+    rng = random.Random(SWEEP_SEED if sweep else SEED)
     draws = [[i for g in strata for i in rng.choices(g, k=4)] for _ in range(10000)]
     stats, pairs = {}, {}
     for arm, rows in groups.items():
@@ -161,12 +177,13 @@ def evaluate(bundle):
                           **{k: sum(r[k] for r in rows) for k in rows[0]
                              if k not in TIMES and k != 'profile'})
     pressure = stats['initial']['hit'] >= 14
-    for a, b in PAIRS:
+    contrasts = [(f'ask_{c}', f'exact_{c}') for c in COSTS] if sweep else PAIRS
+    for a, b in contrasts:
         left, right = groups[a], groups[b]
         delta = {k: interval([v[k]-w[k] for v, w in zip(left, right)], draws) for k in TIMES}
         equal = sum(v['profile'] == w['profile'] for v, w in zip(left, right))
         pair = dict(delta=delta, equal=equal)
-        if b in ('exact', 'exact_cost'):
+        if b.startswith('exact'):
             checks = dict(pressure=pressure, aligned=equal >= 14,
                           precise=stats[a]['precise']*5 <= stats[b]['precise']*3,
                           complete=stats[a]['timeout'] == stats[b]['timeout'] == 0,
@@ -175,11 +192,14 @@ def evaluate(bundle):
                           peer=delta['peer'][2] <= .5)
             pair.update(checks=checks, passes=all(checks.values()))
         pairs[a+'-'+b] = pair
+    if sweep:
+        return dict(stats=stats, pairs=pairs, stages={a: stages(raw, a) for a in groups})
     return dict(stats=stats, pairs=pairs)
 
 
-def load(arch):
-    parts = [json.loads(Path(__file__).with_name(f'live-1-{arch}-{i}.json').read_text())
+def load(arch, sweep=False):
+    prefix = 'live-sweep' if sweep else 'live'
+    parts = [json.loads(Path(__file__).with_name(f'{prefix}-1-{arch}-{i}.json').read_text())
              for i in range(1, 7)]
     require(all(p['meta'] == parts[0]['meta'] and p['meta']['arch'] == arch
                 and len(p['rows']) == 24 for p in parts), 'mixed or incomplete parts')
@@ -188,4 +208,5 @@ def load(arch):
 
 if __name__ == '__main__':
     for arch in ('x86_64', 'aarch64'):
-        print(arch, json.dumps(evaluate(load(arch)), indent=2))
+        for sweep in (False, True):
+            print(arch, sweep, json.dumps(evaluate(load(arch, sweep), sweep), indent=2))
