@@ -14,6 +14,8 @@
 
 ## 运行时提示与对照实验
 
+[编码智能体的动作类别能否预测工具复用？](../benchmark/agent-intent.md) · [预先指定的对照与追加验证](../benchmark/agent-intent-plan.md)
+
 [可选提示 v1 与预注册草案](hints.md) · [同机争用预实验](../benchmark/contention.md)
 
 同为等待阶段，本地依赖与远程依赖的计算需求可能不同。[双架构预实验](../benchmark/weights.md)显示，在固定项目里提前获知本地计算可以降低预测误差。提前调权未达到扩大试验标准。[控制动作实验](../benchmark/onset.md)在高争用下测到了 CPU 时间转移，同时服务排队延长。下一步在明确的服务尾延迟上限内比较共同达标率。
