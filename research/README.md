@@ -116,6 +116,10 @@ An operating system can observe runnable threads and queues but may lack early i
 4. 主指标为按时成功任务数除以全部提交数。失败与超时计入分母。另报 CPU 秒/成功任务、延迟分布、邻居 P99、丢失事件及残留进程。验证输出一致性。
 5. 若预先约定的净收益下界未达标，保持只观测或直接运行。若 H1 成立而 H2 不成立，保留观测研究并重新评估执行器。
 
+## 大模型系统中的执行状态
+
+[训练、推理与智能体的状态有效性](ai-state.md)结合厂商论文、源码与工程接口，用公开轨迹和本地中断反例区分可恢复、可复用和可淘汰。
+
 ## Open review
 
 Can a cheaper OS-only signal predict the same transition? Which real tasks produce useful labels early enough? Submit a [replication](../CONTRIBUTING.md) including negative outcomes. See [related work](../REFERENCES.md) and the [pilot](../benchmark/README.md). No priority or novelty claim is made.

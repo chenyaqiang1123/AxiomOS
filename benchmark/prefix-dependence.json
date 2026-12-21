@@ -1,0 +1,21 @@
+{
+  "ambiguous_keys": 1,
+  "complete": {
+    "backward_conflicts": 0,
+    "forward_conflicts": 0,
+    "positions": 246958,
+    "source_ids": 149127,
+    "target_ids": 149127
+  },
+  "left": 12031,
+  "matched": 10938,
+  "provided": {
+    "backward_conflicts": 0,
+    "forward_conflicts": 0,
+    "positions": 257877,
+    "source_ids": 159940,
+    "target_ids": 159940
+  },
+  "right": 23608,
+  "shared_keys": 10937
+}

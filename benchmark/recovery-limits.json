@@ -1,0 +1,15 @@
+{
+  "mixed_manifest": {
+    "accepted": true,
+    "cursor": 37,
+    "parameter_error": 0.001509116431
+  },
+  "receipt": {
+    "action": "reuse_receipt",
+    "result": "done",
+    "changed": "reconcile",
+    "missing": "reconcile",
+    "absent_result": "reconcile",
+    "rows": 1
+  }
+}
