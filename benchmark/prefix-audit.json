@@ -1,0 +1,174 @@
+{
+  "pin": "47e9b5b5934ac6a7e6e98d886699d1b287ddbcec",
+  "raw": {
+    "distinct": 6,
+    "paired": 6,
+    "conversation": 6,
+    "toolagent": 6
+  },
+  "exact": {
+    "distinct": 6,
+    "paired": 6,
+    "conversation": 6,
+    "toolagent": 6
+  },
+  "without_time": {
+    "distinct": 6,
+    "paired": 6,
+    "conversation": 6,
+    "toolagent": 6
+  },
+  "traces": {
+    "conversation": {
+      "tied_groups": 1180,
+      "tied_rows": 12031,
+      "max_group": 28,
+      "reverse": [
+        [
+          27178,
+          27058,
+          105583,
+          7
+        ],
+        [
+          27242,
+          27242,
+          105583,
+          0
+        ]
+      ],
+      "shuffle": [
+        [
+          27396,
+          27193,
+          105583,
+          7
+        ],
+        [
+          27413,
+          27413,
+          105583,
+          0
+        ]
+      ],
+      "exclusive": {
+        "info": {
+          "requests": 12025,
+          "tokens": 144661896,
+          "blocks": 276236,
+          "paths": 170828,
+          "reordered": 0,
+          "fewer_ids": 0,
+          "extra_ids": 12003,
+          "multiple_parents": 0
+        },
+        "rows": [
+          [
+            27264,
+            27156,
+            105403,
+            6
+          ],
+          [
+            27324,
+            27324,
+            105403,
+            0
+          ]
+        ]
+      }
+    },
+    "synthetic": {
+      "tied_groups": 11,
+      "tied_rows": 22,
+      "max_group": 2,
+      "reverse": [
+        [
+          31350,
+          30916,
+          77678,
+          6
+        ],
+        [
+          31351,
+          31351,
+          77678,
+          0
+        ]
+      ],
+      "shuffle": [
+        [
+          31350,
+          30916,
+          77678,
+          6
+        ],
+        [
+          31351,
+          31351,
+          77678,
+          0
+        ]
+      ]
+    },
+    "toolagent": {
+      "tied_groups": 1180,
+      "tied_rows": 23608,
+      "max_group": 47,
+      "reverse": [
+        [
+          156256,
+          155844,
+          226009,
+          9
+        ],
+        [
+          156303,
+          156303,
+          226009,
+          0
+        ]
+      ],
+      "shuffle": [
+        [
+          156245,
+          155841,
+          226009,
+          7
+        ],
+        [
+          156282,
+          156282,
+          226009,
+          0
+        ]
+      ],
+      "exclusive": {
+        "info": {
+          "requests": 23602,
+          "tokens": 202808157,
+          "blocks": 385786,
+          "paths": 159912,
+          "reordered": 0,
+          "fewer_ids": 0,
+          "extra_ids": 23569,
+          "multiple_parents": 0
+        },
+        "rows": [
+          [
+            156453,
+            156369,
+            225829,
+            5
+          ],
+          [
+            156454,
+            156454,
+            225829,
+            0
+          ]
+        ]
+      }
+    }
+  }
+}

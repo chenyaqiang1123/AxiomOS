@@ -1,0 +1,33 @@
+{
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "equal": [
+    false,
+    true,
+    true,
+    false,
+    false
+  ],
+  "fields": [
+    "strict",
+    "normalized",
+    "candidate",
+    "guarded",
+    "object"
+  ],
+  "records": [
+    [
+      "df1213ac584ba5a5843bb632f311dad69d7bc6d25e6267d56ca6c9320fe15dcb",
+      "b3883e3fa73bedabd771aff35592dfff71d722d01901fcafa022aadc1c8209e7",
+      "22cf71571be6003ea5181c4223159bf0db88f808759d8d5206a09963d80d427b",
+      "df1213ac584ba5a5843bb632f311dad69d7bc6d25e6267d56ca6c9320fe15dcb",
+      "d1127bda80e2ae3c104faaecd7262eee2d8161b768069baff9f6927787f86bf5"
+    ],
+    [
+      "afaaf2ac22e6559c220629008b5ccc3a60e3d2c6e8e8dd99bedc02bc59a5fb09",
+      "b3883e3fa73bedabd771aff35592dfff71d722d01901fcafa022aadc1c8209e7",
+      "22cf71571be6003ea5181c4223159bf0db88f808759d8d5206a09963d80d427b",
+      "afaaf2ac22e6559c220629008b5ccc3a60e3d2c6e8e8dd99bedc02bc59a5fb09",
+      "948f37cd932ec9280f1319da9b8798ec4f39bbb1232b9e87557611dd9fb77fd1"
+    ]
+  ]
+}
