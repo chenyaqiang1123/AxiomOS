@@ -19,6 +19,13 @@ BLANK = re.compile(rb'^[ \t]*\n', re.MULTILINE)
 SENSITIVE = re.compile(rb'__builtin_(?:LINE|FILE|COLUMN|source_location)')
 
 
+def memo_schedule():
+    arms = (*ARMS, 'memo')
+    for block, offset in enumerate(random.Random(1819).sample(range(3), 3)):
+        for j in range(3):
+            yield block, arms[(j+offset) % 3]
+
+
 def schedule():
     for block, start in enumerate(random.Random(1818).sample([0, 0, 1, 1], 4)):
         for arm in (ARMS[start], ARMS[1-start]):
@@ -72,15 +79,31 @@ def prepare(src, work, compiler, seen):
     return refs, link(work)
 
 
-def build(src, work, compiler, arm, cache, refs, lib):
+class LastKey:
+    def __init__(self):
+        self.pairs = {}
+        self.computations = 0
+
+    def select(self, unit, compiler, strict, raw):
+        last = self.pairs.get(unit)
+        if last is not None and strict == last[0]:
+            return last[1]
+        alt = candidate(unit, compiler, strict, raw)
+        self.pairs[unit] = strict, alt
+        self.computations += 1
+        return alt
+
+
+def build(src, work, compiler, arm, cache, refs, lib, memo=None):
     samples = []
     start = clock()
     for unit, (expected, other, size, sha) in zip(UNITS, refs):
         dest = work/(unit+'.o')
         key, raw = preprocess(src, unit, compiler)
         require(key == expected, 'input drift')
-        if arm == 'candidate':
-            key = candidate(unit, compiler, key, raw)
+        if arm != 'strict':
+            pick = memo.select if arm == 'memo' else candidate
+            key = pick(unit, compiler, key, raw)
             require(key == other, 'candidate drift')
         data = cache.lookup(key)
         us = 0
@@ -99,7 +122,7 @@ def build(src, work, compiler, arm, cache, refs, lib):
     return clock()-start, samples
 
 
-def run(repo, window):
+def run(repo, window, follow=False):
     revs = execute(repo, 'git', 'rev-list', '--first-parent', '--max-count=64', PIN)
     chain = revs.decode().splitlines()[::-1]
     require(len(chain) == len(set(chain)) == 64 and chain[31] == ENDS['earlier']
@@ -128,13 +151,17 @@ def run(repo, window):
         emit('KEY_META', dict(window=window, arch=platform.machine(), kernel=platform.release(),
              compiler=compiler, cpus=sorted(os.sched_getaffinity(0)), budget=limit, probes=controls,
              sha=os.getenv('GITHUB_SHA'), run=os.getenv('GITHUB_RUN_ID')))
-        for block, arm in schedule():
+        for block, arm in (memo_schedule() if follow else schedule()):
+            memo = LastKey()
             cache = History('retire_freq', limit)
             for i, rev in enumerate(chain):
                 clear(work)
-                elapsed, samples = build(root/rev, work, compiler, arm, cache, *refs[rev])
-                emit('KEY_ROW', [block, arm, i, elapsed, samples])
+                elapsed, samples = build(root/rev, work, compiler, arm, cache, *refs[rev], memo)
+                row = [block, arm, i, elapsed, samples]
+                if follow:
+                    row.append(memo.computations)
+                emit('KEY_ROW', row)
 
 
 if __name__ == '__main__':
-    run(Path(sys.argv[1]).resolve(), sys.argv[2])
+    run(Path(sys.argv[1]).resolve(), sys.argv[2], '--memo' in sys.argv)

@@ -27,4 +27,6 @@ jobs:
           path: upstream
           fetch-depth: 64
           persist-credentials: false
-      - run: LC_ALL=C python3 -m benchmark.key_audit upstream ${{ matrix.window }}
+      - if: github.event_name == 'workflow_dispatch'
+        run: LC_ALL=C python3 -m benchmark.key_audit upstream ${{ matrix.window }}
+      - run: LC_ALL=C python3 -m benchmark.key_audit upstream ${{ matrix.window }} --memo
