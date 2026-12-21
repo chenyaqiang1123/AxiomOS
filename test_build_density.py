@@ -62,3 +62,39 @@ class DensityTests(unittest.TestCase):
             data['rows'].pop()
             with self.assertRaisesRegex(ValueError, 'blocks'):
                 validate(data)
+
+
+class SelectionTests(unittest.TestCase):
+    def test_rollback_preserves_old_set(self):
+        from benchmark.build_density import Admission
+        for c, expected in ((Cache('cost', 5), {'a'}),
+                            (Admission('rollback_cost', 5), {'a', 'b'})):
+            access(c, 'a', 3, 90)
+            access(c, 'b', 2, 2)
+            access(c, 'c', 4, 20)
+            self.assertEqual(set(c.items), expected)
+            self.assertEqual(c.used, sum(map(len, c.items.values())))
+
+    def test_subset_compares_total_saved_work(self):
+        from benchmark.build_density import Admission
+        for name, expected in [('subset_cost', {'c'}), ('subset_freq', {'a', 'b'})]:
+            c = Admission(name, 6)
+            access(c, 'a', 2, 5)
+            access(c, 'b', 2, 5)
+            access(c, 'c', 6, 11)
+            self.assertEqual(set(c.items), expected)
+        c = Admission('subset_freq', 2)
+        access(c, 'a', 2, 1)
+        access(c, 'b', 2, 1)
+        self.assertEqual(set(c.items), {'b'})
+
+    def test_followup_archive(self):
+        from benchmark.density_results import replay_rollback
+        for arch, expected in [('x86_64', 73), ('aarch64', 34)]:
+            self.assertEqual(replay_rollback(load(arch)), {'freq': 160, 'cost': expected})
+            path = ROOT/f'density-results-2-{arch}.json'
+            data = load(arch, True)
+            self.assertEqual(report(data, True), json.loads(path.read_text()))
+            data['meta']['budget'] += 1
+            with self.assertRaisesRegex(ValueError, 'budget'):
+                validate(data, True)
