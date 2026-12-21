@@ -1,0 +1,34 @@
+name: Compare build cache costs
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/build-cost-density]
+    paths: ['benchmark/build_density.py', '.github/workflows/build-density.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: madler/zlib
+          ref: 09155eaa2f9270dc4ed1fa13e2b4b2613e6e4851
+          path: upstream/A
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: madler/zlib
+          ref: 51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf
+          path: upstream/B
+          persist-credentials: false
+      - run: LC_ALL=C python3 -m benchmark.build_density upstream
