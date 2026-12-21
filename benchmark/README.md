@@ -10,6 +10,8 @@
 
 [Co-located build and request service](contention.md) · [Raw records](contention-1.json)
 
+[Consecutive zlib revisions](history.md) · [Retirement protocol](history-plan.md)
+
 [Observer reliability regression study](reliability.md)
 
 [Sixth study: process exit notification and launch overhead](exit-watch.md)
