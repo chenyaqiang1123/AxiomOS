@@ -115,3 +115,5 @@ LC_ALL=C python3 -m benchmark.key_audit upstream earlier --memo
 ```
 
 AI 辅助实现、分析与自查。独立复核待进行。
+
+[审阅后补充](key-review.md)给出原始字符串误合并反例、跨轮绑定、分项复核和插入瞬时有效载荷。原测量和两轮未通过结论保留。
