@@ -1,0 +1,25 @@
+name: Replay public Mooncake request traces
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/ai-state-validity]
+    paths: ['benchmark/prefix_replay.py', '.github/workflows/ai-state.yml']
+permissions:
+  contents: read
+jobs:
+  trace:
+    if: github.repository == 'chenyaqiang1123/AxiomOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: kvcache-ai/Mooncake
+          ref: 47e9b5b5934ac6a7e6e98d886699d1b287ddbcec
+          path: source-traces
+          sparse-checkout: FAST25-release/traces
+          persist-credentials: false
+      - run: python3 -m benchmark.prefix_replay source-traces/FAST25-release/traces
