@@ -1,0 +1,267 @@
+{
+  "codex": {
+    "indexed": 300,
+    "valid": 300,
+    "turns": 11453,
+    "no_family": 290,
+    "no_decision": 290,
+    "all": {
+      "projects": 7,
+      "sessions": 10,
+      "decisions": 125,
+      "returns": 4,
+      "brier": {
+        "history": 0.030206186875105373,
+        "action": 0.03027038911741641,
+        "joint": 0.030613561500087812,
+        "lag": 0.030523481142119186
+      },
+      "error": {
+        "history": 0.028571428571428574,
+        "action": 0.028571428571428574,
+        "joint": 0.028571428571428574,
+        "lag": 0.028571428571428574
+      },
+      "joint_minus_history": [
+        0.0004073746249824386,
+        -0.00014916117364717832,
+        0.0014392930484436821
+      ],
+      "improved_projects": 3,
+      "by_project": {
+        "caddyserver__caddy": -0.00021982221212698226,
+        "fmtlib__fmt": 0.0,
+        "gohugoio__hugo": -0.00019534056305121395,
+        "jqlang__jq": -0.00016483936702231918,
+        "micropython__micropython": 0.0034316245170775855,
+        "projectlombok__lombok": 0.0,
+        "uutils__coreutils": 0.0
+      }
+    },
+    "full": {
+      "projects": 7,
+      "sessions": 9,
+      "decisions": 104,
+      "returns": 4,
+      "brier": {
+        "history": 0.03884707638210131,
+        "action": 0.038870218888065265,
+        "joint": 0.03963298982925725,
+        "lag": 0.03943696504486095
+      },
+      "error": {
+        "history": 0.03571428571428571,
+        "action": 0.03571428571428571,
+        "joint": 0.03571428571428571,
+        "lag": 0.03571428571428571
+      },
+      "joint_minus_history": [
+        0.0007859134471559424,
+        -0.00013569069888298623,
+        0.0025492847162158975
+      ],
+      "improved_projects": 3,
+      "by_project": {
+        "caddyserver__caddy": -0.00021273622494283263,
+        "fmtlib__fmt": 0.0,
+        "gohugoio__hugo": -0.00017823950611275626,
+        "jqlang__jq": -0.0001268732183375195,
+        "micropython__micropython": 0.006019243079484705,
+        "projectlombok__lombok": 0.0,
+        "uutils__coreutils": 0.0
+      }
+    },
+    "native": {
+      "projects": 3,
+      "sessions": 4,
+      "decisions": 34,
+      "returns": 4,
+      "brier": {
+        "history": 0.08316793901398882,
+        "action": 0.089161456819483,
+        "joint": 0.08321776252439379,
+        "lag": 0.08187215795524773
+      },
+      "error": {
+        "history": 0.06666666666666667,
+        "action": 0.06666666666666667,
+        "joint": 0.06666666666666667,
+        "lag": 0.06666666666666667
+      },
+      "joint_minus_history": [
+        4.982351040496343e-05,
+        -0.0026522509274913113,
+        0.0028017214587062016
+      ],
+      "improved_projects": 1,
+      "by_project": {
+        "fmtlib__fmt": 0.0,
+        "jqlang__jq": -0.0026522509274913113,
+        "micropython__micropython": 0.0028017214587062016
+      }
+    },
+    "passes": false
+  },
+  "opus": {
+    "indexed": 300,
+    "valid": 300,
+    "turns": 8656,
+    "no_family": 100,
+    "no_decision": 100,
+    "all": {
+      "projects": 35,
+      "sessions": 200,
+      "decisions": 2101,
+      "returns": 561,
+      "brier": {
+        "history": 0.1670935186069397,
+        "action": 0.1678098237877589,
+        "joint": 0.16176116545366362,
+        "lag": 0.16662254520024214
+      },
+      "error": {
+        "history": 0.20766893315054058,
+        "action": 0.22649169221468268,
+        "joint": 0.20730244572680917,
+        "lag": 0.2134642036396886
+      },
+      "joint_minus_history": [
+        -0.005332353153276046,
+        -0.009993917352834246,
+        -0.00017210046007081004
+      ],
+      "improved_projects": 25,
+      "by_project": {
+        "apache__druid": -0.016129662363514097,
+        "apache__lucene": -0.008048745285137257,
+        "astral-sh__ruff": -0.0005984640316693823,
+        "axios__axios": 0.015539416121360033,
+        "babel__babel": -0.0005200664420363238,
+        "briannesbitt__carbon": 0.0021117928126853647,
+        "burntsushi__ripgrep": -0.008369757033797998,
+        "caddyserver__caddy": -0.017071628480336692,
+        "facebook__docusaurus": -0.011606297855321718,
+        "fastlane__fastlane": -0.005828738279910345,
+        "fmtlib__fmt": -0.004899367452798231,
+        "gin-gonic__gin": -0.012131478986340705,
+        "gohugoio__hugo": -0.010741945871804492,
+        "google__gson": -0.019114158610023982,
+        "hashicorp__terraform": 0.0017834960212847473,
+        "immutable-js__immutable-js": 0.012377181006483662,
+        "javaparser__javaparser": 0.011165542156539643,
+        "jordansissel__fpm": -0.017686712555757596,
+        "jqlang__jq": -0.0017589210638038477,
+        "micropython__micropython": -0.00905776570175848,
+        "nlohmann__json": -0.02178775936129583,
+        "nushell__nushell": -0.020046178880530646,
+        "phpoffice__phpspreadsheet": 0.016008465466101657,
+        "preactjs__preact": -0.0024499173678320108,
+        "projectlombok__lombok": 0.0008266131514926001,
+        "prometheus__prometheus": -0.021257939953765792,
+        "reactivex__rxjava": 0.0508973117164756,
+        "redis__redis": -0.012495703808979436,
+        "rubocop__rubocop": -0.0051120636799790176,
+        "sharkdp__bat": -0.013761291848331608,
+        "tokio-rs__axum": -0.022861640764553187,
+        "tokio-rs__tokio": -0.03102626562411734,
+        "uutils__coreutils": -0.011642729100387578,
+        "valkey-io__valkey": 0.0022368071851171234,
+        "vuejs__core": 0.006426214401581559
+      }
+    },
+    "full": {
+      "projects": 33,
+      "sessions": 166,
+      "decisions": 1705,
+      "returns": 551,
+      "brier": {
+        "history": 0.23844477535925715,
+        "action": 0.2543143101170317,
+        "joint": 0.24218635376120884,
+        "lag": 0.2385858894122469
+      },
+      "error": {
+        "history": 0.373204930644688,
+        "action": 0.4079637947300866,
+        "joint": 0.36319038289612615,
+        "lag": 0.38150902571116946
+      },
+      "joint_minus_history": [
+        0.0037415784019516805,
+        -0.006280288814405442,
+        0.013882638226902173
+      ],
+      "improved_projects": 17,
+      "by_project": {
+        "apache__druid": -0.0830165888296691,
+        "apache__lucene": 0.013746109045497307,
+        "astral-sh__ruff": 0.0004052380737629424,
+        "axios__axios": 0.036111069733145734,
+        "babel__babel": -0.003197712291013538,
+        "briannesbitt__carbon": 0.011348466665282386,
+        "burntsushi__ripgrep": -0.004586458810987903,
+        "caddyserver__caddy": 0.01455199855283118,
+        "facebook__docusaurus": -0.015085207941205603,
+        "fastlane__fastlane": 0.016851397447623262,
+        "fmtlib__fmt": -0.006577680712992029,
+        "gin-gonic__gin": 0.02824202725858771,
+        "gohugoio__hugo": 0.0006554757666898947,
+        "google__gson": -0.017858018107367313,
+        "hashicorp__terraform": 0.02535123234525044,
+        "immutable-js__immutable-js": 0.0923170571500192,
+        "javaparser__javaparser": 0.026783917968657034,
+        "jqlang__jq": 0.005256249049152034,
+        "micropython__micropython": -0.0037004203558702042,
+        "nushell__nushell": -0.023782429631905244,
+        "phpoffice__phpspreadsheet": 0.039938770817930624,
+        "preactjs__preact": -0.003286603524502968,
+        "projectlombok__lombok": 0.00487274286751363,
+        "prometheus__prometheus": -0.016641795756371397,
+        "reactivex__rxjava": 0.060934397963104014,
+        "redis__redis": -0.01589487445583511,
+        "rubocop__rubocop": -0.00245576980486395,
+        "sharkdp__bat": -0.006282131371934979,
+        "tokio-rs__axum": -0.027538055118395882,
+        "tokio-rs__tokio": -0.03671154962952755,
+        "uutils__coreutils": -0.004089964777080041,
+        "valkey-io__valkey": -0.0019232786191395734,
+        "vuejs__core": 0.01873447629802044
+      }
+    },
+    "native": {
+      "projects": 7,
+      "sessions": 45,
+      "decisions": 618,
+      "returns": 138,
+      "brier": {
+        "history": 0.13529869198324415,
+        "action": 0.13491088875611096,
+        "joint": 0.12852207457898054,
+        "lag": 0.13715758324985772
+      },
+      "error": {
+        "history": 0.14317088085286442,
+        "action": 0.14317088085286442,
+        "joint": 0.1503182393827114,
+        "lag": 0.14317088085286442
+      },
+      "joint_minus_history": [
+        -0.006776617404263582,
+        -0.01207271410656714,
+        -0.0017128152109935524
+      ],
+      "improved_projects": 6,
+      "by_project": {
+        "babel__babel": -0.0014007074202960212,
+        "fmtlib__fmt": -0.00952283558240491,
+        "jqlang__jq": -0.0025420094171679786,
+        "micropython__micropython": -0.00805393936935049,
+        "nlohmann__json": -0.01923992439727016,
+        "redis__redis": -0.010589484328399068,
+        "valkey-io__valkey": 0.0039125786850435496
+      }
+    },
+    "passes": true
+  },
+  "advance": false
+}

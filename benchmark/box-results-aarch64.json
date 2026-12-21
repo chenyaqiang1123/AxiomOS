@@ -1,0 +1,195 @@
+{
+  "means": {
+    "live": {
+      "hot_ms": 0.815,
+      "full_ms": 2.97358,
+      "freed": 0.0,
+      "swap_growth": 0.0,
+      "anon_freed": 0.0,
+      "file_freed": 0.0,
+      "regrowth": 0.0,
+      "remaining_savings": 0.0,
+      "freeze_ms": 0.0,
+      "thaw_ms": 0.0,
+      "reclaim_ms": 0.0,
+      "advise_ms": 0.0,
+      "late_ms": 0.11092,
+      "hot_major": 0.0,
+      "full_major": 0.0,
+      "partial": 0,
+      "late_pre": 0,
+      "max_late_ms": 0.691
+    },
+    "freeze": {
+      "hot_ms": 1.01675,
+      "full_ms": 3.24975,
+      "freed": 0.01432,
+      "swap_growth": 0.0,
+      "anon_freed": 0.0,
+      "file_freed": 0.0,
+      "regrowth": 0.0,
+      "remaining_savings": 0.01432,
+      "freeze_ms": 0.04992,
+      "thaw_ms": 0.06408,
+      "reclaim_ms": 0.0,
+      "advise_ms": 0.0,
+      "late_ms": 0.16417,
+      "hot_major": 0.0,
+      "full_major": 0.0,
+      "partial": 0,
+      "late_pre": 0,
+      "max_late_ms": 1.33
+    },
+    "demand": {
+      "hot_ms": 17.57192,
+      "full_ms": 83.971,
+      "freed": 35.70247,
+      "swap_growth": 23.57161,
+      "anon_freed": 23.56868,
+      "file_freed": 24.0,
+      "regrowth": 0.0,
+      "remaining_savings": 35.70247,
+      "freeze_ms": 0.04908,
+      "thaw_ms": 0.0655,
+      "reclaim_ms": 74.66633,
+      "advise_ms": 0.0,
+      "late_ms": 0.11242,
+      "hot_major": 99.33333,
+      "full_major": 257.75,
+      "partial": 11,
+      "late_pre": 0,
+      "max_late_ms": 0.675
+    },
+    "at_return": {
+      "hot_ms": 21.96992,
+      "full_ms": 54.61483,
+      "freed": 37.39258,
+      "swap_growth": 24.04785,
+      "anon_freed": 24.04427,
+      "file_freed": 24.0,
+      "regrowth": 0.0,
+      "remaining_savings": 37.39258,
+      "freeze_ms": 0.0485,
+      "thaw_ms": 0.07033,
+      "reclaim_ms": 76.62767,
+      "advise_ms": 3.36875,
+      "late_ms": 0.10758,
+      "hot_major": 2.0,
+      "full_major": 0.0,
+      "partial": 12,
+      "late_pre": 0,
+      "max_late_ms": 0.534
+    },
+    "early_full": {
+      "hot_ms": 4.1145,
+      "full_ms": 32.24608,
+      "freed": 38.00781,
+      "swap_growth": 24.04818,
+      "anon_freed": 24.04427,
+      "file_freed": 24.00521,
+      "regrowth": 13.26432,
+      "remaining_savings": 24.74349,
+      "freeze_ms": 0.04808,
+      "thaw_ms": 0.069,
+      "reclaim_ms": 71.662,
+      "advise_ms": 3.65025,
+      "late_ms": 0.05783,
+      "hot_major": 2.0,
+      "full_major": 0.0,
+      "partial": 11,
+      "late_pre": 0,
+      "max_late_ms": 0.06
+    },
+    "early_hot": {
+      "hot_ms": 4.21133,
+      "full_ms": 76.33692,
+      "freed": 37.58887,
+      "swap_growth": 24.04915,
+      "anon_freed": 24.04622,
+      "file_freed": 24.00521,
+      "regrowth": 2.97917,
+      "remaining_savings": 34.6097,
+      "freeze_ms": 0.04967,
+      "thaw_ms": 0.07083,
+      "reclaim_ms": 70.675,
+      "advise_ms": 0.925,
+      "late_ms": 0.05833,
+      "hot_major": 2.0,
+      "full_major": 315.16667,
+      "partial": 11,
+      "late_pre": 0,
+      "max_late_ms": 0.06
+    }
+  },
+  "contrasts": {
+    "early_hot-demand": {
+      "hot_ms": [
+        -13.36058,
+        -13.838,
+        -12.90375
+      ],
+      "full_ms": [
+        -7.63408,
+        -20.11758,
+        4.17675
+      ],
+      "regrowth": [
+        2.97917,
+        2.9375,
+        3.0
+      ]
+    },
+    "early_full-demand": {
+      "hot_ms": [
+        -13.45742,
+        -13.90492,
+        -13.04033
+      ],
+      "full_ms": [
+        -51.72492,
+        -62.63167,
+        -41.87442
+      ],
+      "regrowth": [
+        13.26432,
+        10.66016,
+        15.63932
+      ]
+    },
+    "at_return-demand": {
+      "hot_ms": [
+        4.398,
+        -0.4805,
+        9.31083
+      ],
+      "full_ms": [
+        -29.35617,
+        -40.31283,
+        -19.39958
+      ],
+      "regrowth": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "early_hot-early_full": {
+      "hot_ms": [
+        0.09683,
+        -0.03375,
+        0.22417
+      ],
+      "full_ms": [
+        44.09083,
+        35.15992,
+        52.42175
+      ],
+      "regrowth": [
+        -10.28516,
+        -12.64583,
+        -7.67448
+      ]
+    }
+  },
+  "passes": false
+}

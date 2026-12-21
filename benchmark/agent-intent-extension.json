@@ -1,0 +1,389 @@
+{
+  "gemini": {
+    "audit": {
+      "multiple": 0,
+      "mention": 1531,
+      "wrapper": 2,
+      "python": 448,
+      "mention_sessions": 260,
+      "single_family_turns": 1384
+    },
+    "frozen": {
+      "projects": 37,
+      "sessions": 260,
+      "decisions": 7684,
+      "returns": 1901,
+      "brier": {
+        "history": 0.19732427694094465,
+        "action": 0.20028677675984957,
+        "joint": 0.19423204531797825,
+        "lag": 0.19837975680405476
+      },
+      "error": {
+        "history": 0.27567177703696105,
+        "action": 0.27390703675319905,
+        "joint": 0.27892024510971036,
+        "lag": 0.27839545254733383
+      },
+      "joint_minus_history": [
+        -0.003092231622966414,
+        -0.005622216935202016,
+        -0.0006126005715731467
+      ],
+      "improved_projects": 23,
+      "by_project": {
+        "apache__druid": -0.0010114700177706326,
+        "apache__lucene": -0.011304854540877068,
+        "astral-sh__ruff": 0.004493914650521069,
+        "axios__axios": -0.014468872469586863,
+        "babel__babel": -0.013708628077748752,
+        "briannesbitt__carbon": -0.010462820812095597,
+        "burntsushi__ripgrep": -0.012181739223762311,
+        "caddyserver__caddy": 0.0002504527650327715,
+        "facebook__docusaurus": 0.015212700205785051,
+        "faker-ruby__faker": 0.002791269238293488,
+        "fastlane__fastlane": -0.01708201632426487,
+        "fluent__fluentd": 0.002160455394467825,
+        "fmtlib__fmt": -0.0006594973054624975,
+        "gin-gonic__gin": 0.006550390062220357,
+        "gohugoio__hugo": 0.0006664256701116311,
+        "google__gson": -0.009486337519956395,
+        "hashicorp__terraform": -0.0027057617332039152,
+        "immutable-js__immutable-js": -0.004658003858540732,
+        "javaparser__javaparser": -0.007779920082150782,
+        "jekyll__jekyll": 0.008194474928238583,
+        "jordansissel__fpm": -0.006329814152883917,
+        "jqlang__jq": 0.012325307520899803,
+        "laravel__framework": -0.021173940819054854,
+        "micropython__micropython": 0.0028245028551876494,
+        "mrdoob__three.js": -0.003901917221445783,
+        "nlohmann__json": -0.0004952259931219616,
+        "php-cs-fixer__php-cs-fixer": 0.003583956620427542,
+        "phpoffice__phpspreadsheet": -0.008356676946966957,
+        "preactjs__preact": -0.005334429222938891,
+        "projectlombok__lombok": 0.0002849228055740727,
+        "prometheus__prometheus": 0.003471651527771402,
+        "reactivex__rxjava": -0.0038859917706846048,
+        "redis__redis": -0.0018679789151245518,
+        "rubocop__rubocop": -0.009931341176705188,
+        "sharkdp__bat": 0.0007928224014023266,
+        "tokio-rs__axum": -0.00518563838283384,
+        "tokio-rs__tokio": -0.006042940128509922
+      }
+    },
+    "errors": {
+      "always_absent": 0.2585033627214894,
+      "history_fp": 0.0022371007459048545,
+      "joint_fp": 0.013304234050147858,
+      "history_fn": 0.2579203943193721,
+      "joint_fn": 0.2502011748646726,
+      "joint_minus_history": [
+        0.0033479138495435394,
+        -0.0004207277902084627,
+        0.007407620331487608
+      ]
+    },
+    "replication": {
+      "indexed": 264,
+      "valid": 264,
+      "turns": 13600,
+      "no_family": 4,
+      "no_decision": 4,
+      "all": {
+        "projects": 37,
+        "sessions": 260,
+        "decisions": 8015,
+        "returns": 1902,
+        "brier": {
+          "history": 0.1893279273230372,
+          "action": 0.19196991742214373,
+          "joint": 0.18581679862636594,
+          "lag": 0.19039880463004247
+        },
+        "error": {
+          "history": 0.2601574950652769,
+          "action": 0.2585033627214894,
+          "joint": 0.26350540891482044,
+          "lag": 0.2628464795042613
+        },
+        "joint_minus_history": [
+          -0.0035111286966712702,
+          -0.005939164404437403,
+          -0.001133968529348456
+        ],
+        "improved_projects": 24,
+        "by_project": {
+          "apache__druid": -0.0020396254928213287,
+          "apache__lucene": -0.01116034582386663,
+          "astral-sh__ruff": 0.004493914650521069,
+          "axios__axios": -0.01464234239528936,
+          "babel__babel": -0.01324885333888895,
+          "briannesbitt__carbon": -0.010194119773803231,
+          "burntsushi__ripgrep": -0.012346659942200133,
+          "caddyserver__caddy": 0.0002722627288784252,
+          "facebook__docusaurus": 0.015212700205785051,
+          "faker-ruby__faker": 0.002298308029757057,
+          "fastlane__fastlane": -0.01716512289319766,
+          "fluent__fluentd": 0.0014395978090422923,
+          "fmtlib__fmt": -0.001191447443829402,
+          "gin-gonic__gin": 0.00515860214156566,
+          "gohugoio__hugo": 0.0004044437760471198,
+          "google__gson": -0.009447949360855301,
+          "hashicorp__terraform": -0.0027160070600372177,
+          "immutable-js__immutable-js": -0.005367044288330292,
+          "javaparser__javaparser": -0.007767753038439684,
+          "jekyll__jekyll": 0.007756539021671421,
+          "jordansissel__fpm": -0.007165485224345569,
+          "jqlang__jq": 0.010910261994552889,
+          "laravel__framework": -0.020410613239133707,
+          "micropython__micropython": 0.0021093584581826363,
+          "mrdoob__three.js": -0.003692723581773999,
+          "nlohmann__json": -0.0012115713812027584,
+          "php-cs-fixer__php-cs-fixer": 0.0016363206508330508,
+          "phpoffice__phpspreadsheet": -0.009310260969501105,
+          "preactjs__preact": -0.005366157504270774,
+          "projectlombok__lombok": -0.00015673389109768787,
+          "prometheus__prometheus": 0.00224414185808966,
+          "reactivex__rxjava": -0.004084604338135039,
+          "redis__redis": -0.002491951299402606,
+          "rubocop__rubocop": -0.010523728723707715,
+          "sharkdp__bat": 0.0005686761258357487,
+          "tokio-rs__axum": -0.006078006476263026,
+          "tokio-rs__tokio": -0.0066377817472059175
+        }
+      },
+      "full": {
+        "projects": 37,
+        "sessions": 260,
+        "decisions": 7684,
+        "returns": 1901,
+        "brier": {
+          "history": 0.1969831176181268,
+          "action": 0.19972656427993568,
+          "joint": 0.19413676942286107,
+          "lag": 0.19808097270169334
+        },
+        "error": {
+          "history": 0.27567177703696105,
+          "action": 0.27390703675319905,
+          "joint": 0.2786344928120271,
+          "lag": 0.27839545254733383
+        },
+        "joint_minus_history": [
+          -0.002846348195265749,
+          -0.005238562143302514,
+          -0.0004823940437893795
+        ],
+        "improved_projects": 23,
+        "by_project": {
+          "apache__druid": -0.0007364174360883213,
+          "apache__lucene": -0.010929004077038312,
+          "astral-sh__ruff": 0.00442961351393234,
+          "axios__axios": -0.01341793741769838,
+          "babel__babel": -0.012177805366567845,
+          "briannesbitt__carbon": -0.009998811098638427,
+          "burntsushi__ripgrep": -0.0113963877205083,
+          "caddyserver__caddy": 0.0003959009158146787,
+          "facebook__docusaurus": 0.013882691741531755,
+          "faker-ruby__faker": 0.0025013271212477317,
+          "fastlane__fastlane": -0.01616842336952462,
+          "fluent__fluentd": 0.0030413446566798785,
+          "fmtlib__fmt": -0.0004416904060819682,
+          "gin-gonic__gin": 0.0064210886564753655,
+          "gohugoio__hugo": 0.000704950910556279,
+          "google__gson": -0.009187954884335325,
+          "hashicorp__terraform": -0.0019633064041897075,
+          "immutable-js__immutable-js": -0.004946759129756284,
+          "javaparser__javaparser": -0.007400954669638277,
+          "jekyll__jekyll": 0.007860519024757456,
+          "jordansissel__fpm": -0.006889709218409923,
+          "jqlang__jq": 0.012744999010645158,
+          "laravel__framework": -0.01930859435804455,
+          "micropython__micropython": 0.0026459715208823342,
+          "mrdoob__three.js": -0.003703461859537599,
+          "nlohmann__json": -0.0014843649964363659,
+          "php-cs-fixer__php-cs-fixer": 0.003162767583098941,
+          "phpoffice__phpspreadsheet": -0.008820678664491044,
+          "preactjs__preact": -0.00488312636235233,
+          "projectlombok__lombok": 0.0001781998133147944,
+          "prometheus__prometheus": 0.0041226264551021685,
+          "reactivex__rxjava": -0.003735078071858966,
+          "redis__redis": -0.0017342339317556743,
+          "rubocop__rubocop": -0.00960281755701864,
+          "sharkdp__bat": 0.0011287033614238162,
+          "tokio-rs__axum": -0.0035191645320365172,
+          "tokio-rs__tokio": -0.0060889059782880395
+        }
+      },
+      "native": {
+        "projects": 6,
+        "sessions": 39,
+        "decisions": 1029,
+        "returns": 230,
+        "brier": {
+          "history": 0.1532423690132505,
+          "action": 0.15146905598119814,
+          "joint": 0.1555697414490553,
+          "lag": 0.15389381033675312
+        },
+        "error": {
+          "history": 0.18798513552505158,
+          "action": 0.18798513552505158,
+          "joint": 0.18798513552505158,
+          "lag": 0.18798513552505158
+        },
+        "joint_minus_history": [
+          0.0023273724358047893,
+          -0.0013315912214417885,
+          0.006471077486459716
+        ],
+        "improved_projects": 3,
+        "by_project": {
+          "babel__babel": 0.0070437114828944825,
+          "fmtlib__fmt": -0.001887625616494637,
+          "jqlang__jq": 0.010591015574268975,
+          "micropython__micropython": 0.0018973323295515265,
+          "nlohmann__json": -0.001248769885570239,
+          "redis__redis": -0.0024314292698213724
+        }
+      },
+      "passes": true
+    }
+  },
+  "codex": {
+    "audit": {
+      "multiple": 6,
+      "mention": 100,
+      "wrapper": 1,
+      "python": 514,
+      "mention_sessions": 28,
+      "single_family_turns": 12
+    },
+    "frozen": {
+      "projects": 7,
+      "sessions": 9,
+      "decisions": 104,
+      "returns": 4,
+      "brier": {
+        "history": 0.037565280229417665,
+        "action": 0.03746691012960535,
+        "joint": 0.03832495636298605,
+        "lag": 0.038138084907067035
+      },
+      "error": {
+        "history": 0.03571428571428571,
+        "action": 0.03571428571428571,
+        "joint": 0.03571428571428571,
+        "lag": 0.03571428571428571
+      },
+      "joint_minus_history": [
+        0.0007596761335683865,
+        -0.0001438178336631075,
+        0.002482439036944438
+      ],
+      "improved_projects": 3,
+      "by_project": {
+        "caddyserver__caddy": -0.0002257962331978947,
+        "fmtlib__fmt": 0.0,
+        "gohugoio__hugo": -0.00018504412308198773,
+        "jqlang__jq": -0.00013904987267773132,
+        "micropython__micropython": 0.00586762316393632,
+        "projectlombok__lombok": 0.0,
+        "uutils__coreutils": 0.0
+      }
+    },
+    "errors": {
+      "always_absent": 0.028571428571428574,
+      "history_fp": 0.0,
+      "joint_fp": 0.0,
+      "history_fn": 0.028571428571428574,
+      "joint_fn": 0.028571428571428574,
+      "joint_minus_history": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "opus": {
+    "audit": {
+      "multiple": 847,
+      "mention": 1041,
+      "wrapper": 0,
+      "python": 334,
+      "mention_sessions": 230,
+      "single_family_turns": 789
+    },
+    "frozen": {
+      "projects": 33,
+      "sessions": 166,
+      "decisions": 1705,
+      "returns": 551,
+      "brier": {
+        "history": 0.24641736502664588,
+        "action": 0.26823002486183134,
+        "joint": 0.25193134760503605,
+        "lag": 0.24590953086564646
+      },
+      "error": {
+        "history": 0.361922660546719,
+        "action": 0.4079637947300866,
+        "joint": 0.3640915790665225,
+        "lag": 0.3647887994137286
+      },
+      "joint_minus_history": [
+        0.005513982578390126,
+        -0.0053442535340199404,
+        0.01730679116660386
+      ],
+      "improved_projects": 16,
+      "by_project": {
+        "apache__druid": -0.0629133055107913,
+        "apache__lucene": 0.0138275799465446,
+        "astral-sh__ruff": 0.00019696287642009813,
+        "axios__axios": 0.04944271494348662,
+        "babel__babel": 0.000624128642126881,
+        "briannesbitt__carbon": 0.002396346537225702,
+        "burntsushi__ripgrep": -0.00927736317160982,
+        "caddyserver__caddy": 0.016973318054891995,
+        "facebook__docusaurus": -0.019198130292222892,
+        "fastlane__fastlane": 0.001118109259079944,
+        "fmtlib__fmt": -0.0054860070663595994,
+        "gin-gonic__gin": 0.037277048639832555,
+        "gohugoio__hugo": -0.009174464417805478,
+        "google__gson": -0.006094206339086972,
+        "hashicorp__terraform": 0.03194509202521045,
+        "immutable-js__immutable-js": 0.08673268418012503,
+        "javaparser__javaparser": 0.004953134654023111,
+        "jqlang__jq": 0.0028334795583149774,
+        "micropython__micropython": -0.0015404152465203352,
+        "nushell__nushell": -0.0244362533678939,
+        "phpoffice__phpspreadsheet": 0.07890630423037143,
+        "preactjs__preact": -0.0025905331592484537,
+        "projectlombok__lombok": 0.0005415674958010874,
+        "prometheus__prometheus": -0.024580944816185085,
+        "reactivex__rxjava": 0.09371202614727536,
+        "redis__redis": -0.013444129317180503,
+        "rubocop__rubocop": -0.004554576328101301,
+        "sharkdp__bat": -0.0029390984460108405,
+        "tokio-rs__axum": -0.032280908158204974,
+        "tokio-rs__tokio": -0.03829120420050286,
+        "uutils__coreutils": -0.008266858136803584,
+        "valkey-io__valkey": 0.002742048453971635,
+        "vuejs__core": 0.022807277416700578
+      }
+    },
+    "errors": {
+      "always_absent": 0.22649169221468268,
+      "history_fp": 0.004780921648268587,
+      "joint_fp": 0.01609112799006651,
+      "history_fn": 0.20288801150227198,
+      "joint_fn": 0.19121131773674266,
+      "joint_minus_history": [
+        -0.0003664874237313741,
+        -0.007417100840838756,
+        0.006739386671938641
+      ]
+    }
+  }
+}
