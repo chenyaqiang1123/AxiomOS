@@ -26,6 +26,8 @@
 
 [Fourth study: composable observation packages and matched pruning](composition.md)
 
+[Matched range hints and reporting precision](range.md) · [Range protocol](range-plan.md) · [Tier protocol](range-tier-plan.md)
+
 [Third study: observation windows and shared workers](windows.md)
 
 [Container reclaim and prefetch](box.md) · [Primary protocol](box-plan.md) · [Staged protocol](box-staged-plan.md)

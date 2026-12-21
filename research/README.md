@@ -70,6 +70,10 @@
 
 An operating system can observe runnable threads and queues but may lack early information about a task's next resource demand. We study whether a cooperative phase label improves decisions beyond recent system measurements. We separate predictive information, control effectiveness and end-to-end cost. A first single-host pilot measures the cost of a Python wrapper and a main-thread affinity policy. We invite replications on both x86-64 and Arm64 and counterexamples where phases add no value.
 
+## 查询范围提示精度
+
+[准确提示、错位提示与固定策略](../benchmark/range.md)比较放行决定与查询交付时间。
+
 ## RFC 001 · 阶段信息的增量价值
 
 研究对象是一次任务从提交到完成的全过程。上层智能体决定做什么，节点控制器仅在授权范围内执行资源策略。阶段标签可以附带可选的结构化提示，常规运行时只记录提示，独立实验可检验提示对决策的影响。自然语言、模型隐状态和集群调度不进入本轮实验。
