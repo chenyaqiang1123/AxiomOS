@@ -4,6 +4,8 @@
 
 前缀内容相同和目录仍然可用需要分别验证。受控条件下，先核对请求身份及各分片代号可减少返回的目录数据量，但查询从 4 次增加到 8 次。若目录丢块后重用原代号，这种方法会误认。没有生产提速结论。
 
+> [审阅后的路径拆分和补充对照](prefix-review.md)确认范围内 42 个无效样本全部回退全读。原始零误认不能验证跳读时对无效请求的处理。
+
 **English summary.** Four local SQLite shards test a full scan, suffix trust, identity checking and generation validation. Generation checks cut modeled bytes on clean resumes but double SELECT counts. Reused generations invalidate the shortcut.
 
 ## 依据及与 #20 的关系
@@ -45,10 +47,7 @@
 Linux x86-64，Python 3.12.16，SQLite 3.55.0。主测量一次，312 行、69,438 字节，未追加样本。以下在仓库根目录运行。
 
 ```bash
-out=$(mktemp)
-(ulimit -v 524288 && ulimit -f 1024 && timeout 60s python3 -m benchmark.prefix_resume > "$out") &&
-  cmp "$out" benchmark/prefix-resume-results.jsonl
-python3 -m unittest -v test_prefix_resume
+bash benchmark/verify-prefix-resume.sh
 ```
 
 未模拟实际进程崩溃、跨机副本滞后、校验后并发驱逐、凭据损坏、真实 KV 张量或鉴权。若无法保证快照覆盖使用期，需重新验证或保护读取对象。下一项可检验问题是把代号附在首轮批读中是否能减少查询，且不会在迁移与并发驱逐交错时误认。

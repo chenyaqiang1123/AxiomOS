@@ -84,8 +84,36 @@ class Directory:
         db.commit()
 
 
+def observed_valid(db, original, initial, resumed):
+    """Offline oracle over actual slots, outside the measured decision.
+
+    The reference offset of each stored object is fixed when the fixture is
+    created. Read every partition directly, without using decision(), chain(),
+    generation values or the name of the injected event.
+    """
+    n = len(resumed.tokens) // 4
+    if n == 0 or n > len(initial):
+        return False
+    if len(set(initial)) != len(initial):
+        raise ValueError("non-unique source binding")
+    origins = {ident: offset for offset, ident in enumerate(initial)}
+    seen = set()
+    for shard, part in enumerate(db.parts):
+        for pos, ident in part.execute("SELECT pos,ident FROM slots"):
+            if not 0 <= pos < n:
+                continue
+            if pos in seen or pos % SHARDS != shard or origins.get(ident) != pos:
+                return False
+            seen.add(pos)
+    return (len(seen) == n and original.tokens[:4*n] == resumed.tokens[:4*n]
+            and original.scope == resumed.scope and original.adapter == resumed.adapter
+            and (n <= 2 or original.image == resumed.image))
+
+
 def decision(db, method, receipt, cut, current, blocks, pool):
     """Validate an all-or-nothing request against a quiescent directory."""
+    if type(cut) is not int or not 0 < cut < len(current):
+        raise ValueError("expected an interior cut in a nonempty request")
     before = db.queries
     start = 0
     checks = 0
@@ -108,7 +136,7 @@ def decision(db, method, receipt, cut, current, blocks, pool):
                 checks = len(generations)
                 if generations == receipt.generations:
                     start = cut
-    rows = db.read("SELECT pos,ident FROM slots WHERE pos>=?", (start,))
+    rows = db.read("SELECT pos,ident FROM slots WHERE pos>=? AND pos<?", (start, len(expected)))
     # Reject duplicate positions across shards, even if the row count matches.
     accepted = (len(rows) == len(expected) - start and
                 len(dict(rows)) == len(rows) and
@@ -119,7 +147,8 @@ def decision(db, method, receipt, cut, current, blocks, pool):
 
 
 def trial(n, cut, event):
-    if event not in EVENTS or not 3 <= cut < n:
+    if (type(n) is not int or type(cut) is not int or event not in EVENTS
+            or not 3 <= cut < n):
         raise ValueError((n, cut, event))
     original = Request(tuple(range(4*n + 2)))
     resumed = original
@@ -130,7 +159,7 @@ def trial(n, cut, event):
     elif event in ("scope", "adapter", "image"):
         resumed = replace(original, **{event: 2})
 
-    # Independent oracle uses raw request fields and logical slot contents.
+    # Expected fixture state. Cross-check it against the observed database below.
     # A rebound slot has a different source. Unrelated writes touch no slot.
     sources = list(original.blocks())
     if event in ("evicted", OUTSIDE):
@@ -158,6 +187,17 @@ def trial(n, cut, event):
         destination = (stack.enter_context(closing(sqlite3.connect(":memory:")))
                        if event == "migrated" else None)
         db.inject(event, n, destination)
+        # Also detect a wrong mutation that happens to leave validity unchanged.
+        fixture = {i: initial[i] if source != ("foreign",) else -1
+                   for i, source in enumerate(sources) if source is not None}
+        for shard, part in enumerate(db.parts):
+            found = dict(part.execute("SELECT pos,ident FROM slots"))
+            if found != {i: v for i, v in fixture.items() if i % SHARDS == shard}:
+                raise RuntimeError("wrong slot after injection")
+        actual = observed_valid(db, original, initial, resumed)
+        if actual != valid:
+            raise RuntimeError("injected fixture differs from observed directory")
+        valid = actual
         blocks = list(resumed.blocks())
         for method in METHODS:
             current = chain(pool, blocks)
