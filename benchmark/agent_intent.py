@@ -1,6 +1,7 @@
 """Offline, leave-one-project-out forecast of tool-family recurrence."""
 from collections import Counter, defaultdict
 import json
+from hashlib import sha256
 from pathlib import Path
 import random
 import re
@@ -32,11 +33,26 @@ def events(seq):
             lag = action
 
 
+ARCHIVES = {
+    'agent-codex-1.jsonl': 'd5df37055acf18ffb51fa15de7448dca9165f2c8827aa5b5c5f479df5e7994e9',
+    'agent-codex-2.jsonl': 'ca929949b0af364c9a3f9e8aafa33d8e953d85fe09e1b18248e0168b29f95aac',
+    'agent-gemini-1.jsonl': 'a830aa1584bc0b97949434a8759ce4e9cec3cdb3f6c79367793b5642538acf90',
+    'agent-gemini-2.jsonl': '26567df23a1c04166a32e987a46c9d87c7851eee8d2bcb0a882177f22f9f5b1e',
+    'agent-opus-1.jsonl': 'd704dafd8fb2c1124160e80ae8bcb2fa2e111bc37433c38f34f3ae1505088fdc',
+    'agent-opus-2.jsonl': 'a37dcfa326361b27b8f87938b8ef5a8bcf1a46ee647582474f199bb64dbf12e4',
+}
+
+
 def load_rows(name):
+    if name not in RUNS:
+        raise ValueError('unknown cohort')
     rows = []
     for part in (1, 2):
         path = ROOT / f'agent-{name}-{part}.jsonl'
-        rows.extend(json.loads(line) for line in path.read_text().splitlines())
+        raw = path.read_bytes()
+        if sha256(raw).hexdigest() != ARCHIVES[path.name]:
+            raise ValueError('unbound archive')
+        rows.extend(json.loads(line) for line in raw.splitlines())
     validate(rows, 264 if name == 'gemini' else 300)
     return rows
 

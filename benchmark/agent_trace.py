@@ -7,6 +7,7 @@ import sys
 import time
 from urllib.request import urlopen
 from urllib.error import HTTPError
+from http.client import IncompleteRead
 
 SOURCE = '40f164d5b8f1d249bf95a6df8b74b577fd8e519d'
 REPLICA = '20260902_mini-v2.4.6_gemini-3-5-flash'
@@ -15,8 +16,7 @@ RUNS = {'gemini': REPLICA, 'codex': '20260220_mini-v2.0.0_gpt-5-2-codex',
         'opus': '20260213_mini-v2.0.0a0_claude-4-6-opus'}
 BUCKET = 'https://swe-bench-submissions.s3.amazonaws.com/'
 ID = re.compile(r'[a-zA-Z0-9_.-]+__[a-zA-Z0-9_.-]+-\d+')
-# Match a command at a simple shell boundary. Ignore heredoc bodies after line 1
-# when the first line opens a heredoc. This is a feature extractor, not a shell.
+# Match a command at a simple shell boundary. This is a feature extractor, not a shell.
 START = r'(?:^|[;&|])\s*(?:[\w]+=\S+\s+)*(?:(?:time|env)\s+)?(?:\./)?'
 RULES = {
     'C': r'(?:make|gmake|cmake|ninja|ctest|gcc|g\+\+|clang\+?\+?|cc|c\+\+)(?=\s|$)',
@@ -32,7 +32,28 @@ PATTERNS = {k: re.compile(START + pattern, re.M) for k, pattern in RULES.items()
 FAMILIES = 'CRGJNT'
 
 
-def classify(commands):
+# A bounded lexical approximation. Skip quoted strings and comments when
+# finding word-delimited here-documents. Never evaluate any shell syntax.
+LEX = re.compile(r"""\\.|'[^']*'|"(?:\\.|[^"\\])*"|(?<!\S)\#.*|
+    (?<!<)<<(?!<)(-?)[ \t]*(?:'([^']+)'|"([^"]+)"|\\?([\w.-]+))""", re.X)
+
+
+def visible(command):
+    lines = iter(command.split('\n'))
+    for line in lines:
+        yield line
+        for match in LEX.finditer(line):
+            if match[1] is None:
+                continue
+            stop = next(x for x in match.groups()[1:] if x is not None)
+            for body in lines:
+                if (body.lstrip('\t') if match[1] else body) == stop:
+                    break
+            else:
+                return
+
+
+def classify(commands, *, legacy=False):
     matches = set()
     for command in commands:
         if not isinstance(command, str):
@@ -40,7 +61,10 @@ def classify(commands):
         line = command.split('\n', 1)[0]
         if 'COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT' in line:
             return 'S'
-        text = line if '<<' in line else command
+        if legacy:
+            text = line if '<<' in line else command
+        else:
+            text = '\n'.join(visible(command))
         matches.update(k for k, pat in PATTERNS.items() if pat.search(text))
     if len(matches.intersection(FAMILIES)) > 1:
         return 'X'
@@ -77,7 +101,7 @@ def read(url):
             if exc.code < 500 or attempt == 2:
                 raise
             time.sleep(1 + attempt)
-        except OSError:
+        except (OSError, IncompleteRead):
             if attempt == 2:
                 raise
             time.sleep(1 + attempt)
@@ -135,12 +159,48 @@ def collect(item):
         return [name, type(error).__name__, '', None]
 
 
-if __name__ == '__main__':
-    items = manifest(RUNS[sys.argv[1]])
+def bound_delta(pair):
+    (name, url), reference = pair
+    try:
+        if name != reference[0]:
+            raise ValueError('task binding')
+        raw = read(url)
+        if sha256(raw).hexdigest() != reference[1]:
+            raise ValueError('source digest')
+        data = json.loads(raw)
+        if data.get('instance_id', name) != name:
+            raise ValueError('task identity')
+        old = ''.join(classify(b, legacy=True) for b in action_turns(data))
+        if old != reference[2] or audit(data) != reference[3]:
+            raise ValueError('baseline drift')
+        new = reduce_trace(data)
+        if len(new) != len(old):
+            raise ValueError('turn drift')
+        return name, [[i, a, b] for i, (a, b) in enumerate(zip(old, new)) if a != b], None
+    except (OSError, IncompleteRead, ValueError, KeyError, TypeError, AttributeError) as exc:
+        # Do not print raw trace content, exception text, or URLs.
+        code = str(exc.code) if isinstance(exc, HTTPError) else type(exc).__name__
+        return name, [], code
+
+
+def recollect(cohort):
+    from benchmark.agent_intent import load_rows
+    reference = load_rows(cohort)
+    items = manifest(RUNS[cohort])
+    if [i for i, _ in items] != [r[0] for r in reference]:
+        raise ValueError('source task index changed')
     with ThreadPoolExecutor(max_workers=6) as pool:
-        valid = 0
-        for row in pool.map(collect, items):
-            valid += bool(row[2])
-            print('LABELS', json.dumps(row, separators=(',', ':')), flush=True)
-    if valid < 0.9 * len(items):
-        raise SystemExit('insufficient trace coverage')
+        records = list(pool.map(bound_delta, zip(items, reference)))
+    failures = [(name, err) for name, _, err in records if err]
+    if failures:
+        for failure in failures:
+            print('FAILED_SOURCE', json.dumps(failure), flush=True)
+        raise SystemExit('unpaired sources, no sensitivity estimates')
+    for name, delta, _ in records:
+        if delta:
+            print('DELTA', json.dumps([name, delta], separators=(',', ':')), flush=True)
+    print('PAIRED', cohort, len(records), flush=True)
+
+
+if __name__ == '__main__':
+    recollect(sys.argv[1])

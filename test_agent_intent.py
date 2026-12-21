@@ -82,3 +82,38 @@ class ForecastTests(TestCase):
         for fn, key in [(stats.study, 'results'), (stats.extension, 'extension')]:
             report = stats.ROOT / f'agent-intent-{key}.json'
             self.assertEqual(fn(), json.loads(report.read_text()))
+
+
+class ExtractionAudit(TestCase):
+    def test_heredoc_scope(self):
+        for text, code in [
+                ("cat <<EOF\nmake fake\nEOF\nmake real", "C"),
+                ("cat <<'X'\ngo test\nX\npytest", "T"),
+                ('echo start\ncat <<-"X"\n\tmake\n\tX\nls', 'I'),
+                ("cat <<A <<B\nmake\nA\ngo test\nB\ncargo test", 'R'),
+                ("cat <<X\nmake\n X\npytest", 'I'),
+                ("echo '<<WORD'\nmake", 'C'),
+                ("cat <<<word\nmake", 'C'),
+                ("cat <<X\nmake\nX\ncat <<Y\npytest\nY\nmake", 'C')]:
+            self.assertEqual(collect.classify([text]), code)
+        self.assertEqual(collect.classify(["cat <<X\nX\nmake"], legacy=True), 'I')
+
+    def test_pairing(self):
+        raw = json.dumps({'messages': [{'role': 'assistant', 'extra': {
+            'actions': [{'command': 'cat <<END\nEND\nmake'}]}}]}).encode()
+        ref = ['p__r-1', sha256(raw).hexdigest(), 'I', [0, 1, 0, 0]]
+        with mock.patch.object(collect, 'read', return_value=raw):
+            pair = ((ref[0], 'url'), ref)
+            self.assertEqual(collect.bound_delta(pair)[1], [[0, 'I', 'C']])
+            ref[1] = '0' * 64
+            self.assertIsNotNone(collect.bound_delta(pair)[2])
+
+    def test_failed_download_cannot_be_an_empty_delta(self):
+        with mock.patch.object(collect, 'read', side_effect=TimeoutError):
+            self.assertEqual(collect.bound_delta((('a', 'url'), ['a']))[2], 'TimeoutError')
+        with mock.patch.object(collect, 'manifest', return_value=[('a', 'url')]), \
+                mock.patch.object(stats, 'load_rows', return_value=[['a']]), \
+                mock.patch.object(collect, 'read', side_effect=TimeoutError), \
+                mock.patch('builtins.print'):
+            with self.assertRaises(SystemExit):
+                collect.recollect('gemini')
