@@ -77,3 +77,7 @@ An operating system can observe runnable threads and queues but may lack early i
 ## Open review
 
 Can a cheaper OS-only signal predict the same transition? Which real tasks produce useful labels early enough? Submit a [replication](../CONTRIBUTING.md) including negative outcomes. See [related work](../REFERENCES.md) and the [pilot](../benchmark/README.md). No priority or novelty claim is made.
+
+## 分片前缀恢复
+
+[中断后复核目录](prefix-resume.md)比较请求身份、分片代号和全量批读，保留代号复用及查询次数增加的反例。
