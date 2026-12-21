@@ -1,0 +1,288 @@
+{
+  "edited": {
+    "means": {
+      "ready_build": {
+        "returns": 195,
+        "hits": 0,
+        "pause": 0.0,
+        "resume": 0.0,
+        "tool": 17.207174,
+        "response": 17.207174,
+        "median": 17.149,
+        "with_pause": 17.207174,
+        "including_first": 17.200636
+      },
+      "ready_cache": {
+        "returns": 195,
+        "hits": 30,
+        "pause": 0.0,
+        "resume": 0.0,
+        "tool": 16.048938,
+        "response": 16.048938,
+        "median": 18.309,
+        "with_pause": 16.048938,
+        "including_first": 16.780749
+      },
+      "pause_build": {
+        "returns": 195,
+        "hits": 0,
+        "pause": 20.963815,
+        "resume": 20.254041,
+        "tool": 17.551426,
+        "response": 37.805467,
+        "median": 37.097,
+        "with_pause": 58.769282,
+        "including_first": 31.397523
+      },
+      "pause_cache": {
+        "returns": 195,
+        "hits": 30,
+        "pause": 20.645636,
+        "resume": 19.771144,
+        "tool": 16.459426,
+        "response": 36.230569,
+        "median": 38.104,
+        "with_pause": 56.876205,
+        "including_first": 30.685099
+      },
+      "api_build": {
+        "returns": 195,
+        "hits": 0,
+        "pause": 9.359405,
+        "resume": 7.831821,
+        "tool": 17.501477,
+        "response": 25.333297,
+        "median": 25.215,
+        "with_pause": 34.692703,
+        "including_first": 22.793509
+      },
+      "api_cache": {
+        "returns": 195,
+        "hits": 30,
+        "pause": 9.086077,
+        "resume": 7.901256,
+        "tool": 16.331554,
+        "response": 24.23281,
+        "median": 26.311,
+        "with_pause": 33.318887,
+        "including_first": 22.408124
+      }
+    },
+    "pairs": {
+      "pause_cache-ready_build": {
+        "delta": [
+          19.023395,
+          15.926747,
+          20.176614
+        ],
+        "saved_pct": -110.555019,
+        "equal_project": 19.030645,
+        "omit_one": [
+          18.141372,
+          19.784675
+        ],
+        "cohorts": {
+          "codex": 12.971,
+          "opus": 21.238074,
+          "gemini": 17.529786
+        }
+      },
+      "ready_cache-ready_build": {
+        "delta": [
+          -1.158236,
+          -3.798731,
+          -0.138776
+        ],
+        "saved_pct": 6.731122,
+        "equal_project": -1.009088,
+        "omit_one": [
+          -1.8875,
+          -0.492614
+        ],
+        "cohorts": {
+          "codex": -6.707,
+          "opus": 1.243778,
+          "gemini": -2.796321
+        }
+      },
+      "pause_cache-pause_build": {
+        "delta": [
+          -1.574897,
+          -4.095333,
+          -0.217362
+        ],
+        "saved_pct": 4.165793,
+        "equal_project": -1.008658,
+        "omit_one": [
+          -2.035872,
+          -0.905675
+        ],
+        "cohorts": {
+          "codex": -6.8915,
+          "opus": -0.250148,
+          "gemini": -2.438036
+        }
+      },
+      "pause_build-ready_build": {
+        "delta": [
+          20.598292,
+          19.938389,
+          20.883899
+        ],
+        "saved_pct": -119.707582,
+        "equal_project": 20.039303,
+        "omit_one": [
+          20.177245,
+          20.690349
+        ],
+        "cohorts": {
+          "codex": 19.8625,
+          "opus": 21.488222,
+          "gemini": 19.967821
+        }
+      },
+      "pause_cache-ready_cache": {
+        "delta": [
+          20.181631,
+          19.711915,
+          20.339646
+        ],
+        "saved_pct": -125.750565,
+        "equal_project": 20.039733,
+        "omit_one": [
+          20.028872,
+          20.277289
+        ],
+        "cohorts": {
+          "codex": 19.678,
+          "opus": 19.994296,
+          "gemini": 20.326107
+        }
+      },
+      "api_cache-pause_cache": {
+        "delta": [
+          -11.997759,
+          -12.210135,
+          -11.634404
+        ],
+        "saved_pct": 33.115016,
+        "equal_project": -11.981935,
+        "omit_one": [
+          -12.055904,
+          -11.907962
+        ],
+        "cohorts": {
+          "codex": -11.7555,
+          "opus": -11.799778,
+          "gemini": -12.145268
+        }
+      },
+      "api_cache-ready_build": {
+        "delta": [
+          7.025636,
+          4.247037,
+          8.001752
+        ],
+        "saved_pct": -40.82969,
+        "equal_project": 7.04871,
+        "omit_one": [
+          6.188351,
+          7.728771
+        ],
+        "cohorts": {
+          "codex": 1.2155,
+          "opus": 9.438296,
+          "gemini": 5.384518
+        }
+      },
+      "api_cache-api_build": {
+        "delta": [
+          -1.100487,
+          -3.881527,
+          -0.049143
+        ],
+        "saved_pct": 4.344034,
+        "equal_project": -1.024237,
+        "omit_one": [
+          -1.898819,
+          -0.416657
+        ],
+        "cohorts": {
+          "codex": -6.629,
+          "opus": 1.192815,
+          "gemini": -2.660312
+        }
+      },
+      "api_build-pause_build": {
+        "delta": [
+          -12.472169,
+          -12.747279,
+          -11.619704
+        ],
+        "saved_pct": 32.990386,
+        "equal_project": -11.966357,
+        "omit_one": [
+          -12.592583,
+          -12.090074
+        ],
+        "cohorts": {
+          "codex": -12.018,
+          "opus": -13.242741,
+          "gemini": -11.922991
+        }
+      },
+      "api_cache-ready_cache": {
+        "delta": [
+          8.183872,
+          7.969,
+          8.295331
+        ],
+        "saved_pct": -50.993228,
+        "equal_project": 8.057798,
+        "omit_one": [
+          8.075851,
+          8.221386
+        ],
+        "cohorts": {
+          "codex": 7.9225,
+          "opus": 8.194519,
+          "gemini": 8.180839
+        }
+      },
+      "resume_only_api_cache-pause_cache": {
+        "delta": [
+          -11.869887,
+          -12.019811,
+          -11.578062
+        ],
+        "saved_pct": 60.036422,
+        "equal_project": -11.826918,
+        "omit_one": [
+          -11.913928,
+          -11.803962
+        ],
+        "cohorts": {
+          "codex": -11.694,
+          "opus": -11.689,
+          "gemini": -12.003848
+        }
+      }
+    },
+    "projects": {
+      "jqlang__jq": 38,
+      "redis__redis": 29,
+      "nlohmann__json": 9,
+      "micropython__micropython": 15,
+      "fmtlib__fmt": 101,
+      "valkey-io__valkey": 2,
+      "babel__babel": 1
+    },
+    "exploratory": {
+      "miss_ms": 9.347279,
+      "hit_ms": -5.7434,
+      "break_even_pct": 61.940744
+    }
+  },
+  "passes": true,
+  "offsets": false
+}
