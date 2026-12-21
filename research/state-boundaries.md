@@ -2,6 +2,8 @@
 
 [事先固定的方案](https://github.com/chenyaqiang1123/AxiomOS/blob/4e266f9efd2a6575a21ff53e8b6701a548d6503d/benchmark/boundaries-plan.md) · [模型](../benchmark/state_boundaries.py) · [分情景计数及时间线](../benchmark/boundaries-results.json) · [回归](../test_boundaries.py)
 
+> [审阅后的补充](boundaries-review.md)列出独立依赖、非法映射反例及已上传未发布窗口。下文保留原方案和原时间线。
+
 **结论**　连续检查会掩盖单块判断的错误，数值一致也不能证明有权共享。副本全部跨域可覆盖本构造的任一整域失效，对任意两台机器失效的组合覆盖没有增益。两者都要求调用方声明条件，单报命中率或副本数无法判断能否继续。
 
 **English summary.** In finite controls, stopping at the first prefix miss hides invalid independent lookups. Domain separation protects against loss of one entire domain once replicas are ready. It leaves double-node coverage unchanged. These are model results only.

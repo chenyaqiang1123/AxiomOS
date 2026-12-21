@@ -98,6 +98,12 @@ FAULTS = {"node0": {0}, "domain_A": A, "domain_B": B, "cluster": NODES}
 
 def recover(peers, lost, ready, cloud_steps):
     """Use a complete generation. Cloud contains committed steps only."""
+    # A partial or aliased assignment violates this experiment's fixed budget.
+    # Validate before all() can short-circuit or zip() can truncate a mapping.
+    if (not isinstance(peers, (tuple, list)) or len(peers) != len(ORIGIN)
+            or any(type(node) is not int for node in peers)
+            or set(peers) != set(PEERS)):
+        raise ValueError("expected one distinct peer from PEERS per origin")
     if all(src not in lost or (dst in ready and dst not in lost)
            for src, dst in zip(ORIGIN, peers)):
         return 110
@@ -122,18 +128,31 @@ def placement():
     return result
 
 
-def timeline():
+def cloud_versions(uploaded, published):
+    """The publication flag is independent of how many shards have arrived."""
+    if (type(uploaded) is not int or not 0 <= uploaded <= len(ORIGIN)
+            or type(published) is not bool or (published and uploaded != len(ORIGIN))):
+        raise ValueError("invalid upload/publication state")
+    return (110,) if published else ()
+
+
+def timeline(*, split_commit=True):
+    # The original schedule published at tick 5. Post-review we add one
+    # fully uploaded, unpublished tick before the publication event.
+    stages = [(0, False)] * 4 + [(3, False)]
+    if split_commit:
+        stages.append((4, False))
+    stages.append((4, True))
     result = {}
     for near, far in ((1, 3), (3, 1), (2, 2)):
         times = result[f"{near}/{far}"] = {}
         for label, peers in (("near", PEERS), ("mixed", (2, 6, 3, 7)),
                              ("far", (6, 7, 2, 3))):
             rows = times[label] = []
-            for tick in range(6):
+            for tick, (uploaded, published) in enumerate(stages):
                 ready = [q for p, q in zip(ORIGIN, peers)
                          if tick >= (near if (p in A) == (q in A) else far)]
-                uploaded = (0, 0, 0, 0, 3, 4)[tick]
-                committed = (110,) if uploaded == 4 else ()
+                committed = cloud_versions(uploaded, published)
                 cloud = (100,) + committed
                 outcomes = {k: recover(peers, loss, ready, cloud)
                             for k, loss in FAULTS.items()}
@@ -142,12 +161,35 @@ def timeline():
                 outcomes["cluster_old_deleted"] = recover(peers, NODES, ready, committed)
                 rows.append(dict(tick=tick, peers_ready=ready, uploaded=uploaded,
                                  recovered_step=outcomes))
+                if split_commit:
+                    rows[-1]["published"] = published
     return result
 
 
 def run():
-    return dict(cache=cache(), placements=placement(), timeline=timeline())
+    """Reproduce the historical archive using its explicit co-commit schedule."""
+    return dict(cache=cache(), placements=placement(), timeline=timeline(split_commit=False))
+
+
+def review():
+    """Post-review evidence. Keep the original six ticks and archive intact."""
+    invalid = []
+    for peers, lost, ready in [((), NODES, ()), ((2, 3, 6), {5}, ()),
+                               ((2, 2, 6, 7), {0, 1}, (2,)),
+                               ((2, 3, 6, 7, 8), set(), ())]:
+        try:
+            recover(peers, lost, ready, (100,))
+        except ValueError:
+            invalid.append(dict(peers=list(peers), lost=sorted(lost),
+                                ready=list(ready), rejected=True))
+        else:
+            raise AssertionError("invalid mapping accepted")
+    return dict(invalid=invalid, timeline=timeline())
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), sort_keys=True, indent=2))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--review", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(review() if args.review else run(), sort_keys=True, indent=2))

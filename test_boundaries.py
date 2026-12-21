@@ -90,3 +90,59 @@ class Boundaries(unittest.TestCase):
                 done = rows[5]["recovered_step"]
                 self.assertEqual(done["cluster"], 110)
                 self.assertIsNone(done["cluster_and_cloud"])
+
+
+class RecoveryReview(unittest.TestCase):
+    def test_mapping_contract(self):
+        for bad in ((), (2, 3, 6), (2, 3, 6, 7, 8), (2, 2, 6, 7),
+                    (2, 3, 6, 8), (2, 3, 6, 0), (2, 3, 6, 7.0),
+                    None, set(b.PEERS)):
+            with self.subTest(peers=bad), self.assertRaises(ValueError):
+                b.recover(bad, {5}, (), (100,))
+        with self.assertRaises(ValueError):
+            b.recover((), b.NODES, (), (100,))
+        self.assertEqual(b.recover(b.PEERS, {5}, (), (100,)), 100)
+        self.assertEqual(b.recover(list(b.PEERS), {5}, (7,), (100,)), 110)
+
+    def test_all_placements_cover_every_origin(self):
+        from itertools import permutations
+        for mapping in permutations(b.PEERS):
+            for i, origin in enumerate(b.ORIGIN):
+                lost = {origin}
+                self.assertIsNone(b.recover(mapping, lost, (), ()))
+                self.assertEqual(b.recover(mapping, lost, (mapping[i],), ()), 110)
+                self.assertEqual(b.recover(mapping, lost | {mapping[i]}, b.PEERS, (100,)), 100)
+
+    def test_commit_requires_all_shards(self):
+        for count in range(4):
+            self.assertEqual(b.cloud_versions(count, False), ())
+            with self.assertRaises(ValueError):
+                b.cloud_versions(count, True)
+        for count, flag in ((-1, False), (5, False), (4.0, True), (4, 1)):
+            with self.assertRaises(ValueError):
+                b.cloud_versions(count, flag)
+        self.assertEqual(b.cloud_versions(4, False), ())
+        self.assertEqual(b.cloud_versions(4, True), (110,))
+
+    def test_window_and_archive(self):
+        review = b.review()
+        path = Path(b.__file__).with_name("boundaries-review.json")
+        self.assertEqual(review, json.loads(path.read_text(encoding="utf-8")))
+        self.assertEqual(len(review["invalid"]), 4)
+        cases = 0
+        for paths in review["timeline"].values():
+            for rows in paths.values():
+                cases += 1
+                self.assertEqual(len(rows), 7)
+                self.assertEqual([(r["tick"], r["uploaded"], r["published"])
+                                  for r in rows[4:]],
+                                 [(4, 3, False), (5, 4, False), (6, 4, True)])
+                self.assertEqual(rows[5]["peers_ready"], rows[6]["peers_ready"])
+                before, after = (r["recovered_step"] for r in rows[5:])
+                self.assertEqual(before["cluster"], 100)
+                self.assertIsNone(before["cluster_old_deleted"])
+                self.assertEqual(before["cloud_only"], 110)
+                self.assertEqual(after["cluster"], 110)
+                self.assertEqual(after["cluster_old_deleted"], 110)
+                self.assertIsNone(after["cluster_and_cloud"])
+        self.assertEqual(cases, 9)
