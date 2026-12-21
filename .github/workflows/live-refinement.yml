@@ -35,4 +35,7 @@ jobs:
           dpkg-query -W libsqlite3-dev
           cc -static -O2 -Wall -Wextra -Werror -I"$RUNNER_TEMP" benchmark/query_worker.c -lsqlite3 -lm -ldl -pthread -o "$RUNNER_TEMP/query"
       - name: Measure local IPC, simulated answer cost and timeout fallback
+        if: github.event_name == 'workflow_dispatch'
         run: /usr/bin/python3 -m benchmark.live_refine "$RUNNER_TEMP/query"
+      - name: Replicate both endpoints and measure intermediate service costs
+        run: /usr/bin/python3 -m benchmark.live_refine "$RUNNER_TEMP/query" --sweep

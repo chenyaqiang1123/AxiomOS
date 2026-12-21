@@ -27,8 +27,20 @@ BATCH, CLASS = 6, 7
 TIMEOUT_US, UNIT_US = 8000, 500
 
 
-def schedule():
-    rng = random.Random(SEED)
+SWEEP_SEED = 1415
+COSTS = (0, 100, 250, 500)
+SWEEP = tuple(f'{mode}_{cost}' for cost in COSTS for mode in ('exact', 'ask'))
+
+
+def unit(arm):
+    if arm in SWEEP:
+        return int(arm.split('_')[1])
+    return UNIT_US if arm.endswith('_cost') else 0
+
+
+def schedule(sweep=False):
+    arms = SWEEP if sweep else ARMS
+    rng = random.Random(SWEEP_SEED if sweep else SEED)
     # Alternate scale assignments between the two complete eight-position squares.
     layout = [(start, SCALES[(start+2*rep) % 4]) for rep in range(2) for start in range(8)]
     rng.shuffle(layout)
@@ -37,7 +49,7 @@ def schedule():
         order = rng.sample(range(q.N), q.N)
         yield b, 'initial', order, sizes
         for step in (0, 1, 7, 2, 6, 3, 5, 4):
-            yield b, ARMS[(start+step) % len(ARMS)], order, sizes
+            yield b, arms[(start+step) % len(arms)], order, sizes
 
 
 def serve(channel, sizes, arm):
@@ -52,8 +64,8 @@ def serve(channel, sizes, arm):
             continue
         else:
             values = sizes if k == BATCH else [sizes[k]]
-            if arm.endswith('_cost'):
-                time.sleep(UNIT_US*len(values)/1e6)
+            if unit(arm):
+                time.sleep(unit(arm)*len(values)/1e6)
             reply = struct.pack('!'+len(values)*'H', *values)
         try:
             channel.sendall(reply)
@@ -102,7 +114,7 @@ def exchange(channel, key):
 class Policy:
     """No access to SQL parameters. Cache only replies from the current wave."""
     def __init__(self, arm, channel):
-        require(arm in ('initial', *ARMS), 'bad arm')
+        require(arm in ('initial', *ARMS, *SWEEP), 'bad arm')
         self.arm, self.channel = arm, channel
         self.initial = []
         self.bounds = [(1, q.ROWS-1)]*q.N
@@ -210,7 +222,7 @@ def wave(apps, ctl, root, peer, trial, answers, cpu):
                 scans, decisions, end, count, tail]
 
 
-def run(binary):
+def run(binary, sweep=False):
     cpus = sorted(os.sched_getaffinity(0))
     info = q.docker('info', '--format', '{{.ServerVersion}} {{.CgroupVersion}} {{.CgroupDriver}}')
     require(len(cpus) >= 4 and info.endswith(' 2 systemd'), 'need 4 CPUs and cgroup v2')
@@ -218,19 +230,22 @@ def run(binary):
     meta = dict(arch=platform.machine(), kernel=platform.release(), cpus=cpus, docker=info,
                 sha=os.getenv('GITHUB_SHA'), run=os.getenv('GITHUB_RUN_ID'), cap=CAP,
                 timeout=TIMEOUT_US, unit=UNIT_US, answers=answers, fields=FIELDS)
-    print('LIVE_META '+json.dumps(meta), flush=True)
+    prefix = 'SWEEP' if sweep else 'LIVE'
+    if sweep:
+        meta['costs'] = COSTS
+    print(prefix+'_META '+json.dumps(meta), flush=True)
     with q.image(binary) as tag, q.child(sys.executable, '-m', 'benchmark.query_admission',
                                         '--peer', str(cpus[0])) as peer:
         require(q.read(peer) == b'ready', 'peer')
         os.sched_setaffinity(0, {cpus[1]})
-        for _, trials in itertools.groupby(schedule(), key=lambda x: x[0]):
+        for _, trials in itertools.groupby(schedule(sweep), key=lambda x: x[0]):
             with q.cohort(tag, cpus[0]) as (apps, ctl, ids):
                 q.set_cpus(ids, [cpus[0], cpus[2]])
                 name = q.docker('inspect', '--format', '{{.HostConfig.CgroupParent}}', ids[0])
                 root, _ = paths(name, ids)
                 rows = [wave(apps, ctl, root, peer, t, answers, cpus[3]) for t in trials]
                 packed = zlib.compress(json.dumps(rows, separators=(',', ':')).encode())
-                print('LIVE_GROUP '+base64.b64encode(packed).decode(), flush=True)
+                print(prefix+'_GROUP '+base64.b64encode(packed).decode(), flush=True)
 
 
 if __name__ == '__main__':
@@ -239,4 +254,4 @@ if __name__ == '__main__':
         with socket.socket(fileno=int(sys.argv[2])) as channel:
             serve(channel, list(map(int, sys.argv[5:])), sys.argv[4])
     else:
-        run(sys.argv[1])
+        run(sys.argv[1], '--sweep' in sys.argv)
