@@ -1,0 +1,71 @@
+{
+  "pin": "47e9b5b5934ac6a7e6e98d886699d1b287ddbcec",
+  "traces": {
+    "conversation": {
+      "calendar": {
+        "first_ties": 9,
+        "longest": 246,
+        "upper": {
+          "0": 105583,
+          "1000": 105583,
+          "10000": 105425
+        }
+      },
+      "info": {
+        "blocks": 276491,
+        "extra_ids": 12009,
+        "fewer_ids": 0,
+        "multiple_parents": 0,
+        "paths": 170899,
+        "reordered": 0,
+        "requests": 12031,
+        "tokens": 144793823
+      },
+      "oid": "5a371794b81d7fc7487ec8a02a2c631bcc7fbdf8"
+    },
+    "synthetic": {
+      "calendar": {
+        "first_ties": 0,
+        "longest": 373,
+        "upper": {
+          "0": 77740,
+          "1000": 77678,
+          "10000": 76735
+        }
+      },
+      "info": {
+        "blocks": 117888,
+        "extra_ids": 3989,
+        "fewer_ids": 0,
+        "multiple_parents": 0,
+        "paths": 40148,
+        "reordered": 0,
+        "requests": 3993,
+        "tokens": 61194628
+      },
+      "oid": "e4838049c0dcfc358a5f24ab08251279475cba94"
+    },
+    "toolagent": {
+      "calendar": {
+        "first_ties": 49,
+        "longest": 246,
+        "upper": {
+          "0": 226009,
+          "1000": 226009,
+          "10000": 225577
+        }
+      },
+      "info": {
+        "blocks": 386041,
+        "extra_ids": 23575,
+        "fewer_ids": 0,
+        "multiple_parents": 0,
+        "paths": 159983,
+        "reordered": 0,
+        "requests": 23608,
+        "tokens": 202940084
+      },
+      "oid": "b765599d1e0828b37f68d481563c385d3c11de54"
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "arms": {
+    "direct": {
+      "mean_ms": 3034.2816,
+      "step_ms": [
+        501.5824,
+        512.1749,
+        527.145,
+        502.5085,
+        493.3869,
+        497.484
+      ],
+      "hits": 0,
+      "by_unit": {
+        "adler32": 0,
+        "crc32": 0,
+        "infback": 0,
+        "inffast": 0,
+        "inflate": 0,
+        "inftrees": 0,
+        "uncompr": 0,
+        "zutil": 0
+      },
+      "peak_bytes": 0
+    },
+    "lru": {
+      "mean_ms": 3306.7477,
+      "step_ms": [
+        545.022,
+        549.9425,
+        560.262,
+        554.6425,
+        544.9411,
+        551.9376
+      ],
+      "hits": 0,
+      "by_unit": {
+        "adler32": 0,
+        "crc32": 0,
+        "infback": 0,
+        "inffast": 0,
+        "inflate": 0,
+        "inftrees": 0,
+        "uncompr": 0,
+        "zutil": 0
+      },
+      "peak_bytes": 32424
+    },
+    "freq": {
+      "mean_ms": 2738.4662,
+      "step_ms": [
+        562.427,
+        393.9937,
+        561.8855,
+        408.0478,
+        402.2754,
+        409.8369
+      ],
+      "hits": 160,
+      "by_unit": {
+        "adler32": 32,
+        "crc32": 0,
+        "infback": 0,
+        "inffast": 32,
+        "inflate": 0,
+        "inftrees": 32,
+        "uncompr": 32,
+        "zutil": 32
+      },
+      "peak_bytes": 32104
+    },
+    "cost": {
+      "mean_ms": 3077.5814,
+      "step_ms": [
+        567.5235,
+        461.4672,
+        561.2764,
+        452.8736,
+        545.6711,
+        488.7695
+      ],
+      "hits": 54,
+      "by_unit": {
+        "adler32": 20,
+        "crc32": 0,
+        "infback": 2,
+        "inffast": 24,
+        "inflate": 0,
+        "inftrees": 4,
+        "uncompr": 2,
+        "zutil": 2
+      },
+      "peak_bytes": 32584
+    }
+  },
+  "cost_minus": {
+    "direct": {
+      "delta_ms": [
+        43.2998,
+        -12.3019,
+        105.4167
+      ],
+      "saved_pct": -1.427,
+      "wins": 4,
+      "omit_one_ms": [
+        19.8979,
+        58.1436
+      ]
+    },
+    "lru": {
+      "delta_ms": [
+        -229.1664,
+        -292.9654,
+        -158.0013
+      ],
+      "saved_pct": 6.9303,
+      "wins": 8,
+      "omit_one_ms": [
+        -258.9477,
+        -210.119
+      ]
+    },
+    "freq": {
+      "delta_ms": [
+        339.1151,
+        273.5288,
+        410.2169
+      ],
+      "saved_pct": -12.3834,
+      "wins": 0,
+      "omit_one_ms": [
+        309.5164,
+        359.8219
+      ]
+    }
+  },
+  "unchanged_keys": [],
+  "passes": false
+}

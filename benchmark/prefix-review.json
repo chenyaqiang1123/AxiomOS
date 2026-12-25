@@ -1,0 +1,478 @@
+{
+  "posthoc": [
+    {
+      "change": "first_suffix",
+      "cut": 8,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 16,
+        "payload": 256,
+        "queries": 4,
+        "rows": 16,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 16,
+        "payload": 160,
+        "queries": 8,
+        "rows": 8,
+        "start": 8
+      },
+      "n": 16,
+      "valid": false
+    },
+    {
+      "change": "last_complete",
+      "cut": 8,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 16,
+        "payload": 256,
+        "queries": 4,
+        "rows": 16,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 16,
+        "payload": 160,
+        "queries": 8,
+        "rows": 8,
+        "start": 8
+      },
+      "n": 16,
+      "valid": false
+    },
+    {
+      "change": "filled",
+      "cut": 8,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 17,
+        "payload": 256,
+        "queries": 4,
+        "rows": 16,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 17,
+        "payload": 160,
+        "queries": 8,
+        "rows": 8,
+        "start": 8
+      },
+      "n": 16,
+      "valid": false
+    },
+    {
+      "change": "first_suffix",
+      "cut": 12,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 16,
+        "payload": 256,
+        "queries": 4,
+        "rows": 16,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 16,
+        "payload": 96,
+        "queries": 8,
+        "rows": 4,
+        "start": 12
+      },
+      "n": 16,
+      "valid": false
+    },
+    {
+      "change": "last_complete",
+      "cut": 12,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 16,
+        "payload": 256,
+        "queries": 4,
+        "rows": 16,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 16,
+        "payload": 96,
+        "queries": 8,
+        "rows": 4,
+        "start": 12
+      },
+      "n": 16,
+      "valid": false
+    },
+    {
+      "change": "filled",
+      "cut": 12,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 17,
+        "payload": 256,
+        "queries": 4,
+        "rows": 16,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 17,
+        "payload": 96,
+        "queries": 8,
+        "rows": 4,
+        "start": 12
+      },
+      "n": 16,
+      "valid": false
+    },
+    {
+      "change": "first_suffix",
+      "cut": 32,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 64,
+        "payload": 1024,
+        "queries": 4,
+        "rows": 64,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 64,
+        "payload": 544,
+        "queries": 8,
+        "rows": 32,
+        "start": 32
+      },
+      "n": 64,
+      "valid": false
+    },
+    {
+      "change": "last_complete",
+      "cut": 32,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 64,
+        "payload": 1024,
+        "queries": 4,
+        "rows": 64,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 64,
+        "payload": 544,
+        "queries": 8,
+        "rows": 32,
+        "start": 32
+      },
+      "n": 64,
+      "valid": false
+    },
+    {
+      "change": "filled",
+      "cut": 32,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 65,
+        "payload": 1024,
+        "queries": 4,
+        "rows": 64,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 65,
+        "payload": 544,
+        "queries": 8,
+        "rows": 32,
+        "start": 32
+      },
+      "n": 64,
+      "valid": false
+    },
+    {
+      "change": "first_suffix",
+      "cut": 60,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 64,
+        "payload": 1024,
+        "queries": 4,
+        "rows": 64,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 64,
+        "payload": 96,
+        "queries": 8,
+        "rows": 4,
+        "start": 60
+      },
+      "n": 64,
+      "valid": false
+    },
+    {
+      "change": "last_complete",
+      "cut": 60,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 64,
+        "payload": 1024,
+        "queries": 4,
+        "rows": 64,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 64,
+        "payload": 96,
+        "queries": 8,
+        "rows": 4,
+        "start": 60
+      },
+      "n": 64,
+      "valid": false
+    },
+    {
+      "change": "filled",
+      "cut": 60,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 65,
+        "payload": 1024,
+        "queries": 4,
+        "rows": 64,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 65,
+        "payload": 96,
+        "queries": 8,
+        "rows": 4,
+        "start": 60
+      },
+      "n": 64,
+      "valid": false
+    },
+    {
+      "change": "first_suffix",
+      "cut": 128,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 256,
+        "payload": 4096,
+        "queries": 4,
+        "rows": 256,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 256,
+        "payload": 2080,
+        "queries": 8,
+        "rows": 128,
+        "start": 128
+      },
+      "n": 256,
+      "valid": false
+    },
+    {
+      "change": "last_complete",
+      "cut": 128,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 256,
+        "payload": 4096,
+        "queries": 4,
+        "rows": 256,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 256,
+        "payload": 2080,
+        "queries": 8,
+        "rows": 128,
+        "start": 128
+      },
+      "n": 256,
+      "valid": false
+    },
+    {
+      "change": "filled",
+      "cut": 128,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 257,
+        "payload": 4096,
+        "queries": 4,
+        "rows": 256,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 257,
+        "payload": 2080,
+        "queries": 8,
+        "rows": 128,
+        "start": 128
+      },
+      "n": 256,
+      "valid": false
+    },
+    {
+      "change": "first_suffix",
+      "cut": 252,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 256,
+        "payload": 4096,
+        "queries": 4,
+        "rows": 256,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 256,
+        "payload": 96,
+        "queries": 8,
+        "rows": 4,
+        "start": 252
+      },
+      "n": 256,
+      "valid": false
+    },
+    {
+      "change": "last_complete",
+      "cut": 252,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 256,
+        "payload": 4096,
+        "queries": 4,
+        "rows": 256,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 256,
+        "payload": 96,
+        "queries": 8,
+        "rows": 4,
+        "start": 252
+      },
+      "n": 256,
+      "valid": false
+    },
+    {
+      "change": "filled",
+      "cut": 252,
+      "full": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 0,
+        "identities": 257,
+        "payload": 4096,
+        "queries": 4,
+        "rows": 256,
+        "start": 0
+      },
+      "guarded": {
+        "accepted": false,
+        "fallback": false,
+        "generations": 4,
+        "identities": 257,
+        "payload": 96,
+        "queries": 8,
+        "rows": 4,
+        "start": 252
+      },
+      "n": 256,
+      "valid": false
+    }
+  ],
+  "routes": {
+    "invalid_full": 42,
+    "outside_skip": 6,
+    "valid_full": 18,
+    "valid_skip": 12
+  }
+}

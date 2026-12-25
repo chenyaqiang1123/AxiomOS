@@ -1,0 +1,51 @@
+{
+  "training": {
+    "max_parameter_error": {
+      "full": 0.0,
+      "weights_only": 0.002577080662,
+      "no_momentum": 0.000327735164,
+      "no_position": 0.002757424054
+    },
+    "recovery": {
+      "weights": {
+        "latest_step": null,
+        "latest_exact": false,
+        "committed_step": 20,
+        "committed_exact": true
+      },
+      "optimizer": {
+        "latest_step": 37,
+        "latest_exact": true,
+        "committed_step": 20,
+        "committed_exact": true
+      },
+      "pending": {
+        "latest_step": 37,
+        "latest_exact": true,
+        "committed_step": 20,
+        "committed_exact": true
+      },
+      "committed": {
+        "latest_step": 37,
+        "latest_exact": true,
+        "committed_step": 37,
+        "committed_exact": true
+      },
+      "damaged": {
+        "latest_step": 37,
+        "latest_exact": false,
+        "committed_step": 20,
+        "committed_exact": true
+      }
+    }
+  },
+  "agent": {
+    "blind_effects": 2,
+    "deduplicated_effects": 1,
+    "workspace_drift": "reconcile",
+    "run_missing": "reconcile",
+    "unknown_effect": "reconcile",
+    "receipt": "reuse_receipt",
+    "idempotent": "retry_with_same_id"
+  }
+}
