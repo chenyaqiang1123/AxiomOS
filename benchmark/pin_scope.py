@@ -122,7 +122,7 @@ def trial(r, w, witness, path, s, cut):
     read_attempted = atomic or held
     if s[6] == "normal": w.execute("UPDATE reader_state SET done=1 WHERE session='R1'")
     reader_done = int(s[6] == "normal")
-    if cut == "after_u": event()
+    if cut == "after_u": deferred = int(not event())
     release_rejected = cross = 0
     if held and s[6] == "normal":
         before = w.execute("SELECT instance,generation,refs FROM slots WHERE slot=1").fetchone()
@@ -155,7 +155,7 @@ def trial(r, w, witness, path, s, cut):
     refs = witness.execute("SELECT COALESCE(sum(refs),0) FROM slots").fetchone()[0]
     mismatch = slot is None or tuple(slot[:3]) != ("A",1,7)
     wrong = delivered is not None and (not authoritative or delivered != "A")
-    return {"case_id":f"{s[0]}:{path}:{cut}","path":path,"scenario":s[0],"category":s[1],
+    result = {"case_id":f"{s[0]}:{path}:{cut}","path":path,"scenario":s[0],"category":s[1],
       "identity_event":s[2],"grant_event":s[3],"delta":s[4],"writer_cooperation":s[5],"reader_behavior":s[6],"cut":cut,"t_u":t_u,
       "observed_identity":slot,"observed_grant":grants,"authoritative_valid":authoritative,"read_attempted":read_attempted,
       "delivered":delivered,"payload_match":delivered=="A","wrong":wrong,"rejected_valid":authoritative and delivered is None,
@@ -164,6 +164,9 @@ def trial(r, w, witness, path, s, cut):
       "deferred_writes":deferred,"release_rejected":release_rejected,"reader_done":reader_done,"cross_incarnation_release":cross,
       "refs_leak":refs,"hold_steps":hold,"starvation_steps":starvation,"unapplied_write":int(s[2] in IDENTITY_WRITES and not applied),
       "revocation_lag_steps":lag,"delayed_revocation_visible_after_release":visible_after_release,"guard_selects":selects}
+    if s[1] == "in_scope_visible" and s[6] == "normal":
+        check(result["unapplied_write"] == 0, "in-scope deferred write did not converge")
+    return result
 
 def run():
     with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:

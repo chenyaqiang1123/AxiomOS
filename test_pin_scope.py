@@ -58,7 +58,7 @@ class PinScopeTest(unittest.TestCase):
    identity,grant,reader=events[sid]; pinned=path!="use_atomic"
    event_before_u=cut!="after_u"
    held=pinned and not (cut=="before_v" and identity in identity_writes-{"move"})
-   blocked=held and identity in identity_writes and sid not in uncooperative and cut in ("after_v","after_r")
+   blocked=held and identity in identity_writes and sid not in uncooperative and cut in ("after_v","after_r","after_u")
    identity_bad=event_before_u and identity in identity_writes-{"move"} and not blocked
    grant_bad=event_before_u and sid in invalid_now|delayed
    valid=not identity_bad and not grant_bad
@@ -74,6 +74,23 @@ class PinScopeTest(unittest.TestCase):
    self.assertEqual(row["rejected_valid"],valid and delivered is None)
    self.assertEqual(row["deferred_writes"],int(blocked))
    self.assertEqual(row["reader_done"],int(reader=="normal"))
+   releases=held and reader=="normal"
+   changed_before_release=cut in ("after_v","after_r","after_u") and identity in identity_writes and sid in uncooperative
+   conditional=path in ("pin_cond_release","pin_atomic_cond")
+   release_rejected=releases and conditional and changed_before_release
+   cross_release=releases and not conditional and changed_before_release
+   refs_leak=held and (reader=="crash" or release_rejected)
+   starvation=4 if held and reader=="crash" and identity in identity_writes and sid not in uncooperative and cut!="before_v" else 0
+   unapplied=held and identity in identity_writes and reader=="crash" and sid not in uncooperative and cut!="before_v"
+   self.assertEqual(row["release_rejected"],int(release_rejected),row["case_id"])
+   self.assertEqual(row["refs_leak"],int(refs_leak),row["case_id"])
+   self.assertEqual(row["hold_steps"],(1 if reader=="normal" else 4) if held else 0,row["case_id"])
+   self.assertEqual(row["starvation_steps"],starvation,row["case_id"])
+   self.assertEqual(row["cross_incarnation_release"],int(cross_release),row["case_id"])
+   self.assertEqual(row["unapplied_write"],int(unapplied),row["case_id"])
+
+  normal_scope=[r for r in self.rows if r["category"]=="in_scope_visible" and r["reader_behavior"]=="normal"]
+  self.assertFalse(any(r["unapplied_write"] for r in normal_scope))
 
  def test_h1_concrete_assertions(self):
   scope=[r for r in self.rows if r["category"]=="in_scope_visible"]
