@@ -137,3 +137,7 @@ Can a cheaper OS-only signal predict the same transition? Which real tasks produ
 [验证与使用](check-use.md)、[授权租约范围](lease-scope.md)、[pin 与条件释放](pin-scope.md)、
 [撤销屏障](revocation-barrier.md)。该契约是研究边界与观察器条款，不改写 v0.4 发布验收条件。
 
+## 当前有效性契约审计
+
+[可执行归档审计](validity-audit.md)只读核对 #22–#25 的字段代数、分层分母与固定摘要；PASS 不代表独立重跑 DB 或 witness。
+
