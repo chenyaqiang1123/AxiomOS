@@ -165,6 +165,48 @@ class ValidityAuditTests(unittest.TestCase):
         a = self.mutate("#25", lambda r: r["queue_bypass"], queue_bypass=0)
         self.assertCaught("E-25-queue-bypass", a)
 
+    def test_m28_22_rejected_valid_summary(self):
+        a = self.mutate("#22", lambda r: r["event"] != "reuse" and r["valid"] and r["delivered"] is not None,
+                        rejected_valid=True)
+        self.assertCaught("E-22-rejected-valid", a)
+
+    def test_m29_23_rejected_valid_summary(self):
+        a = self.mutate("#23", lambda r: r["category"] in ("baseline", "in_scope") and r["authoritative_valid"],
+                        rejected_valid=True)
+        self.assertCaught("E-23-rejected-valid", a)
+
+    def test_m30_24_rejected_valid_summary(self):
+        a = self.mutate("#24", lambda r: r["category"] == "in_scope_visible" and r["authoritative_valid"],
+                        rejected_valid=True)
+        self.assertCaught("E-24-rejected-valid", a)
+
+    def test_m31_25_h1_rejected_valid_summary(self):
+        a = self.mutate("#25", lambda r: r["scenario"] == "S01" and r["authoritative_valid"],
+                        rejected_valid=True)
+        self.assertCaught("E-25-H1-rejected-valid", a)
+
+    def test_m32_25_h2_rejected_valid_summary(self):
+        a = self.mutate("#25", lambda r: r["scenario"] == "X04" and r["path"] == "auth_read",
+                        rejected_valid=True)
+        self.assertCaught("E-25-H2-rejected-valid", a)
+
+    def test_m33_25_x05_identity_summary(self):
+        a = self.mutate("#25", lambda r: r["scenario"] == "X05" and r["identity_mismatch_delivery"],
+                        identity_mismatch_delivery=False)
+        self.assertCaught("E-25-X05-identity-mismatch-delivery", a)
+
+    def test_m34_23_after_u_boundary(self):
+        a = self.mutate("#23", lambda r: r["cut"] == "after_u", t_u=1)
+        self.assertCaught("C12-23-after-u-boundary", a)
+
+    def test_m35_24_after_u_boundary(self):
+        a = self.mutate("#24", lambda r: r["cut"] == "after_u", t_u=1)
+        self.assertCaught("C12-24-after-u-boundary", a)
+
+    def test_m36_25_after_u_boundary(self):
+        a = self.mutate("#25", lambda r: r["cut"] == "after_u", t_u=1)
+        self.assertCaught("C12-25-after-u-boundary", a)
+
 
 if __name__ == "__main__":
     unittest.main()
