@@ -4,6 +4,8 @@
 
 [原方案](check-use-plan.md)对应[测量实现 76b65cc](https://github.com/chenyaqiang1123/AxiomOS/blob/76b65cc89db3d5098b983e62ed0da73f87163f98/benchmark/check_use.py)。Linux x86-64，Python 3.12.16，SQLite 3.55.0。命令在 Bash 子进程内设置 ulimit -v 524288、ulimit -f 1024 后执行 timeout 60s python3 -m benchmark.check_use。退出码 1。输出 0 字节，0 行。未把可能完成的内部操作算成样本，无法从这次输出恢复停止序号。未改变初始判据。
 
+上述版本是实际执行记录；仓库未附完整环境清单或原始版本命令输出，也未见本 PR 的 x86-64/Arm64 双架构 CI 结果，待 CI 核实。`ulimit -v` 是 Linux/Bash 的地址空间限制，macOS Bash 不提供该选项，不能在 macOS 原样复现。
+
 ```text
 check_use.py:136  rows = list(run())
 check_use.py:132  yield trial(*conns, method, event, cut)
@@ -16,4 +18,4 @@ sqlite3.OperationalError: disk I/O error
 
 ## 第二次执行前冻结
 
-只允许一次独立的修正执行。五条策略、八个事件、四个时点、顺序、判据、代码、60 秒、512 MiB 地址空间和 1 MiB 结果上限不变。将文件上限作用于结果流，日志和数据库留在临时目录自动清理。用 wrapper 汇集同一个 run() 的记录，检查行数与大小后排他创建新文件。失败同样记为未决并停止，不再试跑。禁止把第一轮计入分母或称为成功。回归不增加样本。
+只允许一次独立的修正执行。五条策略、八个事件、四个时点、顺序、判据、代码、60 秒、512 MiB 地址空间和 1 MiB 结果上限不变。取消会连带限制 SQLite WAL 的进程级 `ulimit -f`；改由 wrapper 汇集同一个 run() 的记录，在排他创建结果文件前检查行数与 1 MiB 大小上限，日志和数据库留在临时目录自动清理。失败同样记为未决并停止，不再试跑。禁止把第一轮计入分母或称为成功。回归不增加样本。

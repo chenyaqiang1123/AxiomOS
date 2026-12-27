@@ -16,7 +16,9 @@ class CheckUse(unittest.TestCase):
         cls.rows = [json.loads(line) for line in cls.path.read_bytes().splitlines()]
         cls.index = {(r['method'], r['event'], r['cut']): r for r in cls.rows}
 
-    def test_matrix_and_reproduction(self):
+    def test_matrix_and_archive_determinism(self):
+        # This checks deterministic reproduction and archive identity, not an
+        # independent oracle for the experiment's semantics.
         self.assertEqual(len(self.rows), 160)
         self.assertEqual(set(self.index), set(product(m.METHODS, m.EVENTS, m.CUTS)))
         with tempfile.TemporaryDirectory() as tmp:
@@ -36,10 +38,16 @@ class CheckUse(unittest.TestCase):
                 self.assertFalse(out.exists())
 
     def test_reference_from_schedule(self):
-        # Compute reference labels without reading the experiment's FINAL table.
+        # Independently encode the committed state expected from the schedule.
+        base = ('A', 1, 7, 1, 0)
+        final = dict(none=base, other=base, move=('A', 1, 7, 1, 1), delete=None,
+                     rebind=('B', 2, 8, 1, 0), recreate=('A', 2, 8, 1, 0),
+                     revoke=('A', 1, 7, 0, 0), reuse=('B', 2, 7, 1, 0))
         for (method, event, cut), r in self.index.items():
             pinned = (method == 'pin' and cut in ('after_v', 'after_r')
                       and event in ('delete', 'rebind', 'recreate', 'move', 'reuse'))
+            expected = base if pinned or cut == 'after_u' else final[event]
+            self.assertEqual(None if r['observed'] is None else tuple(r['observed']), expected)
             valid = pinned or cut == 'after_u' or event in ('none', 'other', 'move')
             self.assertEqual(r['deferred'], pinned)
             self.assertEqual(r['valid'], valid)
