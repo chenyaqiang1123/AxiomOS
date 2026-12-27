@@ -59,6 +59,10 @@ class ValidityAuditTests(unittest.TestCase):
         payload = json.loads(sub.stdout)
         self.assertEqual(0, sub.returncode)
         self.assertEqual({"#24"}, {c["archive"] for c in payload["checks"]})
+        consume = subprocess.run(cmd + ["--archives", "#28"], cwd=ROOT, text=True, capture_output=True)
+        consume_payload = json.loads(consume.stdout)
+        self.assertEqual(0, consume.returncode)
+        self.assertEqual({"#28"}, {c["archive"] for c in consume_payload["checks"]})
 
     def test_read_only_and_injection_sha_unchanged(self):
         before = {a: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for a,p in self.paths.items()}
@@ -69,7 +73,7 @@ class ValidityAuditTests(unittest.TestCase):
 
     def test_c8_is_document_only(self):
         checks = [c for c in audit_archives(self.archives).checks if c.clause == "C8"]
-        self.assertEqual(5, len(checks))
+        self.assertEqual(6, len(checks))
         self.assertTrue(all(c.result == "NOT_CHECKABLE" and c.provenance == "doc-only" for c in checks))
 
     def test_m01(self):
@@ -261,6 +265,60 @@ class ValidityAuditTests(unittest.TestCase):
         report = audit_archives({"#30": self.archives["#30"]}, sizes=sizes)
         failed = {c.id for c in report.checks if c.result == "FAIL"}
         self.assertTrue({"S-30-bytes", "S-30-sha256"} <= failed)
+
+    def test_m49_28_consumed_stale(self):
+        a = self.mutate("#28", lambda r: r["consumed_stale"], consumed_stale=0)
+        self.assertCaught("E-28-H1-summary", a)
+
+    def test_m50_28_false_reject(self):
+        a = self.mutate("#28", lambda r: r["scenario"] == "X04" and r["false_reject"], false_reject=0)
+        self.assertCaught("C1-28-X04-fail-closed", a)
+
+    def test_m51_28_revalidation_blocked(self):
+        a = self.mutate("#28", lambda r: r["revalidation_blocked"], revalidation_blocked=0)
+        self.assertCaught("E-28-path-totals", a)
+
+    def test_m52_28_row_and_unique_key(self):
+        a = copy.deepcopy(self.archives); a["#28"].append(copy.deepcopy(a["#28"][0]))
+        report = audit_archives(a)
+        failed = {c.id for c in report.checks if c.result == "FAIL"}
+        self.assertTrue({"S-28-rows", "S-28-unique-key"} <= failed)
+
+    def test_m53_28_matrix_path(self):
+        a = self.mutate("#28", lambda r: r["path"] == "blind_consume", path="unknown")
+        self.assertCaught("S-28-matrix", a)
+
+    def test_m54_28_witness_count(self):
+        a = self.mutate("#28", lambda r: r["layer"] == "H1" and not r["authoritative_valid_at_U2"], authoritative_valid_at_U2=True)
+        self.assertCaught("E-28-H1-U2-witness", a)
+
+    def test_m55_28_x01_boundary(self):
+        a = self.mutate("#28", lambda r: r["scenario"] == "X01", post_u2_revocation=0)
+        self.assertCaught("C9-28-X01-window", a)
+
+    def test_m56_28_x05_boundary(self):
+        a = self.mutate("#28", lambda r: r["scenario"] == "X05" and r["path"] == "revalidate_u2_barrier", wait_steps=1)
+        self.assertCaught("C7-28-X05-barrier", a)
+
+    def test_m57_28_x06_boundary(self):
+        a = self.mutate("#28", lambda r: r["scenario"] == "X06" and r["path"] == "revalidate_u2_auth_read", revalidation_blocked=0)
+        self.assertCaught("C5-28-X06-bypass", a)
+
+    def test_m58_28_expected_path_table(self):
+        e = copy.deepcopy(EXPECTED); e["#28"]["total"] = tuple(((6, 5, 0, 0),) + e["#28"]["total"][1:])
+        self.assertCaught("E-28-path-totals", expectations=e)
+
+    def test_m59_28_size_and_sha(self):
+        report = audit_archives({"#28": self.archives["#28"]}, sizes={"#28": {"bytes": 1, "sha256": "tampered"}})
+        failed = {c.id for c in report.checks if c.result == "FAIL"}
+        self.assertTrue({"S-28-bytes", "S-28-sha256"} <= failed)
+
+    def test_m60_28_archive_bytes(self):
+        data = self.paths["#28"].read_bytes() + b"\n"
+        sizes = {"#28": {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}}
+        report = audit_archives({"#28": self.archives["#28"]}, sizes=sizes)
+        failed = {c.id for c in report.checks if c.result == "FAIL"}
+        self.assertTrue({"S-28-bytes", "S-28-sha256"} <= failed)
 
 
 if __name__ == "__main__":

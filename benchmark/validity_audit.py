@@ -1,4 +1,4 @@
-"""Read-only executable audit of the #22--#25 and #30 validity archives.
+"""Read-only executable audit of the #22--#25, #28, and #30 validity archives.
 
 This checks archived field algebra and pre-declared summary expectations.  It does
 not rerun SQLite, the witness, or any experiment implementation.
@@ -24,6 +24,8 @@ def _h1(r): return r.get("scenario") in {f"S{i:02d}" for i in range(1, 11)}
 def _h2(r): return r.get("scenario") == "S11" or r.get("scenario") in {f"X{i:02d}" for i in range(1, 7)}
 def _pa_h1(r): return r.get("scenario") in {f"S{i:02d}" for i in range(1, 12)}
 def _pa_h2(r): return not _pa_h1(r)
+def _cr_h1(r): return r.get("layer") == "H1"
+def _cr_h2(r): return r.get("layer") == "H2"
 
 
 ARCHIVE_SPECS = {
@@ -47,6 +49,11 @@ ARCHIVE_SPECS = {
             "fields": frozenset("authoritative_valid barrier_timeout barrier_wait_steps blocked_steps case_id category cut delivered delta expired_delivery grant_event identity_event identity_mismatch_delivery missing observed_grant observed_identity other_queue_converged path payload_match post_u_revocation post_u_wrong queue_bypass refs_leak rejected_by_barrier rejected_valid revocation_lag_steps revocation_never_visible revoked_delivery scenario t_u wait_cap_k writer_cooperation wrong".split()),
             "key": ("case_id",), "scope": _h1,
             "view": {"authoritative_valid": "authoritative_valid", "observed_identity": "observed_identity"}},
+    "#28": {"file": "benchmark/consume-revalidation-results.jsonl", "rows": 60, "bytes": 55197,
+            "sha256": "1103e883e0bf7c6008cf58866f597cb49b9da7f9616cc12598a634ae7a174e89",
+            "fields": frozenset("authoritative_valid_at_U authoritative_valid_at_U2 authoritative_valid_at_effect barrier_timeout blocked_steps case_id category consumed_stale delivered_at_U delta effect_after_revocation effect_executed event expired_effect false_reject identity_mismatch_effect layer observed_identity_u observed_identity_u2 other_queue_converged path payload_match post_u2_revocation post_u_revocation queue_bypass rejected_by_barrier rejected_consume revalidation_attempts revalidation_blocked revocation_lag_steps revocation_never_visible scenario t_e_step t_effect t_u t_u2_actual u2_available wait_cap_k wait_steps writer_cooperation wrong_delivery_at_U".split()),
+            "key": ("case_id",), "scope": lambda r: True,
+            "view": {"authoritative_valid": "authoritative_valid_at_U", "observed_identity": "observed_identity_u"}},
     "#30": {"file": "benchmark/pin-authority-results.jsonl", "rows": 400, "bytes": 404324,
             "sha256": "0352b5bf787de635198688b29e603e39ef435acb0502b9c6891dd71c0ce3e731",
             "fields": frozenset("authoritative_valid barrier_timeout barrier_wait_steps binding blocked_steps case_id category cross_incarnation_release cut deferred_writes delivered delta expired_delivery grant_event guard_selects hold_steps identity_event identity_mismatch_delivery missing observed_grant observed_identity other_queue_converged path payload_match post_u_revocation post_u_wrong queue_bypass read_attempted reader_behavior reader_done refs_leak rejected_by_barrier rejected_valid release_rejected revocation_lag_steps revocation_never_visible revoked_delivery scenario starvation_steps t_u unapplied_write wait_cap_k writer_cooperation wrong".split()),
@@ -132,6 +139,16 @@ EXPECTED = {
             "post_u_wrong": {p: 4 for p in ("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth")},
         },
     },
+    "#28": {
+        "paths": ("blind_consume", "auth_u_blind_consume", "revalidate_u2",
+                  "revalidate_u2_auth_read", "revalidate_u2_barrier"),
+        "h1": ((4, 3, 0, 0, 0, 0), (3, 2, 0, 0, 0, 0),
+               (1, 1, 0, 3, 0, 0), (0, 0, 0, 4, 0, 0), (0, 0, 0, 4, 1, 1)),
+        "h2": ((3, 2, 0, 0, 0, 0), (3, 2, 0, 0, 0, 0),
+               (2, 2, 1, 1, 0, 0), (1, 1, 1, 2, 0, 0), (2, 2, 2, 1, 2, 3)),
+        "total": ((7, 5, 0, 0), (6, 4, 0, 0), (3, 3, 1, 4),
+                  (1, 1, 1, 6), (2, 2, 2, 5)),
+    },
 }
 
 
@@ -175,7 +192,16 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
         add(f"S-{arc[1:]}-schema", "S", arc, all(set(r) == spec["fields"] for r in rows), "every row has the declared archive field set")
         keys = [tuple(r.get(k) for k in spec["key"]) for r in rows]
         add(f"S-{arc[1:]}-unique-key", "S", arc, len(keys) == len(set(keys)), "archive keys are unique")
-        add(f"S-{arc[1:]}-cuts", "S", arc, all(r.get("cut") in CUTS for r in rows), "cut vocabulary is fixed")
+        if arc != "#28":
+            add(f"S-{arc[1:]}-cuts", "S", arc, all(r.get("cut") in CUTS for r in rows), "cut vocabulary is fixed")
+        else:
+            add("S-28-matrix", "S", arc,
+                Counter((r.get("layer"), r.get("scenario"), r.get("path")) for r in rows) ==
+                Counter((layer, scenario, path)
+                        for layer, prefix in (("H1", "S"), ("H2", "X"))
+                        for scenario in (f"{prefix}{i:02d}" for i in range(1, 7))
+                        for path in EXPECTED["#28"]["paths"]),
+                "five paths cover H1 S01-S06 and H2 X01-X06 exactly once")
         if sizes and arc in sizes:
             meta = sizes[arc]
             add(f"S-{arc[1:]}-bytes", "S", arc, meta.get("bytes") == spec["bytes"], f"expected {spec['bytes']}, actual {meta.get('bytes')}")
@@ -189,7 +215,16 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
                     r.get("rejected_valid") == (bool(v) and d is None) and
                     r.get("missing") == (ident is None) and
                     (arc == "#25" or isinstance(r.get("read_attempted"), bool)))
-        add(f"C1-{arc[1:]}-truth-algebra", "C1", arc, all(truth(r) for r in rows), "wrong/rejected_valid/missing agree with U-point truth")
+        if arc != "#28":
+            add(f"C1-{arc[1:]}-truth-algebra", "C1", arc, all(truth(r) for r in rows), "wrong/rejected_valid/missing agree with U-point truth")
+        else:
+            add("C1-28-consume-algebra", "C1", arc, all(
+                r["consumed_stale"] == bool(r["effect_executed"] and not r["authoritative_valid_at_effect"]) and
+                r["false_reject"] == bool(r["rejected_consume"] and r["authoritative_valid_at_effect"])
+                for r in rows), "stale consume and false reject agree with effect-point authority")
+            add("C1-28-U-point-algebra", "C1", arc, all(
+                r["wrong_delivery_at_U"] == bool(r["delivered_at_U"] is not None and not r["authoritative_valid_at_U"])
+                for r in rows), "wrong_delivery_at_U agrees with U-point authority")
         skip(f"C1-{arc[1:]}-witness-independence", "C1", arc, "archive cannot prove the query_only witness or transaction", ["witness SQL", "query_only connection"])
         skip(f"C8-{arc[1:]}-transaction-domain", "C8", arc, "physical transaction-domain separation was not simulated", ["cross-transaction-domain evidence"])
         skip(f"C12-{arc[1:]}-model-scope", "C12", arc, "model scope is a documented premise, not a row property", ["production/distributed evidence"])
@@ -201,7 +236,7 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
             skip("C7-22-cost", "C7", arc, "barrier cost fields absent", ["blocked_steps", "barrier_timeout"])
             skip("C9-22-post-u", "C9", arc, "post-U effects absent", ["post_u_revocation", "post_u_wrong"])
             skip("C10-22-release", "C10", arc, "pin result pattern exists; release guard fields do not", ["release_rejected", "refs_leak"])
-        else:
+        elif arc != "#28":
             def identity(r):
                 ident = r.get("observed_identity"); grant = r.get("observed_grant")
                 ilen = 5 if arc in ("#24", "#30") else 4
@@ -213,6 +248,13 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
                 return shape and gshape and r.get("identity_mismatch_delivery") == mismatch
             add(f"C2-{arc[1:]}-identity-algebra", "C2", arc, all(identity(r) for r in rows), "identity/grant shapes and mismatch delivery agree")
             add(f"C11-{arc[1:]}-payload-algebra", "C11", arc, all(r.get("payload_match") == (r.get("delivered") == "A") for r in rows), "payload_match agrees with delivered payload")
+        else:
+            skip("C5-28-derived-diagnostics", "C5", arc,
+                 "queue/visibility/lag/convergence fields are schedule-derived diagnostics, not DB measurements",
+                 ["independent DB visibility observations"])
+            skip("C11-28-stale-decomposition", "C11", arc,
+                 "identity_mismatch_effect and expired_effect are not an exhaustive stale-cause decomposition",
+                 ["exhaustive stale-effect causes"])
 
     if "#22" in archives:
         rows = list(archives["#22"]); exp = expectations["#22"]
@@ -349,6 +391,44 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
         x05 = {p: sum(r["wrong"] for r in h2 if r["scenario"] == "X05" and r["path"] == p) for p in paths}
         add("C5-30-H2d-X05", "C5", "#30", x05 == dict(zip(paths, (3, 3, 0, 3, 0))), f"expected X05 wrong 3/3/0/3/0, actual {x05}")
         add("C9-30-H2e-post-u-scope", "C9", "#30", all(not r["post_u_wrong"] or (r["scenario"] == "X04" and r["post_u_revocation"]) for r in rows), "post_u_wrong is gated to X04 with a post-U revocation", "derived-from-schedule")
+    if "#28" in archives:
+        rows = list(archives["#28"]); exp = expectations["#28"]; paths = exp["paths"]
+        fields = ("consumed_stale", "effect_after_revocation", "false_reject", "revalidation_blocked")
+        for label, pred in (("H1", _cr_h1), ("H2", _cr_h2)):
+            actual = tuple(tuple(sum(bool(r[f]) for r in rows if pred(r) and r["path"] == p) for f in fields) +
+                           (sum(r["wait_steps"] for r in rows if pred(r) and r["path"] == p),
+                            sum(r["blocked_steps"] for r in rows if pred(r) and r["path"] == p)) for p in paths)
+            add(f"E-28-{label}-summary", "C3", "#28", actual == exp[label.lower()],
+                f"expected {exp[label.lower()]}, actual {actual}")
+        actual = tuple(tuple(sum(bool(r[f]) for r in rows if r["path"] == p) for f in fields) for p in paths)
+        add("E-28-path-totals", "C3", "#28", actual == exp["total"], f"expected {exp['total']}, actual {actual}")
+        add("E-28-overall-totals", "C3", "#28",
+            tuple(sum(bool(r[f]) for r in rows) for f in fields) == (19, 15, 4, 15),
+            "expected stale/revocation/false-reject/blocked 19/15/4/15")
+        h1 = [r for r in rows if _cr_h1(r)]
+        add("E-28-H1-U-witness", "C1", "#28", all(
+            (sum(r["authoritative_valid_at_U"] for r in h1 if r["path"] == p),
+             sum(not r["authoritative_valid_at_U"] for r in h1 if r["path"] == p)) == (4, 2) for p in paths),
+            "expected U witness valid/invalid 4/2 per path")
+        add("E-28-H1-U2-witness", "C1", "#28", all(
+            (sum(r["authoritative_valid_at_U2"] for r in h1 if r["path"] == p),
+             sum(not r["authoritative_valid_at_U2"] for r in h1 if r["path"] == p)) == (1, 5) for p in paths),
+            "expected U2 witness valid/invalid 1/5 per path")
+        frozen = {p: (sum(r["consumed_stale"] for r in h1 if r["path"] == p),
+                      sum(r["false_reject"] for r in h1 if r["path"] == p)) for p in paths}
+        add("C3-28-H1-frozen-criterion", "C3", "#28",
+            frozen == dict(zip(paths, ((4, 0), (3, 0), (1, 0), (0, 0), (0, 0)))),
+            f"authoritative/barrier rechecks alone meet zero-stale/zero-false-reject: {frozen}")
+        by_scenario = {s: [r for r in rows if r["scenario"] == s] for s in (f"X{i:02d}" for i in range(1, 7))}
+        add("C9-28-X01-window", "C9", "#28", all(r["post_u2_revocation"] and r["effect_executed"] and r["consumed_stale"] and r["effect_after_revocation"] for r in by_scenario["X01"]), "X01 revokes after U2 and all paths execute stale effect")
+        add("C9-28-X02-after-effect", "C9", "#28", all(r["post_u2_revocation"] and r["effect_executed"] and not r["consumed_stale"] and not r["effect_after_revocation"] for r in by_scenario["X02"]), "X02 post-effect revocation does not invalidate effect")
+        add("C2-28-X03-identity", "C2", "#28", all((r["rejected_consume"] if r["path"].startswith("revalidate_u2") else r["consumed_stale"]) for r in by_scenario["X03"]), "X03 changed identity is rejected by all three rechecks")
+        add("C1-28-X04-fail-closed", "C1", "#28", sum(r["false_reject"] for r in by_scenario["X04"]) == 3 and all(r["false_reject"] == r["path"].startswith("revalidate_u2") for r in by_scenario["X04"]), "X04 three rechecks fail closed and falsely reject")
+        add("C7-28-X05-barrier", "C7", "#28", [(r["path"], r["wait_steps"], r["barrier_timeout"], r["false_reject"]) for r in by_scenario["X05"] if r["wait_steps"] or r["barrier_timeout"] or r["false_reject"]] == [("revalidate_u2_barrier", 2, 1, 1)], "X05 only barrier waits 2, times out, and falsely rejects")
+        x06 = {r["path"]: (r["consumed_stale"], r["revalidation_blocked"]) for r in by_scenario["X06"]}
+        add("C5-28-X06-bypass", "C5", "#28", x06 == dict(zip(paths, ((1, 0), (1, 0), (1, 0), (0, 1), (1, 0)))), f"expected visible/barrier miss and authoritative block, actual {x06}")
+        add("C7-28-wait-timeout-algebra", "C7", "#28", all(r["wait_steps"] <= r["wait_cap_k"] and (not r["barrier_timeout"] or r["rejected_consume"]) for r in rows), "wait stays within cap and timeout rejects")
+        add("C9-28-effect-algebra", "C9", "#28", all(not r["effect_executed"] or not r["rejected_consume"] for r in rows), "a rejected consume never executes its effect")
     ids = [c.id for c in checks]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate check id")
@@ -373,7 +453,7 @@ def _resolve_archives(values):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archives", nargs="+", help="archive ids (#22..#25, #30) or JSONL paths")
+    parser.add_argument("--archives", nargs="+", help="archive ids (#22..#25, #28, #30) or JSONL paths")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
