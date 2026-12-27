@@ -51,6 +51,7 @@ H1 is 24 invalid plus 16 valid rows per path; H2 is 12 invalid plus 16 valid row
 
 The original four expected archives contain 160, 360, 360, and 408 rows.
 The #30 pin-authority archive contains 400 rows with exactly 44 fields and a unique `case_id`.
+Its fixed `benchmark/pin-authority-results.jsonl` SHA-256 is `0352b5bf787de635198688b29e603e39ef435acb0502b9c6891dd71c0ce3e731` (400 rows, 404,324 bytes).
 The CLI additionally verifies their exact bytes and SHA-256 digests.
 The pure `audit_archives` kernel accepts in-memory row sequences, so mutations never touch those files.
 
