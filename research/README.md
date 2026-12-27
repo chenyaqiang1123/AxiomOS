@@ -131,3 +131,9 @@ Can a cheaper OS-only signal predict the same transition? Which real tasks produ
 
 [中断后复核目录](prefix-resume.md)比较请求身份、分片代号和全量批读，保留代号复用及查询次数增加的反例。
 
+## 当前有效性契约（研究综合）
+
+[当前有效性与授权边界契约](validity-contract.md)综合 #22–#25 的既有证据与反例：
+[验证与使用](check-use.md)、[授权租约范围](lease-scope.md)、[pin 与条件释放](pin-scope.md)、
+[撤销屏障](revocation-barrier.md)。该契约是研究边界与观察器条款，不改写 v0.4 发布验收条件。
+
