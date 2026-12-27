@@ -37,6 +37,7 @@ class ValidityAuditTests(unittest.TestCase):
         report = audit_archives(self.archives)
         self.assertTrue(report.ok)
         self.assertEqual([], [c for c in report.checks if c.result == "FAIL"])
+        self.assertEqual(len(report.checks), len({c.id for c in report.checks}))
 
     def test_check_shape_and_not_checkable(self):
         report = audit_archives(self.archives)
@@ -82,7 +83,7 @@ class ValidityAuditTests(unittest.TestCase):
         self.assertCaught("C11-25-payload-algebra", a)
     def test_m04(self):
         a = self.mutate("#22", lambda r: r["method"] == "snapshot" and r["wrong"] and r["delivered"] == "A", delivered="B")
-        self.assertCaught("C11-22-payload", a)
+        self.assertCaught("C11-22-payload-summary", a)
     def test_m05(self):
         a = self.mutate("#24", lambda r: r["category"] == "in_scope_visible" and r["path"] == "pin_atomic_use" and not r["wrong"], wrong=True)
         self.assertCaught("C3-24-atomic-zero", a)
@@ -131,9 +132,38 @@ class ValidityAuditTests(unittest.TestCase):
     def test_m20(self):
         a = copy.deepcopy(self.archives); a["#22"].pop()
         self.assertCaught("S-22-rows", a)
+    def test_m20_duplicate_key(self):
+        a = copy.deepcopy(self.archives); a["#22"].append(copy.deepcopy(a["#22"][0]))
+        self.assertCaught("S-22-unique-key", a)
     def test_m21(self):
         e = copy.deepcopy(EXPECTED); e["#25"]["h2"]["invalid"] = 9; e["#25"]["h2"]["valid"] = 19
         self.assertCaught("E-25-H2-denominator", expectations=e)
+
+    def test_m22_c4_reuse_expected(self):
+        e = copy.deepcopy(EXPECTED); e["#22"]["reuse_wrong"] = 12
+        self.assertCaught("C4-22-reuse-boundary", expectations=e)
+
+    def test_m23_22_deferred_summary(self):
+        a = copy.deepcopy(self.archives)
+        for r in a["#22"]:
+            if r["method"] == "pin": r["deferred"] = False
+        self.assertCaught("E-22-deferred", a)
+
+    def test_m24_23_revoked_summary(self):
+        a = self.mutate("#23", lambda r: r["category"] == "in_scope" and r["revoked_delivery"], revoked_delivery=False)
+        self.assertCaught("E-23-revoked-delivery", a)
+
+    def test_m25_24_starvation_summary(self):
+        a = self.mutate("#24", lambda r: r["starvation_steps"] > 0, starvation_steps=0)
+        self.assertCaught("E-24-starvation-steps", a)
+
+    def test_m26_25_post_u_summary(self):
+        a = self.mutate("#25", lambda r: r["post_u_revocation"], post_u_revocation=0)
+        self.assertCaught("E-25-post-u-revocation", a)
+
+    def test_m27_25_queue_summary(self):
+        a = self.mutate("#25", lambda r: r["queue_bypass"], queue_bypass=0)
+        self.assertCaught("E-25-queue-bypass", a)
 
 
 if __name__ == "__main__":

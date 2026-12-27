@@ -60,7 +60,8 @@ The pure `audit_archives` kernel accepts in-memory row sequences, so mutations n
 
 ## Mutation evidence
 
-The unittest suite contains 21 in-memory mutations M01–M21.
+The unittest suite contains 28 in-memory mutations, including dedicated reuse-boundary (C4),
+row/unique-key integrity (C12 boundary), and aggregate-summary mutations.
 They target truth, identity, atomic paths, lag, barrier summaries, timeout behavior, wait accounting,
 post-U scope, release guards, payload equality, row integrity, and historical denominator mistakes.
 Each mutation must make `ok=False` and must fail its designated check id.
@@ -69,8 +70,11 @@ The suite also verifies that archive mtimes and SHA values do not change after i
 
 ## Latest result and known errata
 
-The latest local run passes with 0 FAIL, 24 NOT_CHECKABLE, and 55 PASS checks.
-All 21 targeted mutations were detected; no archive or current research-summary mismatch was found.
+The latest local run passes with 0 FAIL, 24 NOT_CHECKABLE, and 87 PASS checks (111 total).
+All check ids are unique. All 28 targeted mutations were detected; no archive or current
+research-summary mismatch was found. The explicit expectations now include the per-method/path
+missing, deferral, revocation, expiry, identity, lag, release, leak, starvation, hold, barrier,
+post-U, queue, and correct-payload-wrong aggregates published by the research reports.
 
 `benchmark/revocation-barrier-plan.md:103` says H2 is 9 invalid plus 19 valid;
 the archive and current report show the known correction, 12 invalid plus 16 valid.
