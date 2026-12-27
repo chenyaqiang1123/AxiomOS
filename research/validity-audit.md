@@ -3,7 +3,7 @@
 ## Purpose and boundary
 
 `benchmark.validity_audit` turns the C1–C12 archive-facing checks into a read-only executable audit.
-It covers the existing #22–#25 JSONL archives and the pin-authority #30 archive; it does not generate samples or invoke SQLite.
+It covers the existing #22–#25 JSONL archives, consume-revalidation #28, and pin-authority #30; it does not generate samples or invoke SQLite.
 The checker compares row algebra, schemas, unique keys, stratified denominators, byte counts, and SHA-256 values.
 Its expectations are explicit constants; they are not inferred from the rows being checked.
 
@@ -18,6 +18,7 @@ python3 -m benchmark.validity_audit
 python3 -m benchmark.validity_audit --json
 python3 -m benchmark.validity_audit --archives '#24' '#25'
 python3 -m benchmark.validity_audit --archives '#30'
+python3 -m benchmark.validity_audit --archives '#28'
 /usr/bin/python3 -m unittest -v test_validity_audit
 ```
 
@@ -41,6 +42,10 @@ Every result records an id, clause, archive, result, checkability, evidence, mis
 `derived-from-schedule` identifies cost or lag values computed by the experimental schedule.
 `doc-only` identifies premises that a JSONL archive cannot establish.
 
+#28 adds consume/effect truth algebra, H1/H2 and overall path totals, U/U2 witness
+counts, the frozen H1 criterion, and explicit X01–X06 boundary checks. These
+remain archive algebra; they do not rerun SQLite or establish witness independence.
+
 ## Denominators and integrity
 
 #22 excludes `event == "reuse"` from its scope denominator, leaving 28 scope events per method.
@@ -55,21 +60,28 @@ Its fixed `benchmark/pin-authority-results.jsonl` SHA-256 is `0352b5bf787de63519
 The CLI additionally verifies their exact bytes and SHA-256 digests.
 The pure `audit_archives` kernel accepts in-memory row sequences, so mutations never touch those files.
 
+The #28 consume-revalidation archive contains 60 rows (5 paths × 12 scenarios),
+55,197 bytes, 41 fields, and unique `case_id` values. Its fixed SHA-256 is
+`1103e883e0bf7c6008cf58866f597cb49b9da7f9616cc12598a634ae7a174e89`.
+The audit independently recomputes the published H1/H2 tables and path totals;
+the overall stale/revocation/false-reject/revalidation-blocked totals are 19/15/4/15.
+
 ## Mutation evidence
 
-The unittest suite contains 49 in-memory mutations, including dedicated reuse-boundary (C4),
+The unittest suite contains 61 in-memory mutations, including dedicated reuse-boundary (C4),
 row/unique-key integrity (C12 boundary), and aggregate-summary mutations.
 They target truth, identity, atomic paths, lag, barrier summaries, timeout behavior, wait accounting,
 post-U scope, release guards, payload equality, row integrity, false-reject denominators, X05 identity,
-after-U causal boundaries, historical denominator mistakes, and #30 schema/key/bytes/SHA and H1/H2 table drift.
+after-U causal boundaries, historical denominator mistakes, #30 schema/key/bytes/SHA and H1/H2 table drift,
+and #28 count, row/key, path/witness, X01/X04/X05/X06, bytes/SHA, and published-table drift.
 Each mutation must make `ok=False` and must fail its designated check id.
 C8 has no fabricated data mutation because it is intentionally document-only.
 The suite also verifies that archive mtimes and SHA values do not change after injection.
 
 ## Latest result and known errata
 
-The latest local run passes with 0 FAIL, 27 NOT_CHECKABLE, and 125 PASS checks (152 total).
-All check ids are unique. All 49 targeted mutations were detected by 54 tests; no archive or current
+The latest local run passes with 0 FAIL, 32 NOT_CHECKABLE, and 148 PASS checks (180 total).
+All check ids are unique. All 61 targeted mutations were detected by 66 tests; no archive or current
 research-summary mismatch was found. The explicit expectations now include the per-method/path
 false-reject denominators, missing, deferral, revocation, expiry, identity (including #25 X05),
 lag, release, leak, starvation, hold, barrier,
@@ -81,6 +93,16 @@ H2 wrong/rejected-valid/leak/release/starvation/wait/timeout/post-U; complete U-
 H2a–H2e assertions. These are archive algebra only and do not rerun the experiment, DB, or witness.
 The `post_u_wrong` check preserves the gated X04 definition in `research/pin-authority.md`; it does
 not reinterpret the field as an ungated stale-effect count.
+
+#28 adds 28 checks: six integrity checks; consume/effect and U-point algebra;
+H1/H2 summaries, path and overall totals, U/U2 witness counts, the frozen H1
+criterion, X01–X06 boundaries, wait/timeout and effect gating; plus five explicit
+NOT_CHECKABLE boundaries. Witness independence and transaction-domain premises
+still require a rerun. The schedule-derived `queue_bypass`,
+`revocation_never_visible`, `revocation_lag_steps`, and `other_queue_converged`
+fields are not treated as DB measurements. The non-exhaustive
+`identity_mismatch_effect`/`expired_effect` stale decomposition remains disclosed
+as in `research/consume-revalidation.md` and does not change the verdict.
 
 `benchmark/revocation-barrier-plan.md:103` says H2 is 9 invalid plus 19 valid;
 the archive and current report show the known correction, 12 invalid plus 16 valid.
