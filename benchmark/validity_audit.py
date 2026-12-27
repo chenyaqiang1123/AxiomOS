@@ -50,12 +50,16 @@ ARCHIVE_SPECS = {
 EXPECTED = {
     "#22": {"summary": {"once": (6, 12), "recheck": (3, 12), "snapshot": (8, 12),
                             "pin": (2, 6), "conditional": (0, 12)}, "reuse_wrong": 13,
+             "rejected_valid": {"once": (0, 16), "recheck": (0, 16), "snapshot": (0, 16),
+                                "pin": (0, 22), "conditional": (0, 16)},
              "payload_wrong": {"once": (4, 6), "recheck": (2, 3), "snapshot": (8, 8), "pin": (2, 2)},
              "missing": {"once": 3, "recheck": 3, "snapshot": 3, "pin": 1, "conditional": 3},
              "revoked_delivery": {"once": 2, "recheck": 1, "snapshot": 2, "pin": 2, "conditional": 0},
              "deferred": {"once": 0, "recheck": 0, "snapshot": 0, "pin": 8, "conditional": 0}},
     "#23": {"summary": {"once": (18, 27), "recheck": (12, 27), "snapshot": (20, 27),
                             "pin": (12, 19), "use_atomic": (6, 27), "use_atomic_barrier": (6, 27)},
+             "rejected_valid": {"once": (0, 21), "recheck": (0, 21), "snapshot": (0, 21),
+                                "pin": (0, 29), "use_atomic": (0, 21), "use_atomic_barrier": (0, 21)},
              "payload_wrong": {"once": (16, 18), "recheck": (11, 12), "snapshot": (20, 20),
                                "pin": (12, 12), "use_atomic": (6, 6), "use_atomic_barrier": (6, 6)},
              "revoked_delivery": {"once": 10, "recheck": 8, "snapshot": 10, "pin": 10, "use_atomic": 6, "use_atomic_barrier": 6},
@@ -65,6 +69,8 @@ EXPECTED = {
              "revocation_lag_steps": {"once": 9, "recheck": 9, "snapshot": 9, "pin": 9, "use_atomic": 9, "use_atomic_barrier": 9}},
     "#24": {"visible": {"pin_auto": (11, 40), "pin_cond_release": (11, 40),
                             "pin_atomic_use": (0, 40), "pin_atomic_cond": (0, 40), "use_atomic": (0, 40)},
+             "rejected_valid": {"pin_auto": (0, 25), "pin_cond_release": (0, 25),
+                                "pin_atomic_use": (0, 25), "pin_atomic_cond": (0, 25), "use_atomic": (0, 19)},
              "delayed_wrong": {p: 6 for p in ("pin_auto", "pin_cond_release", "pin_atomic_use", "pin_atomic_cond", "use_atomic")},
              "negative_wrong": {"pin_auto": 7, "pin_cond_release": 7, "pin_atomic_use": 0, "pin_atomic_cond": 0, "use_atomic": 0},
              "out_of_scope_wrong": {"pin_auto": 2, "pin_cond_release": 2, "pin_atomic_use": 0, "pin_atomic_cond": 0, "use_atomic": 0},
@@ -82,6 +88,15 @@ EXPECTED = {
                                  "barrier_full_open": 9, "auth_read": 3, "auth_epoch": 3},
                        "wait": {"use_atomic": 0, "barrier_partial": 0, "barrier_full": 12, "barrier_full_open": 12, "auth_read": 0, "auth_epoch": 0},
                        "lag": 12},
+             "rejected_valid": {"h1": {"use_atomic": (0, 16), "barrier_partial": (0, 16),
+                                           "barrier_full": (0, 16), "barrier_full_open": (0, 16),
+                                           "auth_read": (0, 16), "auth_epoch": (0, 16)},
+                                "h2": {"use_atomic": (0, 16), "barrier_partial": (0, 16),
+                                       "barrier_full": (3, 16), "barrier_full_open": (0, 16),
+                                       "auth_read": (0, 16), "auth_epoch": (0, 16)}},
+             "x05_identity_mismatch_delivery": {"use_atomic": 3, "barrier_partial": 3,
+                                                  "barrier_full": 3, "barrier_full_open": 3,
+                                                  "auth_read": 3, "auth_epoch": 3},
              "timeout": {"barrier_full": 6, "barrier_full_open": 6}, "rejected_by_barrier": {"barrier_full": 6},
              "post_u_revocation": 8, "post_u_wrong": 4, "payload_wrong": (39, 57),
              "queue_bypass": 24, "revocation_never_visible": 24, "other_queue_converged": 24},
@@ -170,6 +185,9 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
         actual = {p: (sum(r["wrong"] for r in rows if _scope22(r) and r["method"] == p and not r["valid"]),
                       sum(1 for r in rows if _scope22(r) and r["method"] == p and not r["valid"])) for p in exp["summary"]}
         add("E-22-in-scope-summary", "C3", "#22", actual == exp["summary"], f"expected {exp['summary']}, actual {actual}")
+        rejected = {p: (sum(r["rejected_valid"] for r in rows if _scope22(r) and r["method"] == p),
+                        sum(r["valid"] for r in rows if _scope22(r) and r["method"] == p)) for p in exp["rejected_valid"]}
+        add("E-22-rejected-valid", "C1", "#22", rejected == exp["rejected_valid"], f"expected {exp['rejected_valid']}, actual {rejected}")
         add("C4-22-reuse-boundary", "C4", "#22", sum(r["wrong"] for r in rows if r["event"] == "reuse") == exp["reuse_wrong"], "reuse is excluded from the in-scope denominator")
         pa = {p: (sum(r["wrong"] and r["delivered"] == "A" for r in rows if _scope22(r) and r["method"] == p), sum(r["wrong"] for r in rows if _scope22(r) and r["method"] == p)) for p in exp["payload_wrong"]}
         add("C11-22-payload-summary", "C11", "#22", pa == exp["payload_wrong"], f"payload_match is derived from delivered == A; expected {exp['payload_wrong']}, actual {pa}")
@@ -180,6 +198,9 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
         rows = list(archives["#23"]); exp = expectations["#23"]
         actual = {p: (sum(r["wrong"] for r in rows if _scope23(r) and r["path"] == p and not r["authoritative_valid"]), sum(1 for r in rows if _scope23(r) and r["path"] == p and not r["authoritative_valid"])) for p in exp["summary"]}
         add("E-23-summary", "C3", "#23", actual == exp["summary"], f"expected {exp['summary']}, actual {actual}")
+        rejected = {p: (sum(r["rejected_valid"] for r in rows if _scope23(r) and r["path"] == p),
+                        sum(r["authoritative_valid"] for r in rows if _scope23(r) and r["path"] == p)) for p in exp["rejected_valid"]}
+        add("E-23-rejected-valid", "C1", "#23", rejected == exp["rejected_valid"], f"expected {exp['rejected_valid']}, actual {rejected}")
         for field in ("revoked_delivery", "expired_delivery", "identity_mismatch_delivery", "deferred_writes", "revocation_lag_steps"):
             def summary_scope(r, path):
                 return (r["category"] == "in_scope" or
@@ -194,12 +215,16 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
                    sum(1 for r in rows if _scope23(r) and r["path"] == "use_atomic_barrier" and not r["authoritative_valid"]))
         add("C6-23-frozen-barrier", "C6", "#23", barrier == exp["summary"]["use_atomic_barrier"], f"expected {exp['summary']['use_atomic_barrier']}, actual {barrier}")
         add("C5-23-lag", "C5", "#23", all(r["revocation_lag_steps"] == (0 if r["cut"] == "after_u" else r["delta"]) for r in rows if r["scenario"] in ("S08", "S09")), "S08/S09 lag is delta at the three pre-U cuts and zero after U (9 total per path)", "derived-from-schedule")
+        add("C12-23-after-u-boundary", "C12", "#23", all(r["t_u"] == 0 and not r["wrong"] for r in rows if r["cut"] == "after_u"), "after-U events occur after the archived U-point truth and are not counted as U-point wrong", "derived-from-schedule")
         skip("C7-23-cost", "C7", "#23", "frozen barrier archive lacks cost fields", ["barrier_wait_steps", "blocked_steps"])
         skip("C9-23-post-u", "C9", "#23", "post-U effects absent", ["post_u_revocation", "post_u_wrong"])
     if "#24" in archives:
         rows = list(archives["#24"]); exp = expectations["#24"]
         actual = {p: (sum(r["wrong"] for r in rows if _visible24(r) and r["path"] == p), sum(1 for r in rows if _visible24(r) and r["path"] == p)) for p in exp["visible"]}
         add("E-24-visible-summary", "C3", "#24", actual == exp["visible"], f"expected {exp['visible']}, actual {actual}")
+        rejected = {p: (sum(r["rejected_valid"] for r in rows if _visible24(r) and r["path"] == p),
+                        sum(r["authoritative_valid"] for r in rows if _visible24(r) and r["path"] == p)) for p in exp["rejected_valid"]}
+        add("E-24-rejected-valid", "C1", "#24", rejected == exp["rejected_valid"], f"expected {exp['rejected_valid']}, actual {rejected}")
         for category, name in (("in_scope_delayed", "delayed_wrong"), ("negative", "negative_wrong"), ("out_of_scope", "out_of_scope_wrong")):
             actual = {p: sum(r["wrong"] for r in rows if r["category"] == category and r["path"] == p) for p in exp[name]}
             add(f"E-24-{name.replace('_', '-')}", "C10" if category == "negative" else "C4" if category == "out_of_scope" else "C5", "#24", actual == exp[name], f"expected {exp[name]}, actual {actual}")
@@ -218,6 +243,7 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
         add("C10-24-visible-clean", "C10", "#24", all(not (r["unapplied_write"] or r["refs_leak"] or r["release_rejected"] or r["starvation_steps"]) for r in normal), "normal visible rows are clean")
         add("C10-24-release-implies-leak", "C10", "#24", all(r["path"] in ("pin_cond_release", "pin_atomic_cond") and r["reader_done"] == 1 and r["refs_leak"] > 0 for r in rows if r["release_rejected"]), "rejected release implies conditional path, done reader, and leak")
         add("C10-24-cross-only-auto", "C10", "#24", all(r["path"] in ("pin_auto", "pin_atomic_use") and r["scenario"] == "N01" for r in rows if r["cross_incarnation_release"]), "cross-incarnation release is N01 automatic release only")
+        add("C12-24-after-u-boundary", "C12", "#24", all(r["t_u"] == 0 and not r["wrong"] for r in rows if r["cut"] == "after_u"), "after-U events occur after the archived U-point truth and are not counted as U-point wrong", "derived-from-schedule")
         skip("C6-24-barrier", "C6", "#24", "barrier not modeled", ["barrier_wait_steps", "wait_cap_k"])
         skip("C7-24-cost", "C7", "#24", "barrier cost fields absent", ["blocked_steps", "barrier_timeout"])
         skip("C9-24-post-u", "C9", "#24", "post-U effects absent", ["post_u_revocation", "post_u_wrong"])
@@ -233,6 +259,11 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
             add(f"E-25-{label}-wait", "C7", "#25", wait == e["wait"], f"expected {e['wait']}, actual {wait}", "derived-from-schedule")
             lag = {p: sum(r["revocation_lag_steps"] for r in subset if r["path"] == p) for p in e["wrong"]}
             add(f"E-25-{label}-lag", "C5", "#25", all(v == e["lag"] for v in lag.values()), f"expected {e['lag']} per path, actual {lag}", "derived-from-schedule")
+            rejected = {p: (sum(r["rejected_valid"] for r in subset if r["path"] == p),
+                            sum(r["authoritative_valid"] for r in subset if r["path"] == p)) for p in exp["rejected_valid"][label.lower()]}
+            add(f"E-25-{label}-rejected-valid", "C1", "#25", rejected == exp["rejected_valid"][label.lower()], f"expected {exp['rejected_valid'][label.lower()]}, actual {rejected}")
+        x05_identity = {p: sum(r["identity_mismatch_delivery"] for r in rows if r["scenario"] == "X05" and r["path"] == p) for p in exp["x05_identity_mismatch_delivery"]}
+        add("E-25-X05-identity-mismatch-delivery", "C2", "#25", x05_identity == exp["x05_identity_mismatch_delivery"], f"expected {exp['x05_identity_mismatch_delivery']}, actual {x05_identity}")
         for field in ("post_u_revocation", "post_u_wrong"):
             actual = {p: sum(r[field] for r in rows if _h2(r) and r["path"] == p) for p in exp["h2"]["wrong"]}
             add(f"E-25-{field.replace('_', '-')}", "C9", "#25", all(v == exp[field] for v in actual.values()), f"expected {exp[field]} per path, actual {actual}", "derived-from-schedule")
@@ -252,6 +283,7 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
         add("C7-25-wait-cap", "C7", "#25", all(r["barrier_wait_steps"] <= r["wait_cap_k"] for r in rows), "wait does not exceed cap", "derived-from-schedule")
         add("C7-25-tu-algebra", "C7", "#25", all(r["t_u"] == (0 if r["cut"] == "after_u" else 1) + r["barrier_wait_steps"] for r in rows), "t_u includes barrier wait", "derived-from-schedule")
         add("C9-25-post-u-scope", "C9", "#25", all(not r["post_u_wrong"] or r["scenario"] == "X02" for r in rows), "post_u_wrong occurs only in X02", "derived-from-schedule")
+        add("C12-25-after-u-boundary", "C12", "#25", all(r["t_u"] == 0 and not r["wrong"] for r in rows if r["cut"] == "after_u"), "after-U events occur after t_u=0 and remain separate from U-point wrong", "derived-from-schedule")
         skip("C10-25-release", "C10", "#25", "pin release guards absent", ["unapplied_write", "release_rejected", "hold_steps"])
     ids = [c.id for c in checks]
     if len(ids) != len(set(ids)):

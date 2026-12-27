@@ -39,7 +39,7 @@ The JSON form contains `ok`, `totals`, and the complete structured `checks` arra
 | C9 post-U boundary | not checkable | not checkable | not checkable | executable scope check | causal premise remains documented |
 | C10 pin/release | partial | partial | executable release checks | not checkable | absent fields are never imputed |
 | C11 payload | derived | executable | executable | executable | payload equality is not validity |
-| C12 scope | not checkable | not checkable | not checkable | not checkable | documentation premise |
+| C12 scope | not checkable | after-U schedule boundary | after-U schedule boundary | after-U schedule boundary | production/distributed scope remains a documentation premise |
 
 Every result records an id, clause, archive, result, checkability, evidence, missing fields, and provenance.
 `archive-algebra` identifies direct row checks.
@@ -60,20 +60,22 @@ The pure `audit_archives` kernel accepts in-memory row sequences, so mutations n
 
 ## Mutation evidence
 
-The unittest suite contains 28 in-memory mutations, including dedicated reuse-boundary (C4),
+The unittest suite contains 37 in-memory mutations, including dedicated reuse-boundary (C4),
 row/unique-key integrity (C12 boundary), and aggregate-summary mutations.
 They target truth, identity, atomic paths, lag, barrier summaries, timeout behavior, wait accounting,
-post-U scope, release guards, payload equality, row integrity, and historical denominator mistakes.
+post-U scope, release guards, payload equality, row integrity, false-reject denominators, X05 identity,
+after-U causal boundaries, and historical denominator mistakes.
 Each mutation must make `ok=False` and must fail its designated check id.
 C8 has no fabricated data mutation because it is intentionally document-only.
 The suite also verifies that archive mtimes and SHA values do not change after injection.
 
 ## Latest result and known errata
 
-The latest local run passes with 0 FAIL, 24 NOT_CHECKABLE, and 87 PASS checks (111 total).
-All check ids are unique. All 28 targeted mutations were detected; no archive or current
+The latest local run passes with 0 FAIL, 24 NOT_CHECKABLE, and 96 PASS checks (120 total).
+All check ids are unique. All 37 targeted mutations were detected; no archive or current
 research-summary mismatch was found. The explicit expectations now include the per-method/path
-missing, deferral, revocation, expiry, identity, lag, release, leak, starvation, hold, barrier,
+false-reject denominators, missing, deferral, revocation, expiry, identity (including #25 X05),
+lag, release, leak, starvation, hold, barrier,
 post-U, queue, and correct-payload-wrong aggregates published by the research reports.
 
 `benchmark/revocation-barrier-plan.md:103` says H2 is 9 invalid plus 19 valid;

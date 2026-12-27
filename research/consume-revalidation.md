@@ -60,6 +60,30 @@ is only a wording error because its frozen matrix is explicitly 5 paths × 12
 scenarios = 60 total, with 12 rows per path. The implementation uses that
 unambiguous matrix and scenario→path order.
 
+## Disclosures and deviations
+
+- `queue_bypass`, `revocation_never_visible`, `revocation_lag_steps`, and
+  `other_queue_converged` are scenario-label/parameter-derived diagnostics, not
+  direct database measurements. The three-state verdict does not depend on
+  them. The post-case drain loop separately verifies that cooperative queued
+  work eventually converges.
+- `identity_mismatch_effect` and `expired_effect` distinguish only identity and
+  expiry causes; they are not an exhaustive decomposition of `consumed_stale`.
+  The archive has 15 revocation-caused rows with `consumed_stale=1`, both cause
+  flags zero, and `effect_after_revocation=1`.
+- The design prose says `t_e=2`, while the frozen scenario table and
+  implementation use `t_e=1`. The implementation follows the frozen table's
+  causal ordering.
+- The frozen plan's stopping-condition list does not explicitly name
+  “barrier timeout still delivers” or “protocol not committed first.” The
+  implementation asserts the former behavior, and the Leader protocol was
+  committed before execution. The frozen plan is unchanged.
+- Authoritative-read paths also call `drain`. This is harmless in the current
+  matrix: no queued item has `due_step <= 1`, authoritative validity reads
+  `revoked` rather than the visible bit, and the resulting 60 rows have zero
+  differences. This disclosure does not reinterpret the archived fields as a
+  DB-measured comparison.
+
 ## Reproduction
 
 ```sh
