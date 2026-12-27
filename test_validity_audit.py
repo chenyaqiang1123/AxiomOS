@@ -69,7 +69,7 @@ class ValidityAuditTests(unittest.TestCase):
 
     def test_c8_is_document_only(self):
         checks = [c for c in audit_archives(self.archives).checks if c.clause == "C8"]
-        self.assertEqual(4, len(checks))
+        self.assertEqual(5, len(checks))
         self.assertTrue(all(c.result == "NOT_CHECKABLE" and c.provenance == "doc-only" for c in checks))
 
     def test_m01(self):
@@ -206,6 +206,61 @@ class ValidityAuditTests(unittest.TestCase):
     def test_m36_25_after_u_boundary(self):
         a = self.mutate("#25", lambda r: r["cut"] == "after_u", t_u=1)
         self.assertCaught("C12-25-after-u-boundary", a)
+
+    def test_m37_30_schema(self):
+        a = copy.deepcopy(self.archives); del a["#30"][0]["binding"]
+        self.assertCaught("S-30-schema", a)
+
+    def test_m38_30_row_and_unique_key(self):
+        a = copy.deepcopy(self.archives); a["#30"].append(copy.deepcopy(a["#30"][0]))
+        report = audit_archives(a)
+        failed = {c.id for c in report.checks if c.result == "FAIL"}
+        self.assertTrue({"S-30-rows", "S-30-unique-key"} <= failed)
+
+    def test_m39_30_h1_denominator(self):
+        a = self.mutate("#30", lambda r: r["scenario"] == "S03" and r["path"] == "pin_auto" and not r["authoritative_valid"], authoritative_valid=True)
+        self.assertCaught("E-30-H1-denominator", a)
+
+    def test_m40_30_h1_barrier_wait(self):
+        a = self.mutate("#30", lambda r: r["path"] == "pin_atomic_barrier" and r["barrier_wait_steps"], barrier_wait_steps=0)
+        self.assertCaught("E-30-H1-wait", a)
+
+    def test_m41_30_h2_leak(self):
+        a = self.mutate("#30", lambda r: r["refs_leak"], refs_leak=0)
+        self.assertCaught("E-30-H2-leak", a)
+
+    def test_m42_30_h2_starvation(self):
+        a = self.mutate("#30", lambda r: r["starvation_steps"], starvation_steps=0)
+        self.assertCaught("E-30-H2-starvation", a)
+
+    def test_m43_30_post_u(self):
+        a = self.mutate("#30", lambda r: r["post_u_wrong"], post_u_wrong=0)
+        self.assertCaught("E-30-H2-post-u-wrong", a)
+
+    def test_m44_30_x03(self):
+        a = self.mutate("#30", lambda r: r["scenario"] == "X03" and r["barrier_timeout"], barrier_timeout=0)
+        self.assertCaught("C7-30-H2c-X03", a)
+
+    def test_m45_30_x05(self):
+        a = self.mutate("#30", lambda r: r["scenario"] == "X05" and r["wrong"], wrong=False)
+        self.assertCaught("C5-30-H2d-X05", a)
+
+    def test_m46_30_expected_table(self):
+        e = copy.deepcopy(EXPECTED); e["#30"]["h2"]["wrong"]["pin_atomic_barrier"] = 0
+        self.assertCaught("E-30-H2-wrong", expectations=e)
+
+    def test_m47_30_size_and_sha(self):
+        sizes = {"#30": {"bytes": 1, "sha256": "tampered"}}
+        report = audit_archives({"#30": self.archives["#30"]}, sizes=sizes)
+        failed = {c.id for c in report.checks if c.result == "FAIL"}
+        self.assertTrue({"S-30-bytes", "S-30-sha256"} <= failed)
+
+    def test_m48_30_archive_bytes(self):
+        data = self.paths["#30"].read_bytes() + b"\n"
+        sizes = {"#30": {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}}
+        report = audit_archives({"#30": self.archives["#30"]}, sizes=sizes)
+        failed = {c.id for c in report.checks if c.result == "FAIL"}
+        self.assertTrue({"S-30-bytes", "S-30-sha256"} <= failed)
 
 
 if __name__ == "__main__":
