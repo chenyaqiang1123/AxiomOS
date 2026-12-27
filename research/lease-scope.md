@@ -2,13 +2,14 @@
 
 ## Result
 
-The preregistered in-scope result supports H1 and H2 in this deterministic
-model.  A U-point query that atomically binds grant and identity, preceded by a
-revocation barrier, produced neither wrong delivery nor rejection of a valid
-read.  Every pre-use validation path failed when authorization ended without
-an identity change, and the same U-point query without a barrier failed under
-delayed revocation.  This is a sufficiency result for the model, not a
-production safety or necessity proof.
+The preregistered result does not support H1.  The frozen barrier applies only
+revocations whose `due_step <= t_U`; consequently S08/S09 delayed revocations
+remain invisible at U and produce six wrong deliveries even on
+`use_atomic_barrier`.  The atomic query still prevents stale identity-bound
+use in scope, but neither atomic path supplies the hypothesized revocation
+property under propagation delay.  H2's generation-reuse prediction is also
+not supported: X01 changes the instance and therefore cannot match G1's
+compound object reference.
 
 | path | wrong / invalid | rejected / valid | correct-payload wrong / wrong | revoked delivery | expired delivery | identity mismatch | deferred writes | lag steps |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -17,15 +18,17 @@ production safety or necessity proof.
 | snapshot | 20/27 | 0/21 | 20/20 | 10 | 2 | 8 | 0 | 9 |
 | pin | 12/19 | 0/29 | 12/12 | 10 | 2 | 0 | 12 | 9 |
 | use_atomic | 6/27 | 0/21 | 6/6 | 6 | 0 | 0 | 0 | 9 |
-| use_atomic_barrier | 0/27 | 0/21 | 0/0 | 0 | 0 | 0 | 0 | 9 |
+| use_atomic_barrier | 6/27 | 0/21 | 6/6 | 6 | 0 | 0 | 0 | 9 |
 
 These denominators contain the 12 non-X scenarios (48 rows per path).
 `invalid` and `valid` are witness truth at U, so pin has a different split
 because it defers cooperative identity writes.  Component columns are counts,
-not mutually exclusive probabilities.  In particular, 65 of 68 in-scope
+not mutually exclusive probabilities.  In particular, 71 of 74 in-scope
 wrong deliveries retained payload `A`: unchanged bytes did not imply current
 authorization.  No row leaked a ref, and all deferred writes and queued
-revocations drained.
+revocations drained.  The lag column is measured by advancing the logical
+step until the queue empties and the revoked grant becomes visible; it is not
+copied from the scenario input.
 
 The out-of-scope controls behaved as follows.  X02's slot-only grant let both
 atomic paths deliver `B` before U, demonstrating why a grant must bind object
@@ -36,17 +39,20 @@ reported rather than adjusted away.
 
 ## Interpretation
 
-Support: S06--S08 cause wrong delivery on each pre-use path; S08/S09 cause
-`use_atomic` wrong delivery; the barrier path has 0/27 wrong among invalid and
-0/21 rejected among valid rows.  X02 and X03 confirm the two modeled boundary
-failures.  Payload-preserving wrong delivery dominates, separating authority
-failure from content corruption.
+Counterexample to H1: S08/S09 cause wrong delivery on both atomic paths at all
+three pre-U cuts.  The barrier cannot apply their queued revocations early,
+because their due steps are respectively one and two steps after U.  Thus the
+registered condition "every in-scope barrier-atomic row has zero wrong and
+zero rejected_valid" is false (6/27 wrong, 0/21 rejected-valid).  The earlier
+paths also fail as predicted, while X02 and X03 confirm the two modeled
+boundary failures.  Payload-preserving wrong delivery dominates, separating
+authority failure from content corruption.
 
-Counterexample: the memo predicted that X01 generation reuse would fool all
+Counterexample to H2's reuse branch: the memo predicted that X01 generation reuse would fool all
 six paths.  Under its simultaneously frozen identity `(instance,generation)`
 and grant target `(instance,generation)`, changing `(1,7)` to `(2,7)` cannot
 match an object-bound G1 target `(1,7)`.  Thus X01 is a counterexample to that
-specific prediction, not to H1's in-scope sufficiency claim.
+specific prediction.
 
 Uncertainty: this was one deterministic macOS arm64 functional capture.  It
 does not verify Linux's 512 MiB boundary, Linux x86-64/arm64 byte identity, or
@@ -62,12 +68,15 @@ therefore valid.  Similarly cooperative pin defers X01/X02 identity writes.
 Finally, X03 makes the compound release guard fail by construction; the model
 records that boundary breach, then releases the still-owned ref by slot to
 keep teardown auditable rather than leak it.  The matrix remains exactly 360
-rows and all deviations are visible in raw evidence.
+rows and all deviations are visible in raw evidence.  The revocation barrier
+is implemented literally as the memo freezes it: immediately before U it
+applies only queued entries with `due_step <= t_U`.  It does not force future
+S08/S09 entries visible to preserve the hypothesis.
 
 ## Reproduction and provenance
 
-Archive: `benchmark/lease-scope-results.jsonl`, 360 lines, 215305 bytes,
-SHA-256 `8a1c483ba19ad5c4953ddcf5d8cc0a0ff5960d46c45f49803298779772a81cbf`.
+Archive: `benchmark/lease-scope-results.jsonl`, 360 lines, 215281 bytes,
+SHA-256 `b6d8dd8da767aca21f264cfcc4178a570cd6dc34596f978621d5bcd2b8eb184d`.
 
 ```sh
 work=$(mktemp -d)

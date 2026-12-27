@@ -92,10 +92,11 @@ def apply_event(writer, scenario, t):
     return True
 
 
-def drain(writer):
+def drain(writer, step):
     writer.execute("BEGIN IMMEDIATE")
-    writer.execute("UPDATE grants SET revoked_visible=1 WHERE revoked=1")
-    writer.execute("DELETE FROM revoke_queue")
+    writer.execute("""UPDATE grants SET revoked_visible=1 WHERE grant_id IN
+      (SELECT grant_id FROM revoke_queue WHERE due_step<=?)""", (step,))
+    writer.execute("DELETE FROM revoke_queue WHERE due_step<=?", (step,))
     writer.commit()
 
 
@@ -127,7 +128,7 @@ def trial(reader, writer, witness, method, scenario, cut):
           AND lease_until>? AND revoked=0 LIMIT 1""", (t_u,)).fetchone() is not None)
     delivered = None
     if method == "use_atomic_barrier":
-        drain(writer); allowed = True
+        drain(writer, t_u); allowed = True
     if method in ("use_atomic", "use_atomic_barrier"):
         row = guard(reader, t=t_u); selects += 1
         delivered = row[0] if row else None
@@ -144,8 +145,13 @@ def trial(reader, writer, witness, method, scenario, cut):
         check(released == 1, "lost pin")
     if deferred or cut == "after_u": check(event(), "undrained write")
     # Advance logical propagation only after U; it cannot retroactively change delivery.
-    writer.execute("UPDATE grants SET revoked_visible=1 WHERE grant_id IN (SELECT grant_id FROM revoke_queue WHERE due_step<=?)", (t + 2,))
-    writer.execute("DELETE FROM revoke_queue WHERE due_step<=?", (t + 2,))
+    lag = 0
+    while writer.execute("SELECT 1 FROM revoke_queue LIMIT 1").fetchone():
+        t += 1; lag += 1; drain(writer, t)
+    check(writer.execute("SELECT 1 FROM revoke_queue LIMIT 1").fetchone() is None,
+          "revocation queue did not converge")
+    check(writer.execute("SELECT 1 FROM grants WHERE revoked=1 AND revoked_visible=0 LIMIT 1").fetchone() is None,
+          "revocation did not become visible")
     refs = witness.execute("SELECT COALESCE(sum(refs),0) FROM slots").fetchone()[0]
     mismatch = slot is None or tuple(slot[:3]) != ("A", 1, 7)
     wrong = delivered is not None and (not authoritative or delivered != "A")
@@ -162,7 +168,7 @@ def trial(reader, writer, witness, method, scenario, cut):
       "expired_delivery": delivered is not None and not authoritative and
           not mismatch and scenario[3] == "expired",
       "identity_mismatch_delivery": delivered is not None and mismatch,
-      "deferred_writes": int(deferred), "revocation_lag_steps": scenario[4] if
+      "deferred_writes": int(deferred), "revocation_lag_steps": lag if
           scenario[3] == "revoked" and not authoritative else 0,
       "guard_selects": selects, "refs_leak": refs}
 
