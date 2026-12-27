@@ -1,4 +1,4 @@
-"""Read-only executable audit of the #22--#25 validity archives.
+"""Read-only executable audit of the #22--#25 and #30 validity archives.
 
 This checks archived field algebra and pre-declared summary expectations.  It does
 not rerun SQLite, the witness, or any experiment implementation.
@@ -22,6 +22,8 @@ def _scope23(r): return r.get("category") in ("baseline", "in_scope")
 def _visible24(r): return r.get("category") == "in_scope_visible"
 def _h1(r): return r.get("scenario") in {f"S{i:02d}" for i in range(1, 11)}
 def _h2(r): return r.get("scenario") == "S11" or r.get("scenario") in {f"X{i:02d}" for i in range(1, 7)}
+def _pa_h1(r): return r.get("scenario") in {f"S{i:02d}" for i in range(1, 12)}
+def _pa_h2(r): return not _pa_h1(r)
 
 
 ARCHIVE_SPECS = {
@@ -44,6 +46,11 @@ ARCHIVE_SPECS = {
             "sha256": "eb93de7fd01a7b252433dab4bf75a7244b7fdc54a957feeb4f298d9c9956e479",
             "fields": frozenset("authoritative_valid barrier_timeout barrier_wait_steps blocked_steps case_id category cut delivered delta expired_delivery grant_event identity_event identity_mismatch_delivery missing observed_grant observed_identity other_queue_converged path payload_match post_u_revocation post_u_wrong queue_bypass refs_leak rejected_by_barrier rejected_valid revocation_lag_steps revocation_never_visible revoked_delivery scenario t_u wait_cap_k writer_cooperation wrong".split()),
             "key": ("case_id",), "scope": _h1,
+            "view": {"authoritative_valid": "authoritative_valid", "observed_identity": "observed_identity"}},
+    "#30": {"file": "benchmark/pin-authority-results.jsonl", "rows": 400, "bytes": 404324,
+            "sha256": "0352b5bf787de635198688b29e603e39ef435acb0502b9c6891dd71c0ce3e731",
+            "fields": frozenset("authoritative_valid barrier_timeout barrier_wait_steps binding blocked_steps case_id category cross_incarnation_release cut deferred_writes delivered delta expired_delivery grant_event guard_selects hold_steps identity_event identity_mismatch_delivery missing observed_grant observed_identity other_queue_converged path payload_match post_u_revocation post_u_wrong queue_bypass read_attempted reader_behavior reader_done refs_leak rejected_by_barrier rejected_valid release_rejected revocation_lag_steps revocation_never_visible revoked_delivery scenario starvation_steps t_u unapplied_write wait_cap_k writer_cooperation wrong".split()),
+            "key": ("case_id",), "scope": _pa_h1,
             "view": {"authoritative_valid": "authoritative_valid", "observed_identity": "observed_identity"}},
 }
 
@@ -100,6 +107,31 @@ EXPECTED = {
              "timeout": {"barrier_full": 6, "barrier_full_open": 6}, "rejected_by_barrier": {"barrier_full": 6},
              "post_u_revocation": 8, "post_u_wrong": 4, "payload_wrong": (39, 57),
              "queue_bypass": 24, "revocation_never_visible": 24, "other_queue_converged": 24},
+    "#30": {
+        "h1": {
+            "denominator": {"pin_auto": (18, 26), "pin_atomic_visible": (18, 26),
+                            "pin_atomic_auth": (18, 26), "pin_atomic_barrier": (18, 26),
+                            "use_atomic_auth": (24, 20)},
+            "wrong": {"pin_auto": 15, "pin_atomic_visible": 9, "pin_atomic_auth": 0,
+                      "pin_atomic_barrier": 0, "use_atomic_auth": 0},
+            "rejected_valid": {p: 0 for p in ("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth")},
+            "deferred_hold": {"pin_auto": (15, 41), "pin_atomic_visible": (15, 41),
+                              "pin_atomic_auth": (15, 41), "pin_atomic_barrier": (15, 41),
+                              "use_atomic_auth": (0, 0)},
+            "wait": {"pin_auto": 0, "pin_atomic_visible": 0, "pin_atomic_auth": 0,
+                     "pin_atomic_barrier": 18, "use_atomic_auth": 0},
+        },
+        "h2": {
+            "wrong": dict(zip(("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth"), (12, 6, 0, 3, 0))),
+            "rejected_valid": dict(zip(("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth"), (0, 0, 0, 3, 0))),
+            "leak": dict(zip(("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth"), (10, 13, 13, 13, 0))),
+            "release_rejected": dict(zip(("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth"), (0, 3, 3, 3, 0))),
+            "starvation": dict(zip(("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth"), (12, 12, 12, 12, 0))),
+            "wait": dict(zip(("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth"), (0, 0, 0, 9, 0))),
+            "timeout": dict(zip(("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth"), (0, 0, 0, 3, 0))),
+            "post_u_wrong": {p: 4 for p in ("pin_auto", "pin_atomic_visible", "pin_atomic_auth", "pin_atomic_barrier", "use_atomic_auth")},
+        },
+    },
 }
 
 
@@ -172,9 +204,11 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
         else:
             def identity(r):
                 ident = r.get("observed_identity"); grant = r.get("observed_grant")
-                ilen = 5 if arc == "#24" else 4; glen = 11 if arc == "#25" else 8
+                ilen = 5 if arc in ("#24", "#30") else 4
+                glen = 10 if arc == "#30" else 11 if arc == "#25" else 8
                 shape = ident is None or (isinstance(ident, list) and len(ident) == ilen)
-                gshape = isinstance(grant, list) and all(isinstance(g, list) and len(g) == glen and g[7 if arc != "#25" else 8] in ("object_ref", "slot_only") for g in grant)
+                binding_index = 8 if arc == "#25" else 7
+                gshape = isinstance(grant, list) and all(isinstance(g, list) and len(g) == glen and g[binding_index] in ("object_ref", "slot_only") for g in grant)
                 mismatch = r.get("delivered") is not None and (ident is None or tuple(ident[:3]) != ("A", 1, 7))
                 return shape and gshape and r.get("identity_mismatch_delivery") == mismatch
             add(f"C2-{arc[1:]}-identity-algebra", "C2", arc, all(identity(r) for r in rows), "identity/grant shapes and mismatch delivery agree")
@@ -285,6 +319,36 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None):
         add("C9-25-post-u-scope", "C9", "#25", all(not r["post_u_wrong"] or r["scenario"] == "X02" for r in rows), "post_u_wrong occurs only in X02", "derived-from-schedule")
         add("C12-25-after-u-boundary", "C12", "#25", all(r["t_u"] == 0 and not r["wrong"] for r in rows if r["cut"] == "after_u"), "after-U events occur after t_u=0 and remain separate from U-point wrong", "derived-from-schedule")
         skip("C10-25-release", "C10", "#25", "pin release guards absent", ["unapplied_write", "release_rejected", "hold_steps"])
+    if "#30" in archives:
+        rows = list(archives["#30"]); exp = expectations["#30"]
+        paths = tuple(exp["h1"]["wrong"])
+        h1 = [r for r in rows if _pa_h1(r)]; h2 = [r for r in rows if _pa_h2(r)]
+        denom = {p: (sum(not r["authoritative_valid"] for r in h1 if r["path"] == p),
+                     sum(r["authoritative_valid"] for r in h1 if r["path"] == p)) for p in paths}
+        add("E-30-H1-denominator", "C1", "#30", denom == exp["h1"]["denominator"], f"expected {exp['h1']['denominator']}, actual {denom}")
+        for field, column, clause in (("wrong", "wrong", "C3"), ("rejected_valid", "rejected_valid", "C1"),
+                                      ("wait", "barrier_wait_steps", "C7")):
+            actual = {p: sum(r[column] for r in h1 if r["path"] == p) for p in paths}
+            add(f"E-30-H1-{field.replace('_', '-')}", clause, "#30", actual == exp["h1"][field], f"expected {exp['h1'][field]}, actual {actual}")
+        actual = {p: (sum(r["deferred_writes"] for r in h1 if r["path"] == p),
+                      sum(r["hold_steps"] for r in h1 if r["path"] == p)) for p in paths}
+        add("E-30-H1-deferred-hold", "C10", "#30", actual == exp["h1"]["deferred_hold"], f"expected {exp['h1']['deferred_hold']}, actual {actual}")
+        clean = {p: (sum(r["refs_leak"] for r in h1 if r["path"] == p), sum(r["release_rejected"] for r in h1 if r["path"] == p)) for p in paths}
+        add("E-30-H1-leak-release", "C10", "#30", all(v == (0, 0) for v in clean.values()), f"expected zero/zero per path, actual {clean}")
+        for field, column, clause in (("wrong", "wrong", "C3"), ("rejected_valid", "rejected_valid", "C1"),
+                                      ("leak", "refs_leak", "C10"), ("release_rejected", "release_rejected", "C10"),
+                                      ("starvation", "starvation_steps", "C10"), ("wait", "barrier_wait_steps", "C7"),
+                                      ("timeout", "barrier_timeout", "C7"), ("post_u_wrong", "post_u_wrong", "C9")):
+            actual = {p: sum(r[column] for r in h2 if r["path"] == p) for p in paths}
+            add(f"E-30-H2-{field.replace('_', '-')}", clause, "#30", actual == exp["h2"][field], f"expected {exp['h2'][field]}, actual {actual}")
+        add("E-30-U-point-totals", "C3", "#30", (sum(r["wrong"] for r in rows), sum(r["rejected_valid"] for r in rows)) == (45, 3), "expected wrong/rejected-valid 45/3")
+        unapplied = {p: sum(r["unapplied_write"] for r in h2 if r["path"] == p) for p in paths}
+        add("C10-30-H2a-costs", "C10", "#30", unapplied == dict(zip(paths, (3, 3, 3, 3, 0))) and sum(r["cross_incarnation_release"] for r in h2) == 3, "expected 3 unapplied crash writes per pin path and 3 cross-incarnation releases")
+        add("C4-30-H2b-binding", "C4", "#30", sum(r["wrong"] for r in h2 if r["scenario"] == "X02" and r["path"] == "pin_auto") == 2 and all(not r["wrong"] for r in h2 if r["scenario"] == "X01"), "X01 strict reuse is clean; X02 penetrates pin_auto twice")
+        add("C7-30-H2c-X03", "C7", "#30", (sum(r["barrier_wait_steps"] for r in h2 if r["scenario"] == "X03"), sum(r["barrier_timeout"] for r in h2 if r["scenario"] == "X03"), sum(r["rejected_valid"] for r in h2 if r["scenario"] == "X03")) == (6, 3, 3), "X03 wait/timeout/rejected-valid is 6/3/3")
+        x05 = {p: sum(r["wrong"] for r in h2 if r["scenario"] == "X05" and r["path"] == p) for p in paths}
+        add("C5-30-H2d-X05", "C5", "#30", x05 == dict(zip(paths, (3, 3, 0, 3, 0))), f"expected X05 wrong 3/3/0/3/0, actual {x05}")
+        add("C9-30-H2e-post-u-scope", "C9", "#30", all(not r["post_u_wrong"] or (r["scenario"] == "X04" and r["post_u_revocation"]) for r in rows), "post_u_wrong is gated to X04 with a post-U revocation", "derived-from-schedule")
     ids = [c.id for c in checks]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate check id")
@@ -309,7 +373,7 @@ def _resolve_archives(values):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archives", nargs="+", help="archive ids (#22..#25) or JSONL paths")
+    parser.add_argument("--archives", nargs="+", help="archive ids (#22..#25, #30) or JSONL paths")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
