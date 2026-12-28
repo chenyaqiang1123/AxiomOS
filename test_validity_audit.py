@@ -67,6 +67,11 @@ class ValidityAuditTests(unittest.TestCase):
         pin_revalidate_payload = json.loads(pin_revalidate.stdout)
         self.assertEqual(0, pin_revalidate.returncode)
         self.assertEqual({"#35"}, {c["archive"] for c in pin_revalidate_payload["checks"]})
+        faults = subprocess.run(cmd + ["--archives", "#38"], cwd=ROOT, text=True, capture_output=True)
+        faults_payload = json.loads(faults.stdout)
+        self.assertEqual(0, faults.returncode)
+        self.assertEqual({"#38"}, {c["archive"] for c in faults_payload["checks"]})
+        self.assertIn("A-38-35-shared", {c["id"] for c in faults_payload["checks"]})
 
     def test_read_only_and_injection_sha_unchanged(self):
         before = {a: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for a,p in self.paths.items()}
@@ -77,7 +82,7 @@ class ValidityAuditTests(unittest.TestCase):
 
     def test_c8_is_document_only(self):
         checks = [c for c in audit_archives(self.archives).checks if c.clause == "C8"]
-        self.assertEqual(7, len(checks))
+        self.assertEqual(8, len(checks))
         self.assertTrue(all(c.result == "NOT_CHECKABLE" and c.provenance == "doc-only" for c in checks))
 
     def test_m01(self):
@@ -380,11 +385,11 @@ class ValidityAuditTests(unittest.TestCase):
 
     def test_m74_35_documented_totals(self):
         text = (ROOT / "research/validity-audit.md").read_text()
-        expected = "0 FAIL, 37 NOT_CHECKABLE, and 176 PASS checks (213 total)"
+        expected = "0 FAIL, 45 NOT_CHECKABLE, and 197 PASS checks (242 total)"
         subset = "0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total)"
         self.assertIn(expected, text)
         self.assertIn(subset, text)
-        tampered = text.replace("176 PASS", "175 PASS", 1)
+        tampered = text.replace("197 PASS", "196 PASS", 1)
         self.assertNotIn(expected, tampered)
 
     def test_m75_35_h1_auth_separation_direct(self):
@@ -393,7 +398,7 @@ class ValidityAuditTests(unittest.TestCase):
                         wrong_delivery_at_U=0)
         self.assertEqual({"C1-35-U-point-algebra", "C3-35-H1-auth-separation",
                           "E-35-H1-paths", "E-35-H1-totals", "E-35-overall-totals",
-                          "H27a-35-controls"}, self.fail_ids(a))
+                          "H27a-35-controls", "A-38-35-shared"}, self.fail_ids(a))
 
     def test_m76_35_h1_pin_cost_direct(self):
         a = self.mutate("#35", lambda r: r["layer"] == "H1" and
@@ -408,6 +413,63 @@ class ValidityAuditTests(unittest.TestCase):
                         consumed_stale=0)
         self.assertEqual({"C5-35-X06-visible-leak", "E-35-H2-totals",
                           "E-35-overall-totals"}, self.fail_ids(a))
+
+    def test_m78_38_schema(self):
+        a = copy.deepcopy(self.archives); del a["#38"][0]["binding"]
+        self.assertCaught("S-38-schema", a)
+
+    def test_m79_38_row_key_and_order(self):
+        a = copy.deepcopy(self.archives); a["#38"].append(copy.deepcopy(a["#38"][0]))
+        failed = self.fail_ids(a)
+        self.assertTrue({"S-38-rows", "S-38-unique-key", "S-38-line-order"} <= failed)
+
+    def test_m80_38_matrix_cut(self):
+        a = self.mutate("#38", lambda r: True, cut="after_r")
+        self.assertCaught("S-38-matrix", a)
+
+    def test_m81_38_line_order(self):
+        a = copy.deepcopy(self.archives); a["#38"][0], a["#38"][1] = a["#38"][1], a["#38"][0]
+        self.assertCaught("S-38-line-order", a)
+
+    def test_m82_38_size_and_sha(self):
+        report = audit_archives({"#38": self.archives["#38"]},
+                                sizes={"#38": {"bytes": 1, "sha256": "tampered"}},
+                                shared35=self.archives["#35"])
+        failed = {c.id for c in report.checks if c.result == "FAIL"}
+        self.assertTrue({"S-38-bytes", "S-38-sha256"} <= failed)
+
+    def test_m83_38_total_and_path(self):
+        a = self.mutate("#38", lambda r: r["wrong_delivery_at_U"], wrong_delivery_at_U=0)
+        failed = self.fail_ids(a)
+        self.assertTrue({"E-38-overall-totals", "E-38-path-totals"} <= failed)
+
+    def test_m84_38_h29a_cost(self):
+        a = self.mutate("#38", lambda r: r["scenario"] == "S01" and
+                        r["path"] == "pin_revalidate_u2_auth", hold_steps=0)
+        self.assertCaught("C10-38-H1-pin-cost", a)
+
+    def test_m85_38_h29b_c01(self):
+        a = self.mutate("#38", lambda r: r["scenario"] == "C01" and r["refs_leak"], refs_leak=0)
+        self.assertCaught("H29b-38-C01-crash-cost", a)
+
+    def test_m86_38_h29b_c02(self):
+        a = self.mutate("#38", lambda r: r["scenario"] == "C02" and
+                        r["cross_incarnation_release"], cross_incarnation_release=0)
+        self.assertCaught("H29b-38-C02-release-cost", a)
+
+    def test_m87_38_h29c_x01(self):
+        a = self.mutate("#38", lambda r: r["scenario"] == "X01" and r["consumed_stale"], consumed_stale=0)
+        self.assertCaught("H29c-38-X01-window", a)
+
+    def test_m88_38_h29c_x06(self):
+        a = self.mutate("#38", lambda r: r["scenario"] == "X06" and
+                        r["path"] == "pin_revalidate_u2_auth", revalidation_blocked=0)
+        self.assertCaught("H29c-38-X06-boundary", a)
+
+    def test_m89_38_shared_projection(self):
+        a = self.mutate("#38", lambda r: r["scenario"] == "S01" and
+                        r["path"] == "pin_visible", delta=99)
+        self.assertCaught("A-38-35-shared", a)
 
 
 if __name__ == "__main__":

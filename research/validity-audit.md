@@ -3,7 +3,7 @@
 ## Purpose and boundary
 
 `benchmark.validity_audit` turns the C1–C14 archive-facing checks into a read-only executable audit.
-It covers the existing #22–#25 JSONL archives, consume-revalidation #28, pin-authority #30, and pin-revalidate #35; it does not generate samples or invoke SQLite.
+It covers the existing #22–#25 JSONL archives, consume-revalidation #28, pin-authority #30, pin-revalidate #35, and pin-revalidate-faults #38; it does not generate samples or invoke SQLite.
 The checker compares row algebra, schemas, unique keys, stratified denominators, byte counts, and SHA-256 values.
 Its expectations are explicit constants; they are not inferred from the rows being checked.
 
@@ -20,6 +20,7 @@ python3 -m benchmark.validity_audit --archives '#24' '#25'
 python3 -m benchmark.validity_audit --archives '#30'
 python3 -m benchmark.validity_audit --archives '#28'
 python3 -m benchmark.validity_audit --archives '#35'
+python3 -m benchmark.validity_audit --archives '#38'
 /usr/bin/python3 -m unittest -v test_validity_audit
 ```
 
@@ -52,6 +53,8 @@ rerun the database, external effect, or witness.
 C14 is likewise a claim-boundary clause: its archive-facing composition evidence is
 covered by the #35 checks and explicit NOT_CHECKABLE disclosures; the audit still
 does not rerun the database, external effect, or witness.
+The #38 extension audits the H29a–d fault composition claims using archived algebra
+only. It neither reruns the database/witness nor turns an audit PASS into new evidence.
 
 ## Denominators and integrity
 
@@ -86,9 +89,22 @@ The archive-wide `effect_executed=206` value is a reproducible column-sum aggreg
 not one of the plan's 12 headline whole-table cost totals; no criterion preregisters it
 as a headline total.
 
+The #38 pin-revalidate-faults archive contains 120 rows (5 paths × 8 scenarios ×
+3 cuts), 110,905 bytes, exactly 44 fields per row, and SHA-256
+`fafc3c62a4c01214d5a0a6226013c2c87a55ae6c13be9f035d1c32edbc4ed6e2`.
+The audit checks schema, unique keys, the complete matrix, protocol line order,
+whole-table and per-path aggregates, delivered counts, H29a composition cleanliness,
+H29b C01/C02 costs, H29c X01/X06 boundaries, and H29d aggregate consistency.
+It also compares the first 39 fields of the 72 cells shared with #35 (four paths ×
+six scenarios × three cuts), finding zero mismatches. The `--archives '#38'`
+subset reads #35 only as alignment input and emits checks attributed solely to #38.
+C01 remains a modeled crash/recovery boundary and C02 a modeled filesystem/WAL
+boundary; neither is a real fault rerun. Real recovery, filesystem behavior, and
+the atomic-guard counterfactual remain explicitly `NOT_CHECKABLE`.
+
 ## Mutation evidence
 
-The unittest suite contains 78 mutations (77 in-memory archive/oracle mutations and one
+The unittest suite contains 90 mutations (89 in-memory archive/oracle mutations and one
 documentation-total mutation), including dedicated reuse-boundary (C4),
 row/unique-key integrity (C12 boundary), and aggregate-summary mutations.
 They target truth, identity, atomic paths, lag, barrier summaries, timeout behavior, wait accounting,
@@ -101,12 +117,15 @@ integrity, bytes/SHA, frozen expectation-table drift, and direct single-row muta
 Each mutation must make `ok=False` and must fail its designated check id.
 C8 has no fabricated data mutation because it is intentionally document-only.
 The suite also verifies that archive mtimes and SHA values do not change after injection.
+#38 mutations cover fields/schema, row/key/order/matrix integrity, bytes/SHA,
+whole-table and path totals, H29a–c costs and boundaries, and the #35 shared projection.
 
 ## Latest result and known errata
 
-The latest local run passes with 0 FAIL, 37 NOT_CHECKABLE, and 176 PASS checks (213 total).
+The latest local run passes with 0 FAIL, 45 NOT_CHECKABLE, and 197 PASS checks (242 total).
 The `--archives '#35'` subset has 0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total).
-All check ids are unique. All 78 targeted mutations were detected by 83 tests; no archive or current
+The `--archives '#38'` subset has 0 FAIL, 8 NOT_CHECKABLE, and 21 PASS checks (29 total).
+All check ids are unique. All 90 targeted mutations were detected by 95 tests; no archive or current
 research-summary mismatch was found. The explicit expectations now include the per-method/path
 false-reject denominators, missing, deferral, revocation, expiry, identity (including #25 X05),
 lag, release, leak, starvation, hold, barrier,
@@ -137,6 +156,15 @@ as in `research/consume-revalidation.md` and does not change the verdict.
 `C10-35-{H1-pin-cost,X03-pin-release}`, `C9-35-{X01-window,X06-barrier-post-u}`,
 `C7-35-X05-barrier`, and `H27{a,b,c,d}-35-*`. These checks are archive algebra;
 they do not rerun SQLite, witness SQL, or validate schedule-derived diagnostic fields.
+
+#38 check ids are `S-38-{rows,schema,unique-key,matrix,line-order,bytes,sha256}`,
+`C1-38-{U-point-algebra,effect-algebra,witness-independence}`,
+`C5-38-derived-diagnostics`, `C8-38-transaction-domain`,
+`C9-38-post-u-boundary`, `C10-38-{H1-pin-cost,crash-recovery,filesystem-wal}`,
+`C12-38-model-scope`, `C13-38-{atomic-counterfactual,hard-boundary}`,
+`E-38-{overall-totals,delivered,path-totals}`, `H29a-38-composition-clean`,
+`H29b-38-{C01-crash-cost,C02-release-cost}`, `H29c-38-{X01-window,X06-boundary}`,
+`H29d-38-aggregate-consistency`, and `A-38-35-shared`.
 
 `benchmark/revocation-barrier-plan.md:103` says H2 is 9 invalid plus 19 valid;
 the archive and current report show the known correction, 12 invalid plus 16 valid.
