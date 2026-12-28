@@ -129,12 +129,12 @@ An operating system can observe runnable threads and queues but may lack early i
 Can a cheaper OS-only signal predict the same transition? Which real tasks produce useful labels early enough? Submit a [replication](../CONTRIBUTING.md) including negative outcomes. See [related work](../REFERENCES.md) and the [pilot](../benchmark/README.md). No priority or novelty claim is made.
 ## 分片前缀恢复
 
-[中断后复核目录](prefix-resume.md)比较请求身份、分片代号和全量批读，保留代号复用及查询次数增加的反例。
+[中断后复核目录](prefix-resume.md)及其[范围评估](prefix-resume-scope.md)比较请求身份、分片代号和全量批读，保留代号复用及查询次数增加的反例。
 
 ## 当前有效性契约（研究综合）
 
 [当前有效性与授权边界契约](validity-contract.md)综合 #22–#25 与 #28 consume-revalidation 的既有证据与反例，并以 C13 记录 U2→effect TOCTOU 声称边界：
-[验证与使用](check-use.md)、[授权租约范围](lease-scope.md)、[pin 与条件释放](pin-scope.md)、
+[验证与使用](check-use.md)、[授权租约范围](lease-scope.md)、[pin 与条件释放](pin-scope.md)及其[勘误与边界](pin-scope-erratum.md)、
 [撤销屏障](revocation-barrier.md)、[consume-revalidation](consume-revalidation.md)。后续的 [pin-authority](pin-authority.md) 归档组合核对 pin 与授权路径。该契约是研究边界与观察器条款，不改写 v0.4 发布验收条件。
 
 ## 当前有效性契约审计
