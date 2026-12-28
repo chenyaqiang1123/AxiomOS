@@ -137,6 +137,8 @@ Can a cheaper OS-only signal predict the same transition? Which real tasks produ
 [验证与使用](check-use.md)、[授权租约范围](lease-scope.md)、[pin 与条件释放](pin-scope.md)及其[勘误与边界](pin-scope-erratum.md)、
 [撤销屏障](revocation-barrier.md)、[consume-revalidation](consume-revalidation.md)。后续的 [pin-authority](pin-authority.md) 归档组合核对 pin 与授权路径，[pin-revalidate](pin-revalidate.md) 核对 pin 与 U2 重验的组合边界。该契约是研究边界与观察器条款，不改写 v0.4 发布验收条件。
 
+[pin-revalidate-faults](pin-revalidate-faults.md) 以 H29/C01/C02 冻结矩阵记录 pin、U/U2 重验与崩溃、不合作写入和 slot-only 重用的组合故障边界。
+
 ## 当前有效性契约审计
 
 [可执行归档审计](validity-audit.md)只读核对 #22–#25、consume-revalidation #28、pin-authority #30 与 pin-revalidate #35 的字段代数、分层分母与固定摘要；PASS 不代表独立重跑 DB 或 witness。
