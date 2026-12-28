@@ -1,6 +1,7 @@
 """Independent oracle and fault-boundary tests for pin-revalidate-faults."""
 import json
 import copy
+import hashlib
 from pathlib import Path
 import re
 import tempfile
@@ -15,6 +16,14 @@ from benchmark import pin_revalidate_faults_capture as capture
 ROOT = Path(__file__).parent
 PLAN = ROOT / "benchmark" / "pin-revalidate-faults-plan.md"
 ARCHIVE = ROOT / "benchmark" / "pin-revalidate-faults-results.jsonl"
+R15_SHA256 = {
+    "benchmark/pin_revalidate.py": "5864236f373609161ae8fe488f2bf037bc6c4905549e3760e2402b8088a53974",
+    "benchmark/pin_revalidate_capture.py": "5fdfad7aa33aa52d42b97c02a1d8f716ee76926dd10325dd972393623314a9e5",
+    "benchmark/pin-revalidate-results.jsonl": "05e976e9a8d7fb5fc8cda656a7312cde9d723c121b4c21bbac8f4bfcad24c5d3",
+    "benchmark/pin-revalidate-plan.md": "03b3bc2976a1f9ec707137a1473ce5202ecc58361974267f84d0b852a6d0e952",
+    "research/pin-revalidate.md": "2510c2278b6fd0a836c8f64c05f9f19eea401d5d171f045f559f14cb672ba0ca",
+    "test_pin_revalidate.py": "8e72f72808a808a647e4dee92de0057f500af0cbcc4a14feb67357e8c02a56a8",
+}
 FIELDS = (
     "case_id", "path", "scenario", "layer", "cut", "identity_event",
     "grant_event", "delta", "writer_cooperation", "reader_behavior", "t_u",
@@ -82,6 +91,9 @@ class PinRevalidateFaultsTest(unittest.TestCase):
         self.assertEqual([], oracle_mismatches(self.rows, self.expected))
 
     def test_03_r15_shared_cells_preserve_39_fields(self):
+        actual_sha256 = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+                         for name in R15_SHA256}
+        self.assertEqual(R15_SHA256, actual_sha256)
         old = {r["case_id"]: r for r in r15.run_all()}
         shared_paths = set(r15.PATHS)
         shared_scen = set(r15.SCEN)
@@ -177,10 +189,6 @@ class PinRevalidateFaultsTest(unittest.TestCase):
         row = next(r for r in rows if r["case_id"] == "C01:pin_auth_u:after_v")
         row.update(release_attempted=1, unreleased_on_crash=0, refs_leak=0)
         self.assertTrue(oracle_mismatches(rows, self.expected))
-        self.assertNotEqual({"refs_leak": 1, "unreleased_on_crash": 1,
-                             "release_attempted": 0},
-                            {k: row[k] for k in ("refs_leak", "unreleased_on_crash",
-                                                  "release_attempted")})
 
     def test_13_t8c_result_mutation_without_slot_only_is_caught(self):
         rows = copy.deepcopy(self.rows)
@@ -188,7 +196,6 @@ class PinRevalidateFaultsTest(unittest.TestCase):
                    "C02:pin_revalidate_u2_auth:after_u")
         row.update(binding="object_ref", cross_incarnation_release=0)
         self.assertTrue(oracle_mismatches(rows, self.expected))
-        self.assertNotEqual(1, row["cross_incarnation_release"])
 
     def test_14_t8d_result_mutation_uncoop_to_cooperative_is_caught(self):
         rows = copy.deepcopy(self.rows)

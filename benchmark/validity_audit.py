@@ -181,6 +181,16 @@ EXPECTED = {
                   "pin_revalidate_u2_barrier", "pin_visible"),
         "scenarios": ("S01", "S04", "S05", "X01", "X03", "X06", "C01", "C02"),
         "total": (8, 40, 32, 12, 27, 24, 12, 8, 4, 80, 8, 2, 1, 3, 7, 15, 12, 8, 80, 70),
+        "delivered": {"A": 98, None: 22},
+        "post_u_wrong": 7,
+        "barrier_cost": {
+            "no_pin_u2_auth": (0, 0, 0),
+            "pin_auth_u": (0, 0, 0),
+            "pin_revalidate_u2_auth": (0, 0, 0),
+            "pin_revalidate_u2_barrier": (2, 1, 3),
+            "pin_visible": (0, 0, 0),
+        },
+        "barrier_s05_after_u": ("A", 2, 1, 1, 0, 0),
         "path": {
             "no_pin_u2_auth": (4, 3, 4, 0, 0, 0),
             "pin_auth_u": (0, 12, 0, 6, 3, 2),
@@ -594,8 +604,8 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
         add("E-38-overall-totals", "C3", "#38", totals == exp["total"],
             f"expected {exp['total']}, actual {totals}")
         delivered = Counter(r["delivered"] for r in rows)
-        add("E-38-delivered", "C1", "#38", delivered == Counter({"A": 98, None: 22}),
-            f"expected A/N 98/22, actual {delivered}")
+        add("E-38-delivered", "C1", "#38", delivered == Counter(exp["delivered"]),
+            f"expected {exp['delivered']}, actual {delivered}")
         path_fields = ("wrong_delivery_at_U", "consumed_stale", "false_reject", "refs_leak",
                        "release_rejected", "cross_incarnation_release")
         path_totals = {p: tuple(sum(r[f] for r in rows if r["path"] == p) for f in path_fields)
@@ -642,8 +652,21 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
             x06["no_pin_u2_auth"][:2] == (0, 3) and x06["pin_revalidate_u2_auth"][:2] == (0, 3) and
             all(x06[p][0] == 3 for p in ("pin_auth_u", "pin_revalidate_u2_barrier", "pin_visible")),
             f"X06 authority paths block while visible/barrier paths retain stale effects: {x06}")
-        add("C9-38-post-u-boundary", "C9", "#38", sum(r["post_u_wrong"] for r in rows) == 7,
-            "post_u_wrong archive total is 7")
+        add("C9-38-post-u-boundary", "C9", "#38",
+            sum(r["post_u_wrong"] for r in rows) == exp["post_u_wrong"],
+            f"post_u_wrong archive total is {exp['post_u_wrong']}")
+        barrier_fields = ("u2_wait_steps", "u2_timeout", "barrier_timeout_total")
+        barrier_cost = {p: tuple(sum(r[f] for r in rows if r["path"] == p)
+                                 for f in barrier_fields) for p in paths}
+        s05_after_u = next((r for r in rows if r["case_id"] ==
+                            "S05:pin_revalidate_u2_barrier:after_u"), {})
+        unit_fields = ("delivered", "u2_wait_steps", "u2_timeout", "barrier_timeout_total",
+                       "revalidation_blocked", "post_u_wrong")
+        unit = tuple(s05_after_u.get(f) for f in unit_fields)
+        add("C7-38-barrier-cost", "C7", "#38",
+            barrier_cost == exp["barrier_cost"] and unit == exp["barrier_s05_after_u"],
+            f"path costs expected {exp['barrier_cost']}, actual {barrier_cost}; "
+            f"S05 barrier after_u expected {exp['barrier_s05_after_u']}, actual {unit}")
         add("H29d-38-aggregate-consistency", "C13", "#38",
             all(sum(path_totals[p][i] for p in paths) == totals[(0, 1, 3, 5, 6, 7)[i]]
                 for i in range(len(path_fields))),

@@ -385,11 +385,11 @@ class ValidityAuditTests(unittest.TestCase):
 
     def test_m74_35_documented_totals(self):
         text = (ROOT / "research/validity-audit.md").read_text()
-        expected = "0 FAIL, 45 NOT_CHECKABLE, and 197 PASS checks (242 total)"
+        expected = "0 FAIL, 45 NOT_CHECKABLE, and 198 PASS checks (243 total)"
         subset = "0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total)"
         self.assertIn(expected, text)
         self.assertIn(subset, text)
-        tampered = text.replace("197 PASS", "196 PASS", 1)
+        tampered = text.replace("198 PASS", "197 PASS", 1)
         self.assertNotIn(expected, tampered)
 
     def test_m75_35_h1_auth_separation_direct(self):
@@ -482,6 +482,11 @@ class ValidityAuditTests(unittest.TestCase):
     def test_m92_38_delivered_direct(self):
         a = self.mutate("#38", lambda r: r["delivered"] is None, delivered="A")
         self.assertCaught("E-38-delivered", a)
+
+    def test_m93_38_barrier_cost(self):
+        a = self.mutate("#38", lambda r: r["case_id"] ==
+                        "S05:pin_revalidate_u2_barrier:after_u", u2_wait_steps=0)
+        self.assertCaught("C7-38-barrier-cost", a)
 
 
 if __name__ == "__main__":
