@@ -228,7 +228,8 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 `hold_steps=18`。这三部分可分离，任一单项不得冒充组合保证。
 
 - 不可消除边界：X01 在 U2 决策后、effect 前撤销，八条路径均 stale=3；X04 的 U2
-  不可用使三条重验路径各误拒 3；X05 barrier 合计等待 `u2_wait_steps=6`
+  不可用使五条重验路径（`no_pin_u2_visible`、`no_pin_u2_auth`、`pin_u2_visible`、
+  `pin_revalidate_u2_auth`、`pin_revalidate_u2_barrier`）各 `false_reject=3`（合计 15）；X05 barrier 合计等待 `u2_wait_steps=6`
   （3 cut × K=2）、`u2_timeout=3`、`false_reject=3`。X06 中权威重验拦截
   `blocked=3`，visible/barrier 均 stale=3，且组合 barrier 的 `post_u_wrong=1`。
   pin 的 X03 不合作身份写使每条 pin 路径逐切点 `refs_leak` 最大 1、
@@ -263,9 +264,9 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 | #28 X04/X05 | C7、C13 | U2 不可用使三路 recheck 误拒；无关队列仅使 barrier 等待/超时/误拒 |
 | #28 X06 | C2、C13 | 绕队撤销被 authoritative 重验拦下，visible/barrier 漏过 |
 | #28 S05 | C5、C13 | delta 3 在 U2 不可见，visible 重验仍执行 stale effect |
-| #35 H27a / X01 | C9、C13、C14 | U2 权威可拦 stale 但不倒消 U 点 wrong；U2 后撤销八路径均 stale=3 |
+| #35 H27a / X01 | C9、C13、C14 | U2 权威可拦 stale 但不消除 U 点 wrong；U2 后撤销八路径均 stale=3 |
 | #35 H27c 组合 | C14 | U 权威/完整屏障 + U2 重验 + pin 三要素可分离，组合 H1 为 0/0 并保留推迟成本 |
-| #35 X04/X05 | C7、C13、C14 | U2 不可用误拒；barrier 等待、超时并误拒 |
+| #35 X04/X05 | C7、C13、C14 | 五条重验路径各误拒 3（合计 15）；barrier wait 6/timeout 3/false_reject 3 |
 | #35 X06 | C2、C13、C14 | 权威重验拦截；visible/barrier 漏过，组合 barrier 保留 post-U wrong |
 | #35 X03 | C10、C14 | 不合作身份写绕过 pin，条件释放拒绝并留下逐切点泄漏 |
 
