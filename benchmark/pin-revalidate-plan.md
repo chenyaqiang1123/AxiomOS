@@ -28,7 +28,7 @@ AXIOM_PIN_REVALIDATE_DESIGN_OK
 
 ### H27c 组合目标成立、代价明确
 - `pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barrier` 的 H1（12 场景 × 3 切点）达成 **wU=0、stale=0**，同时保留 deferred=2 / hold=18。
-- 代价：X04 false_reject=3；X03 leak=1 / rr=3 / false_reject=3；barrier 路径 X05 wait=9 / false_reject=3。
+- 代价：X04 false_reject=3；X03 refs_leak 逐切点最大 1 / release_rejected 合计 3 / false_reject 合计 3；barrier 路径 X05 `u2_wait_steps=6`（3 cut × K=2）+ `u2_timeout=3`（wait+timeout 合计 9）/ `false_reject=3`。
 - 两路径对照：auth 路径 X06 拦（blocked=3）；barrier 路径 X06 漏（stale=3、postU=1）。
 - 结论：SUPPORTED（组合目标成立，代价如上）。
 
@@ -74,10 +74,10 @@ wrong_delivery_at_U=20、consumed_stale=80、effect_after_revocation=68、false_
 - no_pin_auth_u: H1 wU=0 stale=3；X01 stale=3；X06 stale=3；postU=3。
 - no_pin_u2_visible: H1 wU=4 stale=6；X01 stale=3；X03 false_reject=3；X04 false_reject=3；X06 stale=3；postU=3。
 - no_pin_u2_auth: H1 wU=4 stale=0；X01 stale=3；X03 false_reject=3；X04 false_reject=3；X06 blocked=3；postU=0。
-- pin_visible: H1 wU=4 stale=7；deferred=2 hold=18；X01 stale=3；X03 leak=1 rr=3 stale=3；X06 stale=3；postU=3。
-- pin_u2_visible: H1 wU=4 stale=6；deferred=2 hold=18；X01 stale=3；X03 leak=1 rr=3 false_reject=3；X04 false_reject=3；X06 stale=3；postU=3。
-- pin_revalidate_u2_auth: **H1 wU=0 stale=0**；deferred=2 hold=18；X01 stale=3；X03 leak=1 rr=3 false_reject=3；X04 false_reject=3；X06 blocked=3；postU=0。
-- pin_revalidate_u2_barrier: **H1 wU=0 stale=0**；deferred=2 hold=18；X01 stale=3；X03 leak=1 rr=3 false_reject=3；X04 false_reject=3；X05 false_reject=3 wait=9；X06 stale=3 postU=1；postU=1（X06）。
+- pin_visible: H1 wU=4 stale=7；deferred=2 hold=18；X01 stale=3；X03 refs_leak 逐切点最大 1、release_rejected 合计 3、stale 合计 3；X06 stale=3；postU=3。
+- pin_u2_visible: H1 wU=4 stale=6；deferred=2 hold=18；X01 stale=3；X03 refs_leak 逐切点最大 1、release_rejected 合计 3、false_reject 合计 3；X04 false_reject=3；X06 stale=3；postU=3。
+- pin_revalidate_u2_auth: **H1 wU=0 stale=0**；deferred=2 hold=18；X01 stale=3；X03 refs_leak 逐切点最大 1、release_rejected 合计 3、false_reject 合计 3；X04 false_reject=3；X06 blocked=3；postU=0。
+- pin_revalidate_u2_barrier: **H1 wU=0 stale=0**；deferred=2 hold=18；X01 stale=3；X03 refs_leak 逐切点最大 1、release_rejected 合计 3、false_reject 合计 3；X04 false_reject=3；X05 `u2_wait_steps=6`（3 cut × K=2）+ `u2_timeout=3`（wait+timeout 合计 9）、false_reject=3；X06 stale=3 postU=1。
 
 ## 实现计划
 
@@ -99,7 +99,7 @@ wrong_delivery_at_U=20、consumed_stale=80、effect_after_revocation=68、false_
 ## 风险与停止
 - 不得改期望（逐单元 14 元组必须等于 EXPECTATIONS_JSON）。
 - X01 / X06 硬边界（X01 全路径 stale=3；X06 barrier / visible 漏）。
-- pin + barrier 的成本（X05 wait=9、false_reject）。
+- pin + barrier 的成本（X05 `u2_wait_steps=6`（3 cut × K=2）+ `u2_timeout=3`（wait+timeout 合计 9）、`false_reject=3`）。
 - 模型限制：单进程、确定性、SQLite、同事务域、K=2。
 - 若实现与冻结不符 → 停 / COUNTEREXAMPLE。
 - 不声称真实并发 / 崩溃恢复 / 生产安全。

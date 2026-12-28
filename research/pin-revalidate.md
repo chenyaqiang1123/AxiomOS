@@ -20,16 +20,20 @@ stale=3：撤销发生在 U2 决定之后、效果之前，因此不在本次重
 每条 pin 路径的 H1 都保留 deferred_writes=2、hold_steps=18。
 `pin_visible` 和 `pin_u2_visible` 的 H1 仍分别有 wrong-at-U=4，所以仅依赖
 可见撤销状态不足，U 点必须采用权威状态或冻结模型定义的完整屏障。X03 的不合作
-rebind 绕过推迟，留下每条 pin 路径 refs_leak=1、release_rejected=3。
+rebind 绕过推迟，留下每条 pin 路径 refs_leak 逐切点最大 1、
+release_rejected 合计 3。
 
 ### H27c — SUPPORTED
 
 `pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barrier` 各自 18 个 H1 单元
 均为 wrong-at-U=0、stale=0，同时 deferred=2、hold=18。代价也按预注册口径
-保留：X04 的 U2 不可用产生 false_reject=3；X03 产生 leak=1、
-release_rejected=3、false_reject=3；barrier 路径在 X05 有 wait=9、
-false_reject=3。auth 路径阻断 X06（blocked=3），barrier 路径却在 X06
+保留：X04 的 U2 不可用产生 false_reject=3；X03 的 refs_leak 逐切点最大 1、
+release_rejected 合计 3、false_reject 合计 3；barrier 路径在 X05 有
+`u2_wait_steps=6`（3 cut × K=2）+ `u2_timeout=3`（wait+timeout 合计 9）、
+`false_reject=3`。auth 路径阻断 X06（blocked=3），barrier 路径却在 X06
 stale=3，并有 post_u_wrong=1。
+
+以上修正是评审后的计数口径澄清，不改变预注册期望、判据或归档。
 
 ### H27d — SUPPORTED（边界仍存在）
 
