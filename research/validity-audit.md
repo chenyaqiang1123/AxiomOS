@@ -104,7 +104,7 @@ the atomic-guard counterfactual remain explicitly `NOT_CHECKABLE`.
 
 ## Mutation evidence
 
-The unittest suite contains 90 mutations (89 in-memory archive/oracle mutations and one
+The unittest suite contains 93 mutations (92 in-memory archive/oracle mutations and one
 documentation-total mutation), including dedicated reuse-boundary (C4),
 row/unique-key integrity (C12 boundary), and aggregate-summary mutations.
 They target truth, identity, atomic paths, lag, barrier summaries, timeout behavior, wait accounting,
@@ -118,14 +118,15 @@ Each mutation must make `ok=False` and must fail its designated check id.
 C8 has no fabricated data mutation because it is intentionally document-only.
 The suite also verifies that archive mtimes and SHA values do not change after injection.
 #38 mutations cover fields/schema, row/key/order/matrix integrity, bytes/SHA,
-whole-table and path totals, H29a–c costs and boundaries, and the #35 shared projection.
+whole-table and path totals, H29a–d costs and boundaries, delivered and post-U totals,
+and the #35 shared projection.
 
 ## Latest result and known errata
 
 The latest local run passes with 0 FAIL, 45 NOT_CHECKABLE, and 197 PASS checks (242 total).
 The `--archives '#35'` subset has 0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total).
 The `--archives '#38'` subset has 0 FAIL, 8 NOT_CHECKABLE, and 21 PASS checks (29 total).
-All check ids are unique. All 90 targeted mutations were detected by 95 tests; no archive or current
+All check ids are unique. All 93 targeted mutations were detected by 98 tests; no archive or current
 research-summary mismatch was found. The explicit expectations now include the per-method/path
 false-reject denominators, missing, deferral, revocation, expiry, identity (including #25 X05),
 lag, release, leak, starvation, hold, barrier,

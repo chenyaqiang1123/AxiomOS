@@ -26,7 +26,7 @@ AXIOM_PIN_REVALIDATE_FAULTS_PLAN
 
 - 两路径 H1 各 9 单元：`wrong_delivery_at_U=0`、`consumed_stale=0`、`effect_after_revocation=0`、`false_reject=0`、`post_u_wrong=0`、`refs_leak=0`、`release_rejected=0`、`cross_incarnation_release=0`。
 - `hold_steps` 每路径合计 9（S01 3 + S04 3 + S05 3，每单元 1）；`release_attempted` 每路径 9。
-- 延迟撤销的拦截口径：S04/S05 的 `after_u` 切点被 U2 阻断（auth 路径 `revalidation_blocked` 每路径合计 2：S04、S05 各 1；barrier 路径合计 1：S04 的 after_u 为 1，S05 的 after_u 走预算等待 `u2_wait_steps=2`、`u2_timeout=1`、`barrier_timeout_total=3` 后 fail-closed 记 blk=0），其余切点 U 点即 fail-closed（`delivered=None`），故 H1 全 0/0 不是"漏过"，是"阻断"。
+- 延迟撤销的拦截口径：S04/S05 的 `after_u` 切点在 U 已交付 `'A'` 后进入 U2 阶段阻断（auth 路径 `revalidation_blocked` 每路径合计 2：S04、S05 各 1；barrier 路径合计 1：S04 的 after_u 为 1，S05 的 after_u 单元走预算等待 `u2_wait_steps=2`、`u2_timeout=1`后 fail-closed、effect 不执行，记 blk=0）。S05 barrier 的 `barrier_timeout_total=3` 是三个切点合计（before_v/after_v/after_u 各 1），不是 after_u 单元值；其余在 U 点即 fail-closed 的切点为 `delivered=None`。故 H1 全 0/0 不是"漏过"，是"阻断"。
 - **矩阵边界**：冻结矩阵按 brief 只含 S01/S04/S05 三个 H1 场景，未含 S02/S03，故 H1 的 `deferred_writes` 在冻结矩阵内为 0（不是推迟丢失，而是没有可推迟事件单元）。推迟保留作为**矩阵外 sanity**：原型在 8 条原路径 × 12 个原场景 × 3 切点共 288 单元、39 个继承字段上与 `benchmark/pin_revalidate.py` 输出逐项一致（0 mismatch），其中两组合路径 S02/S03 的 `after_v` 单元 `deferred_writes=1`、每 H1 场景 `hold_steps=3`（R15 的 deferred=2 / hold=18 口径）。该项只作一致性佐证，不进入 H29a 判定；H29a 判定仅基于冻结矩阵 18 个单元。
 - 判定：**SUPPORTED**（预期）。
 
@@ -134,7 +134,7 @@ R15 39 字段（顺序不变）：`case_id, path, scenario, layer, cut, identity
    - `T4 crash`：`C01:pin_auth_u:after_v` → `refs_leak=1, unreleased_on_crash=1, release_attempted=0, deferred_writes=1, starvation_steps=2, unapplied_writes=1, wrong_delivery_at_U=0, consumed_stale=0`；
    - `T5 slot_only`：`C02:pin_revalidate_u2_auth:after_u` → `delivered='A', cross_incarnation_release=1, revalidation_blocked=1, false_reject=1, consumed_stale=0, refs_leak=0, release_rejected=0`；`C02:pin_revalidate_u2_auth:before_v` → 全 pin 成本 0；
    - `T6 X01`：5 路径均 `consumed_stale=3`；`T7 X06`：auth 拦（blocked=3、stale=0）vs barrier/visible 漏（stale=3、`post_u_wrong` 每路径 1）；
-   - `T8 变异`：(a) 篡改 3 个期望值（C01 `refs_leak`、C02 `cross_incarnation_release`、X01 `consumed_stale`）各须触发 T2 失败；(b) 变异原型使 crash 仍尝试释放 → T4/T2 失败；(c) 变异 C02 去掉 `slot_only` 降级 → T5/T2 失败；(d) 变异 uncoop 路径改合作 → T7 失败；
+   - `T8 变异`：(a) 篡改 3 个期望值（C01 `refs_leak`、C02 `cross_incarnation_release`、X01 `consumed_stale`）各须触发 T2 失败；(b) 结果级变异 crash 仍尝试释放 → T4/T2 失败；(c) 结果级变异 C02 去掉 `slot_only` 降级的观测后果 → T5/T2 失败；(d) 结果级变异 uncoop 路径为合作后果 → T7 失败。(b)–(d) 不 monkeypatch 实现，仅验证各层 oracle 对定向输出变异的敏感性；
    - `T9 capture`：临时路径成功写出 120 行且逐行等于矩阵；重复写同路径抛 `FileExistsError`；monkeypatch 令行数=119 或中途 raise → 目标文件不存在且无临时残留；超 `MAX_BYTES` 拒绝；
    - `T10 attribution`：`no_pin_u2_auth` 的 C01/C02 pin 成本（`refs_leak/unrel/star/uw/cross/rr/hold`）全 0。
 6. `research/pin-revalidate-faults.md`：Decision（H29a–d 三态）、全表合计表、路径级表、C01/C02/X03/X06/X01 边界段、R15 parity 段、模型边界、归档行数/字节/SHA-256、复现命令；`research/README.md` 增 1 条索引。
