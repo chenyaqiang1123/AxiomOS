@@ -63,6 +63,10 @@ class ValidityAuditTests(unittest.TestCase):
         consume_payload = json.loads(consume.stdout)
         self.assertEqual(0, consume.returncode)
         self.assertEqual({"#28"}, {c["archive"] for c in consume_payload["checks"]})
+        pin_revalidate = subprocess.run(cmd + ["--archives", "#35"], cwd=ROOT, text=True, capture_output=True)
+        pin_revalidate_payload = json.loads(pin_revalidate.stdout)
+        self.assertEqual(0, pin_revalidate.returncode)
+        self.assertEqual({"#35"}, {c["archive"] for c in pin_revalidate_payload["checks"]})
 
     def test_read_only_and_injection_sha_unchanged(self):
         before = {a: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for a,p in self.paths.items()}
@@ -73,7 +77,7 @@ class ValidityAuditTests(unittest.TestCase):
 
     def test_c8_is_document_only(self):
         checks = [c for c in audit_archives(self.archives).checks if c.clause == "C8"]
-        self.assertEqual(6, len(checks))
+        self.assertEqual(7, len(checks))
         self.assertTrue(all(c.result == "NOT_CHECKABLE" and c.provenance == "doc-only" for c in checks))
 
     def test_m01(self):
@@ -319,6 +323,69 @@ class ValidityAuditTests(unittest.TestCase):
         report = audit_archives({"#28": self.archives["#28"]}, sizes=sizes)
         failed = {c.id for c in report.checks if c.result == "FAIL"}
         self.assertTrue({"S-28-bytes", "S-28-sha256"} <= failed)
+
+    def test_m61_35_total(self):
+        a = self.mutate("#35", lambda r: r["consumed_stale"], consumed_stale=0)
+        self.assertCaught("E-35-overall-totals", a)
+
+    def test_m62_35_h1_path(self):
+        a = self.mutate("#35", lambda r: r["layer"] == "H1" and r["path"] == "pin_visible" and r["wrong_delivery_at_U"], wrong_delivery_at_U=0)
+        self.assertCaught("E-35-H1-paths", a)
+
+    def test_m63_35_delivered(self):
+        a = self.mutate("#35", lambda r: r["delivered"] is None and not r["authoritative_valid_at_U"], delivered="A")
+        self.assertCaught("E-35-delivered", a)
+
+    def test_m64_35_x01(self):
+        a = self.mutate("#35", lambda r: r["scenario"] == "X01" and r["consumed_stale"], consumed_stale=0)
+        self.assertCaught("C9-35-X01-window", a)
+
+    def test_m65_35_x04(self):
+        a = self.mutate("#35", lambda r: r["scenario"] == "X04" and r["false_reject"], false_reject=0)
+        self.assertCaught("C1-35-X04-fail-closed", a)
+
+    def test_m66_35_x05(self):
+        a = self.mutate("#35", lambda r: r["scenario"] == "X05" and r["u2_timeout"], u2_timeout=0)
+        self.assertCaught("C7-35-X05-barrier", a)
+
+    def test_m67_35_x06_auth(self):
+        a = self.mutate("#35", lambda r: r["scenario"] == "X06" and r["path"] == "pin_revalidate_u2_auth", revalidation_blocked=0)
+        self.assertCaught("C5-35-X06-auth-block", a)
+
+    def test_m68_35_x06_barrier(self):
+        a = self.mutate("#35", lambda r: r["scenario"] == "X06" and r["path"] == "pin_revalidate_u2_barrier" and r["post_u_wrong"], post_u_wrong=0)
+        self.assertCaught("C9-35-X06-barrier-post-u", a)
+
+    def test_m69_35_x03(self):
+        a = self.mutate("#35", lambda r: r["scenario"] == "X03" and r["release_rejected"], release_rejected=0)
+        self.assertCaught("C10-35-X03-pin-release", a)
+
+    def test_m70_35_row_and_key(self):
+        a = copy.deepcopy(self.archives); a["#35"].append(copy.deepcopy(a["#35"][0]))
+        failed = self.fail_ids(a)
+        self.assertTrue({"S-35-rows", "S-35-unique-key"} <= failed)
+
+    def test_m71_35_matrix(self):
+        a = self.mutate("#35", lambda r: True, cut="after_r")
+        self.assertCaught("S-35-matrix", a)
+
+    def test_m72_35_size_and_sha(self):
+        report = audit_archives({"#35": self.archives["#35"]}, sizes={"#35": {"bytes": 1, "sha256": "tampered"}})
+        failed = {c.id for c in report.checks if c.result == "FAIL"}
+        self.assertTrue({"S-35-bytes", "S-35-sha256"} <= failed)
+
+    def test_m73_35_expected_table(self):
+        e = copy.deepcopy(EXPECTED); e["#35"]["total"] = (19,) + e["#35"]["total"][1:]
+        self.assertCaught("E-35-overall-totals", expectations=e)
+
+    def test_m74_35_documented_totals(self):
+        text = (ROOT / "research/validity-audit.md").read_text()
+        expected = "0 FAIL, 37 NOT_CHECKABLE, and 176 PASS checks (213 total)"
+        subset = "0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total)"
+        self.assertIn(expected, text)
+        self.assertIn(subset, text)
+        tampered = text.replace("176 PASS", "175 PASS", 1)
+        self.assertNotIn(expected, tampered)
 
 
 if __name__ == "__main__":

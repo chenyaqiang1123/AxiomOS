@@ -3,7 +3,7 @@
 ## Purpose and boundary
 
 `benchmark.validity_audit` turns the C1–C13 archive-facing checks into a read-only executable audit.
-It covers the existing #22–#25 JSONL archives, consume-revalidation #28, and pin-authority #30; it does not generate samples or invoke SQLite.
+It covers the existing #22–#25 JSONL archives, consume-revalidation #28, pin-authority #30, and pin-revalidate #35; it does not generate samples or invoke SQLite.
 The checker compares row algebra, schemas, unique keys, stratified denominators, byte counts, and SHA-256 values.
 Its expectations are explicit constants; they are not inferred from the rows being checked.
 
@@ -19,6 +19,7 @@ python3 -m benchmark.validity_audit --json
 python3 -m benchmark.validity_audit --archives '#24' '#25'
 python3 -m benchmark.validity_audit --archives '#30'
 python3 -m benchmark.validity_audit --archives '#28'
+python3 -m benchmark.validity_audit --archives '#35'
 /usr/bin/python3 -m unittest -v test_validity_audit
 ```
 
@@ -28,13 +29,13 @@ The JSON form contains `ok`, `totals`, and the complete structured `checks` arra
 
 ## Clause matrix
 
-| Clause | #22–#25 | #30 pin-authority | Archive boundary |
+| Clause | #22–#25 | #30 / #35 compositions | Archive boundary |
 |---|---|---|---|
-| C1–C3 truth/read | existing algebra and result patterns | truth/identity algebra, H1/H2 denominators, wrong and rejected-valid | witness connection/SQL and atomicity need rerun |
-| C4–C7 guards/barrier | existing guard, lag, wait and timeout checks | H2b binding, H2d bypass, H1/H2 wait, timeout and X03 | schedule-derived cost is not wall time |
+| C1–C3 truth/read | existing algebra and result patterns | truth/effect algebra, H1/H2 and path totals, wrong/stale distinctions | witness connection/SQL and atomicity need rerun |
+| C4–C7 guards/barrier | existing guard, lag, wait and timeout checks | binding/bypass and X03–X06 wait, timeout, rejection and authority branches | schedule-derived cost is not wall time |
 | C8 transaction domain | not checkable | not checkable | physical separation unmodeled |
-| C9 post-U boundary | #25 executable scope check | per-path total and X04 gating | causal premise remains documented |
-| C10 pin/release | #24 executable release checks | deferral/hold, leak/reject, starvation, unapplied/cross-incarnation costs | implementation needs rerun |
+| C9 post-U boundary | #25 executable scope check | per-path totals, X01 window and X06 post-U gating | causal premise remains documented |
+| C10 pin/release | #24 executable release checks | deferral/hold and X03 leak/reject costs | implementation needs rerun |
 | C11–C12 payload/scope | existing algebra and boundaries | payload algebra; model scope not checkable | production/distributed scope remains a premise |
 
 Every result records an id, clause, archive, result, checkability, evidence, missing fields, and provenance.
@@ -69,22 +70,36 @@ The #28 consume-revalidation archive contains 60 rows (5 paths × 12 scenarios),
 The audit independently recomputes the published H1/H2 tables and path totals;
 the overall stale/revocation/false-reject/revalidation-blocked totals are 19/15/4/15.
 
+The #35 pin-revalidate archive contains 288 rows (8 paths × 12 scenarios × 3 cuts),
+234,752 bytes, 39 fields, and unique `case_id` values. Its fixed SHA-256 is
+`05e976e9a8d7fb5fc8cda656a7312cde9d723c121b4c21bbac8f4bfcad24c5d3`.
+The audit adds 33 #35 checks: six archive-integrity checks; U/effect algebra;
+independent H1/H2, overall, delivered, and per-path aggregates; X01/X03–X06
+branch checks; pin deferral/release costs; and distinct H27a–d assertions.
+Five boundaries are honestly `NOT_CHECKABLE`: DB/witness independence,
+transaction domain, model scope, schedule-derived diagnostics, and the hard
+production boundary described by `research/pin-revalidate.md`.
+
 ## Mutation evidence
 
-The unittest suite contains 61 in-memory mutations, including dedicated reuse-boundary (C4),
+The unittest suite contains 75 mutations (74 in-memory archive/oracle mutations and one
+documentation-total mutation), including dedicated reuse-boundary (C4),
 row/unique-key integrity (C12 boundary), and aggregate-summary mutations.
 They target truth, identity, atomic paths, lag, barrier summaries, timeout behavior, wait accounting,
 post-U scope, release guards, payload equality, row integrity, false-reject denominators, X05 identity,
 after-U causal boundaries, historical denominator mistakes, #30 schema/key/bytes/SHA and H1/H2 table drift,
 and #28 count, row/key, path/witness, X01/X04/X05/X06, bytes/SHA, and published-table drift.
+#35 mutations cover totals and path strata, delivered A/N, X01/X03–X06, row/key/matrix
+integrity, bytes/SHA, and frozen expectation-table drift.
 Each mutation must make `ok=False` and must fail its designated check id.
 C8 has no fabricated data mutation because it is intentionally document-only.
 The suite also verifies that archive mtimes and SHA values do not change after injection.
 
 ## Latest result and known errata
 
-The latest local run passes with 0 FAIL, 32 NOT_CHECKABLE, and 148 PASS checks (180 total).
-All check ids are unique. All 61 targeted mutations were detected by 66 tests; no archive or current
+The latest local run passes with 0 FAIL, 37 NOT_CHECKABLE, and 176 PASS checks (213 total).
+The `--archives '#35'` subset has 0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total).
+All check ids are unique. All 75 targeted mutations were detected by 80 tests; no archive or current
 research-summary mismatch was found. The explicit expectations now include the per-method/path
 false-reject denominators, missing, deferral, revocation, expiry, identity (including #25 X05),
 lag, release, leak, starvation, hold, barrier,
@@ -106,6 +121,15 @@ still require a rerun. The schedule-derived `queue_bypass`,
 fields are not treated as DB measurements. The non-exhaustive
 `identity_mismatch_effect`/`expired_effect` stale decomposition remains disclosed
 as in `research/consume-revalidation.md` and does not change the verdict.
+
+#35 check ids are `S-35-{rows,schema,unique-key,matrix,bytes,sha256}`,
+`C1-35-{U-point-algebra,effect-algebra,witness-independence,X04-fail-closed}`,
+`C8-35-transaction-domain`, `C12-35-model-scope`, `C5-35-{derived-diagnostics,X06-auth-block,X06-visible-leak}`,
+`C13-35-hard-boundary`, `E-35-{overall-totals,delivered,H1-totals,H2-totals,H1-paths}`,
+`C3-35-{H1-revalidate-zero,H1-visible-wrong,H1-auth-separation}`,
+`C10-35-{H1-pin-cost,X03-pin-release}`, `C9-35-{X01-window,X06-barrier-post-u}`,
+`C7-35-X05-barrier`, and `H27{a,b,c,d}-35-*`. These checks are archive algebra;
+they do not rerun SQLite, witness SQL, or validate schedule-derived diagnostic fields.
 
 `benchmark/revocation-barrier-plan.md:103` says H2 is 9 invalid plus 19 valid;
 the archive and current report show the known correction, 12 invalid plus 16 valid.
