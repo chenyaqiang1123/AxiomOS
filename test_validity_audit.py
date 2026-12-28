@@ -471,6 +471,18 @@ class ValidityAuditTests(unittest.TestCase):
                         r["path"] == "pin_visible", delta=99)
         self.assertCaught("A-38-35-shared", a)
 
+    def test_m90_38_h29d_aggregate_consistency(self):
+        a = self.mutate("#38", lambda r: r["wrong_delivery_at_U"], path="unknown")
+        self.assertCaught("H29d-38-aggregate-consistency", a)
+
+    def test_m91_38_post_u_boundary_direct(self):
+        a = self.mutate("#38", lambda r: r["post_u_wrong"], post_u_wrong=0)
+        self.assertCaught("C9-38-post-u-boundary", a)
+
+    def test_m92_38_delivered_direct(self):
+        a = self.mutate("#38", lambda r: r["delivered"] is None, delivered="A")
+        self.assertCaught("E-38-delivered", a)
+
 
 if __name__ == "__main__":
     unittest.main()
