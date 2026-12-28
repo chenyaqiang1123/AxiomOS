@@ -2,21 +2,21 @@
 
 ## 0. 定位、不声称与引用方式
 
-本文是一份研究性契约与边界综合，整理 #22–#25 已归档的反例、观察器字段和适用前提。
-它不改写四份报告的历史结论，不增加样本或实验，也不是 AxiomOS v0.4 的官方发布承诺。
-原始报告与归档仍是事实来源；本文只提供可稳定引用的条款编号 C1–C12。
+本文是一份研究性契约与边界综合，整理 #22–#25 与 #28 已归档的反例、观察器字段和适用前提。
+它不改写五份报告的历史结论，不增加样本或实验，也不是 AxiomOS v0.4 的官方发布承诺。
+原始报告与归档仍是事实来源；本文只提供可稳定引用的条款编号 C1–C13。
 
 后续设计、实验或评审可写“满足 C3 的 U 点原子绑定读取”或“违反 C10 的写者合作前提”，
 但必须同时保留相应前提、失效条件和原始证据引用。范围内的 `0 wrong` 不等于普适安全证明。
 
-**English summary.** This research contract consolidates the existing #22–#25 evidence.
+**English summary.** This research contract consolidates the existing #22–#25 and #28 evidence.
 It defines current validity at the actual use point, separates object identity from authority,
 and records the boundaries of atomic reads, revocation barriers, and cooperative pins.
 It adds no evidence and makes no production, distributed-systems, or v0.4 release claim.
 
 ## 1. 调研范围与证据基线
 
-本综合只使用仓库当前版本的四份报告及其归档。错误交付的分母是 witness 在 U 点判定为无效的请求，
+本综合只使用仓库当前版本的五份报告及其归档。错误交付的分母是 witness 在 U 点判定为无效的请求，
 误拒的分母是 U 点仍有效的请求；这些计数不是随机样本或错误概率。
 
 | 来源 | 当前归档 | 关键结果与边界 |
@@ -25,6 +25,7 @@ It adds no evidence and makes no production, distributed-systems, or v0.4 releas
 | #23 `lease-scope` | 360 行，215,281 bytes | `use_atomic` 与 `use_atomic_barrier` 当前均为 `6/27 wrong, 0/21 rejected_valid`；不是旧评审的 0/27（`research/lease-scope.md:14-21,42-55,78-79`） |
 | #24 `pin-scope` | 360 行，291,967 bytes | `pin_atomic_use`、`pin_atomic_cond`、`use_atomic` 各 `0/40`；`pin_auto`、`pin_cond_release` 各 `11/40 wrong`（`research/pin-scope.md:5-24`） |
 | #25 `revocation-barrier` | 408 行，317,749 bytes | H1 为 24 invalid + 16 valid；H2 实测 12 invalid + 16 valid，而非计划表的 9+19（`research/revocation-barrier.md:12-25,27-56,60-61`） |
+| #28 `consume-revalidation` | 60 行，55,197 bytes | H1/H2 SUPPORTED；权威 U2 重验使 H1 stale 为 0/0，但 X01 在五路径均于 U2 决策后执行 stale effect（`research/consume-revalidation.md:3-45`） |
 
 #22 首轮因写入 I/O 失败得到 0 行，只有另行规定的第二次执行进入证据；160 行不可与失败片段拼接
 （`research/check-use.md:11-13`）。其条件读取范围内 `0/12` 依赖代号单调和同一事务域；
@@ -44,6 +45,10 @@ X02 slot-only 与 X03 不合作写者才分别击穿身份绑定和 pin 前提�
 完整屏障的 18 是九个正等待行的等待总和，不是单次等待（`research/revocation-barrier.md:12-25`）。
 H2 中 closed 完整屏障为 `6/12 wrong, 3/16 rejected_valid, wait=12, timeout=6, rejected=6`，
 open 为 9/12 wrong；权威读与 epoch 路径均为 3/12 wrong（同文件 `:27-45`）。
+
+#28 的五路径整体 `consumed_stale/effect_after_revocation/false_reject/revalidation_blocked`
+分别为 blind `7/5/0/0`、auth-U blind `6/4/0/0`、visible U2 `3/3/1/4`、
+authoritative U2 `1/1/1/6`、barrier U2 `2/2/2/5`（`research/consume-revalidation.md:14-45`）。
 
 ## 2. 术语、双域模型与调度步
 
@@ -66,7 +71,7 @@ revoked, revoked_visible, rev_epoch, visible_epoch)`。内容相等、槽位相�
 `barrier_wait_steps` 都是调度步，不是毫秒、墙钟时延或概率（`research/lease-scope.md:89-99`；
 `research/pin-scope.md:79-83`；`research/revocation-barrier.md:73-80`）。
 
-## 3. 契约条款 C1–C12
+## 3. 契约条款 C1–C13
 
 ### C1 权威真值与 witness 独立性（MUST）
 
@@ -183,6 +188,31 @@ pin **MUST** 描述为只推迟合作写者身份写的协议；授权撤销不�
 - 依据：`research/lease-scope.md:89-99`；`research/pin-scope.md:79-83`；`research/revocation-barrier.md:73-80`。
 - 边界：#22 还记录 Linux 文件上限误伤 WAL、macOS 无相同 `ulimit -v` 的环境差异（`research/check-use.md:13,48-50`）。
 
+### C13 U2 消费点重验与 TOCTOU 边界（MUST NOT 声称）
+
+U2 的权威读、可见重验或完整屏障只能缩小、不能消除 U2 决策到 effect 的 TOCTOU 窗口。
+**MUST NOT** 声称“U2 重验消除了 stale 或误拒”或“消费点安全”。X01 是 H1+H2 中唯一的
+全路径 stale 来源：撤销发生在 U2 决策后、effect 前，五路径均为
+`effect_executed=1, consumed_stale=1`。
+
+- 可用性与误拒：U2 不可用时 fail closed，X04 使三条 recheck 路径误拒有效消费；
+  X05 仅使全局 barrier 因无关队列等待 2 步、超时并误拒；X06 绕队时 visible/barrier
+  漏过而 authoritative 拦下。S05 的 delta 3 在 U2 尚不可见，visible 重验失败；
+  X03 身份变化被三条 recheck 拒绝。
+- 前提与关系：权威 U2 重验依赖 C8 的同一事务域可读权威态；有界屏障
+  `K=2` 不保证无限传播完成。C9 约束 U 点后撤销；C13 专门约束 U2→effect 的决策窗口。
+- 记法边界：`wrong_delivery_at_U` 只表示 U 点 wrong；`effect_executed` 表示 U2 的消费决策；
+  `consumed_stale` 表示 effect 时点权威无效仍执行。模型不证明 exactly-once，
+  `effects` 表也不是真实外部 effect。
+- 证据：`research/consume-revalidation.md`、`benchmark/consume-revalidation-plan.md` 与
+  `benchmark/consume-revalidation-results.jsonl`（60 行，55,197 bytes，SHA-256 `1103e883…`）。
+  五路径合计依次为 `7/5/0/0`、`6/4/0/0`、`3/3/1/4`、`1/1/1/6`、`2/2/2/5`。
+- 披露：队列绕过/永不可见/滞后/无关队列收敛诊断是调度派生而非 DB 实测；
+  `identity_mismatch_effect`/`expired_effect` 不穷尽 stale 成因；正文 `t_e=2`
+  与冻结表/实现 `t_e=1` 的措辞偏差、plan 停止条件漏项、权威读多余 drain 但归档无行差异
+  均沿用原报告披露，不得改写为 DB 实测。
+- 范围：仅限单进程、确定性整数步、SQLite WAL、同事务域和冻结模型。
+
 ## 4. 反例到条款的映射
 
 | 反例或边界 | 条款 | 说明 |
@@ -198,6 +228,10 @@ pin **MUST** 描述为只推迟合作写者身份写的协议；授权撤销不�
 | #25 H2 closed 6/12 + 3/16、open 9/12 | C7 | 超时策略在错交付与误拒之间取舍 |
 | #25 X01/X02 的 U 后撤销与再次消费 | C9 | U 点之后需要新的校验边界 |
 | #25 X03/X04/X05/X06 | C2、C4、C5、C7 | 绕队、无关队列、slot-only、复合代号守卫 |
+| #28 X01 | C8、C13 | U2 后、effect 前撤销；五路径均执行 stale effect |
+| #28 X04/X05 | C7、C13 | U2 不可用使三路 recheck 误拒；无关队列仅使 barrier 等待/超时/误拒 |
+| #28 X06 | C2、C13 | 绕队撤销被 authoritative 重验拦下，visible/barrier 漏过 |
+| #28 S05 | C5、C13 | delta 3 在 U2 不可见，visible 重验仍执行 stale effect |
 
 ## 5. 观察器与证据门检查清单
 
@@ -227,7 +261,16 @@ pin **MUST** 描述为只推迟合作写者身份写的协议；授权撤销不�
 - `auth_read/auth_epoch` 在当前模型等待为 0；不得将其外推到物理分离授权源。
 - 记录 `post_u_revocation/post_u_wrong`，不可并入 U 点 wrong。
 
-### 5.4 pin、释放与泄漏
+### 5.4 消费点、U2 重验与 effect
+
+- 分列 `wrong_delivery_at_U`、`effect_executed` 与 `consumed_stale`，不得将 U 点 wrong 与 effect 时点 stale 合并。
+- 以 effect 时点的独立权威 witness 核验 `consumed_stale`；记录 U2 实际步、重验尝试/拦截/拒绝。
+- 记录 U2 不可用的 fail-closed 行为及 `false_reject`，并分开有效消费分母。
+- barrier 必须记录等待、blocked steps、`K=2`、超时和无关队列；绕队写者要分别核对 visible/barrier 与 authoritative 拦截。
+- 队列绕过/永不可见/滞后/无关队列收敛字段只标为调度派生诊断；不得冒充 DB 实测。
+- 披露 `identity_mismatch_effect`/`expired_effect` 不穷尽 stale 成因，不得用两者和替代 `consumed_stale`。
+
+### 5.5 pin、释放与泄漏
 
 - 记录 `refs/deferred_writes/unapplied_write/hold_steps/starvation_steps/reader_done`。
 - 记录 `release_rejected/cross_incarnation_release/refs_leak/guard_selects/reader_behavior`。
@@ -235,9 +278,9 @@ pin **MUST** 描述为只推迟合作写者身份写的协议；授权撤销不�
 - 条件释放失败须保留 pin 并记录拒绝/泄漏；仅按 slot 释放须标记跨 incarnation。
 - 范围内正常读者应有 `unapplied_write=0`；崩溃和不合作负向对照可保留泄漏（`research/pin-scope.md:56-67`）。
 
-### 5.5 分母、停止条件与归档
+### 5.6 分母、停止条件与归档
 
-- 矩阵应保持 #22 160、#23 360、#24 360、#25 408 个唯一 case。
+- 矩阵应保持 #22 160、#23 360、#24 360、#25 408、#28 60 个唯一 case。
 - 按 category/path 分层报告 invalid 与 valid 分母；特别保留 #22 pin 分母变化和 #25 H2 的 12+16。
 - 核对 WAL、输出不超过 1 MiB、运行不超过 60 秒、无 witness 漂移、无超 K 等停止条件。
 - 不拼接失败片段，不局部重跑挑选行，不把回归一致性当作独立预言机或新证据。
@@ -248,7 +291,8 @@ pin **MUST** 描述为只推迟合作写者身份写的协议；授权撤销不�
 “当前仍有效”。证据门负责验证不变量、分母和停止条件，但不能替消费端选择真实 U 点。
 
 消费端负责在 U 点采用复合身份与授权原子读，选择符合 C4/C8/C10 前提的权威读或完整屏障，
-处理 fail-closed 误拒、fail-open 风险和 pin 泄漏，并在数据库之外的真实执行点依据 C9 再校验。
+处理 fail-closed 误拒、fail-open 风险和 pin 泄漏，并依据 C9/C13 在 U/U2 与数据库外真实 effect
+之间保留新的校验或端到端事务边界。
 
 本契约不并入或改写 v0.4 验收。v0.4 官方条件仍是双架构 Linux 重放、成功/失败/超时/
 日志受阻/控制器终止场景、事件格式冻结、故障注入、无残留进程和可核对结果
@@ -256,7 +300,7 @@ pin **MUST** 描述为只推迟合作写者身份写的协议；授权撤销不�
 
 ## 7. 未验证与禁止外推
 
-以下均未由 #22–#25 验证：真实线程或进程竞争、实际崩溃恢复、网络与分区、复制延迟、
+以下均未由 #22–#25 与 #28 验证：真实线程或进程竞争、实际崩溃恢复、网络与分区、复制延迟、
 时钟漂移、跨事务域、多对象事务、分布式一致性、真实身份认证、性能与 SLA、写者饥饿概率、
 生产安全、Linux 双架构字节一致性以及任何厂商缓存、内存或服务实现。
 
@@ -276,6 +320,8 @@ pin **MUST** 描述为只推迟合作写者身份写的协议；授权撤销不�
    witness 和逐行证据是 12 invalid + 16 valid，分子与行为断言不变（`research/revocation-barrier.md:47-56`）。
 5. #22 条件读取 0/12 有代号单调与同事务域前提；reuse 为 3/4 调度行误认；pin 2/6 因
    八次推迟改变分母，不能与 once 6/12 直接比较；首轮 0 行不进入证据。
+6. #28 的 `t_e=2` 只是设计正文措辞偏差；冻结场景表和实现均用 `t_e=1`。
+   plan 停止条件漏项与权威读多余 drain 无行差异也仅是披露，不改变 H1/H2 判定。
 
 ## 9. 引用核对与只读复核命令
 
@@ -285,18 +331,23 @@ pin **MUST** 描述为只推迟合作写者身份写的协议；授权撤销不�
 wc -l -c benchmark/check-use-results.jsonl \
   benchmark/lease-scope-results.jsonl \
   benchmark/pin-scope-results.jsonl \
-  benchmark/revocation-barrier-results.jsonl
+  benchmark/revocation-barrier-results.jsonl \
+  benchmark/consume-revalidation-results.jsonl
 shasum -a 256 benchmark/check-use-results.jsonl \
   benchmark/lease-scope-results.jsonl \
   benchmark/pin-scope-results.jsonl \
-  benchmark/revocation-barrier-results.jsonl
+  benchmark/revocation-barrier-results.jsonl \
+  benchmark/consume-revalidation-results.jsonl
 nl -ba research/check-use.md | sed -n '11,44p'
 nl -ba research/lease-scope.md | sed -n '14,99p'
 nl -ba research/pin-scope.md | sed -n '5,83p'
 nl -ba research/revocation-barrier.md | sed -n '5,80p'
+nl -ba research/consume-revalidation.md | sed -n '3,84p'
+nl -ba benchmark/consume-revalidation-plan.md | sed -n '1,120p'
 ```
 
 当前 SHA-256 为：#22 `4bb2d7151a9fe1b72fb45b5ffa08c98f7519014c8e448216d97c699fe9a261db`；
 #23 `b6d8dd8da767aca21f264cfcc4178a570cd6dc34596f978621d5bcd2b8eb184d`；
 #24 `811b174d3c75441c9c0dc097ebf6ae0afc9f85c6f714fd33351ae5e0eed1ae23`；
-#25 `eb93de7fd01a7b252433dab4bf75a7244b7fdc54a957feeb4f298d9c9956e479`。
+#25 `eb93de7fd01a7b252433dab4bf75a7244b7fdc54a957feeb4f298d9c9956e479`；
+#28 `1103e883e0bf7c6008cf58866f597cb49b9da7f9616cc12598a634ae7a174e89`。
