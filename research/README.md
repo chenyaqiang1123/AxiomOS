@@ -133,9 +133,9 @@ Can a cheaper OS-only signal predict the same transition? Which real tasks produ
 
 ## 当前有效性契约（研究综合）
 
-[当前有效性与授权边界契约](validity-contract.md)综合 #22–#25 的既有证据与反例：
+[当前有效性与授权边界契约](validity-contract.md)综合 #22–#25 与 #28 consume-revalidation 的既有证据与反例，并以 C13 记录 U2→effect TOCTOU 声称边界：
 [验证与使用](check-use.md)、[授权租约范围](lease-scope.md)、[pin 与条件释放](pin-scope.md)、
-[撤销屏障](revocation-barrier.md)。后续的 [consume-revalidation](consume-revalidation.md) 归档核对消费点重验证，[pin-authority](pin-authority.md) 归档组合核对 pin 与授权路径。该契约是研究边界与观察器条款，不改写 v0.4 发布验收条件。
+[撤销屏障](revocation-barrier.md)、[consume-revalidation](consume-revalidation.md)。后续的 [pin-authority](pin-authority.md) 归档组合核对 pin 与授权路径。该契约是研究边界与观察器条款，不改写 v0.4 发布验收条件。
 
 ## 当前有效性契约审计
 
