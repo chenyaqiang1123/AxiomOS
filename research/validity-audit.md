@@ -2,7 +2,7 @@
 
 ## Purpose and boundary
 
-`benchmark.validity_audit` turns the C1–C13 archive-facing checks into a read-only executable audit.
+`benchmark.validity_audit` turns the C1–C14 archive-facing checks into a read-only executable audit.
 It covers the existing #22–#25 JSONL archives, consume-revalidation #28, pin-authority #30, and pin-revalidate #35; it does not generate samples or invoke SQLite.
 The checker compares row algebra, schemas, unique keys, stratified denominators, byte counts, and SHA-256 values.
 Its expectations are explicit constants; they are not inferred from the rows being checked.
@@ -49,6 +49,9 @@ remain archive algebra; they do not rerun SQLite or establish witness independen
 C13 is a claim-boundary clause: its archive-facing evidence is covered by these
 #28 checks and the explicit NOT_CHECKABLE disclosures; the audit still does not
 rerun the database, external effect, or witness.
+C14 is likewise a claim-boundary clause: its archive-facing composition evidence is
+covered by the #35 checks and explicit NOT_CHECKABLE disclosures; the audit still
+does not rerun the database, external effect, or witness.
 
 ## Denominators and integrity
 
@@ -79,10 +82,13 @@ branch checks; pin deferral/release costs; and distinct H27a–d assertions.
 Five boundaries are honestly `NOT_CHECKABLE`: DB/witness independence,
 transaction domain, model scope, schedule-derived diagnostics, and the hard
 production boundary described by `research/pin-revalidate.md`.
+The archive-wide `effect_executed=206` value is a reproducible column-sum aggregate,
+not one of the plan's 12 headline whole-table cost totals; no criterion preregisters it
+as a headline total.
 
 ## Mutation evidence
 
-The unittest suite contains 75 mutations (74 in-memory archive/oracle mutations and one
+The unittest suite contains 78 mutations (77 in-memory archive/oracle mutations and one
 documentation-total mutation), including dedicated reuse-boundary (C4),
 row/unique-key integrity (C12 boundary), and aggregate-summary mutations.
 They target truth, identity, atomic paths, lag, barrier summaries, timeout behavior, wait accounting,
@@ -90,7 +96,8 @@ post-U scope, release guards, payload equality, row integrity, false-reject deno
 after-U causal boundaries, historical denominator mistakes, #30 schema/key/bytes/SHA and H1/H2 table drift,
 and #28 count, row/key, path/witness, X01/X04/X05/X06, bytes/SHA, and published-table drift.
 #35 mutations cover totals and path strata, delivered A/N, X01/X03–X06, row/key/matrix
-integrity, bytes/SHA, and frozen expectation-table drift.
+integrity, bytes/SHA, frozen expectation-table drift, and direct single-row mutations for
+`C3-35-H1-auth-separation`, `C10-35-H1-pin-cost`, and `C5-35-X06-visible-leak`.
 Each mutation must make `ok=False` and must fail its designated check id.
 C8 has no fabricated data mutation because it is intentionally document-only.
 The suite also verifies that archive mtimes and SHA values do not change after injection.
@@ -99,7 +106,7 @@ The suite also verifies that archive mtimes and SHA values do not change after i
 
 The latest local run passes with 0 FAIL, 37 NOT_CHECKABLE, and 176 PASS checks (213 total).
 The `--archives '#35'` subset has 0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total).
-All check ids are unique. All 75 targeted mutations were detected by 80 tests; no archive or current
+All check ids are unique. All 78 targeted mutations were detected by 83 tests; no archive or current
 research-summary mismatch was found. The explicit expectations now include the per-method/path
 false-reject denominators, missing, deferral, revocation, expiry, identity (including #25 X05),
 lag, release, leak, starvation, hold, barrier,

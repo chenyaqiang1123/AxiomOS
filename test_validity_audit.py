@@ -387,6 +387,28 @@ class ValidityAuditTests(unittest.TestCase):
         tampered = text.replace("176 PASS", "175 PASS", 1)
         self.assertNotIn(expected, tampered)
 
+    def test_m75_35_h1_auth_separation_direct(self):
+        a = self.mutate("#35", lambda r: r["layer"] == "H1" and
+                        r["path"] == "no_pin_u2_auth" and r["wrong_delivery_at_U"],
+                        wrong_delivery_at_U=0)
+        self.assertEqual({"C1-35-U-point-algebra", "C3-35-H1-auth-separation",
+                          "E-35-H1-paths", "E-35-H1-totals", "E-35-overall-totals",
+                          "H27a-35-controls"}, self.fail_ids(a))
+
+    def test_m76_35_h1_pin_cost_direct(self):
+        a = self.mutate("#35", lambda r: r["layer"] == "H1" and
+                        r["path"] == "pin_visible" and r["deferred_writes"],
+                        deferred_writes=0)
+        self.assertEqual({"C10-35-H1-pin-cost", "E-35-H1-paths", "E-35-H1-totals",
+                          "E-35-overall-totals", "H27b-35-pin-visible"}, self.fail_ids(a))
+
+    def test_m77_35_x06_visible_leak_direct(self):
+        a = self.mutate("#35", lambda r: r["scenario"] == "X06" and
+                        r["path"] == "pin_u2_visible" and r["consumed_stale"],
+                        consumed_stale=0)
+        self.assertEqual({"C5-35-X06-visible-leak", "E-35-H2-totals",
+                          "E-35-overall-totals"}, self.fail_ids(a))
+
 
 if __name__ == "__main__":
     unittest.main()
