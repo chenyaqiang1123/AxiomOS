@@ -93,8 +93,12 @@ The #38 pin-revalidate-faults archive contains 120 rows (5 paths × 8 scenarios 
 3 cuts), 110,905 bytes, exactly 44 fields per row, and SHA-256
 `fafc3c62a4c01214d5a0a6226013c2c87a55ae6c13be9f035d1c32edbc4ed6e2`.
 The audit checks schema, unique keys, the complete matrix, protocol line order,
-whole-table and per-path aggregates, delivered counts, per-path barrier wait/timeout costs,
-H29a composition cleanliness,
+whole-table and per-path aggregates, delivered counts, and per-path barrier wait/timeout
+cost fields `u2_wait_steps`, `u2_timeout`, and `barrier_timeout_total`. The
+`C7-38-barrier-cost` check verifies that only `pin_revalidate_u2_barrier` has per-path
+totals `(2,1,3)`; its S05 barrier `after_u` cell has `delivered='A', u2_wait_steps=2,
+u2_timeout=1, barrier_timeout_total=1, revalidation_blocked=0, post_u_wrong=0`.
+It also checks H29a composition cleanliness,
 H29b C01/C02 costs, H29c X01/X06 boundaries, and H29d aggregate consistency.
 It also compares the first 39 fields of the 72 cells shared with #35 (four paths ×
 six scenarios × three cuts), finding zero mismatches. The `--archives '#38'`
