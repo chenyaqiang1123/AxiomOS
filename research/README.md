@@ -133,7 +133,7 @@ Can a cheaper OS-only signal predict the same transition? Which real tasks produ
 
 ## 当前有效性契约（研究综合）
 
-[当前有效性与授权边界契约](validity-contract.md)综合 #22–#25、#28 consume-revalidation 与 #35 pin-revalidate 的既有证据与反例，并以 C13/C14 记录 U2→effect TOCTOU 及 pin-revalidate 组合声称边界：
+[当前有效性与授权边界契约](validity-contract.md)综合 #22–#25、#28 consume-revalidation、#35 pin-revalidate 与 #38 pin-revalidate-faults 的既有证据与反例，以 C1–C15 提供稳定条款，并以 C13/C14/C15 记录 U2→effect TOCTOU、组合证据及 C01/C02 故障声称边界：
 [验证与使用](check-use.md)、[授权租约范围](lease-scope.md)、[pin 与条件释放](pin-scope.md)及其[勘误与边界](pin-scope-erratum.md)、
 [撤销屏障](revocation-barrier.md)、[consume-revalidation](consume-revalidation.md)。后续的 [pin-authority](pin-authority.md) 归档组合核对 pin 与授权路径，[pin-revalidate](pin-revalidate.md) 核对 pin 与 U2 重验的组合边界。该契约是研究边界与观察器条款，不改写 v0.4 发布验收条件。
 
