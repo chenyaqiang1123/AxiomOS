@@ -3,7 +3,7 @@
 ## 结论
 
 `prefix-resume` 的 312 条判定**不属于**当前 validity-contract C1–C15 的范围，也不纳入
-`validity-audit`。本评估不新增 checks；现有 180 checks 保持不变。它应保留为独立研究线，
+`validity-audit`。本评估不新增 checks；现有 243 checks 保持不变。它应保留为独立研究线，
 保留自身反例、成本模型和适用边界；本文未重跑实验、未改代码或归档。
 
 | 问题 | prefix-resume 研究对象 | C1–C15 / validity-audit 对象 | 判断 |
@@ -11,7 +11,7 @@
 | 真值 | resume 后目录内容、前缀与目录可用性 | U/U2 消费点的对象身份、授权、撤销与当前有效性 | 契约映射不匹配 |
 | 机制 | 请求身份、四分片代号、全量或后段读取 | 原子授权读取、撤销屏障、合作 pin、释放和消费重验 | 不属于 |
 | 成本 | 目录字节模型和 SQL 查询次数 | wrong/误拒、等待、泄漏、释放和 starvation 的归档代数 | 不纳入 audit |
-| 证据集合 | `prefix-resume` 312 行独立归档 | #22–#25、#28、#30 | 保持分离 |
+| 证据集合 | `prefix-resume` 312 行独立归档 | #22–#25、#28、#30、#35、#38 | 保持分离 |
 
 ## 证据与保留结论
 
@@ -39,11 +39,12 @@ TOCTOU（`research/validity-contract.md:3-15,74-214`）。其中 C4 的“代号
 省略目录前缀读取，真值、失败模式和成本单位都不同。仅凭术语相似强行纳入会稀释 C1–C15 的
 授权/消费语义，也会把目录优化误写成当前有效性保证。
 
-`validity-audit` 的固定范围是 #22–#25、consume-revalidation #28 和 pin-authority #30；它只读核对
+`validity-audit` 的固定范围是 #22–#25、consume-revalidation #28、pin-authority #30、
+pin-revalidate #35 和 pin-revalidate-faults #38；它只读核对
 这些归档的字段代数、schema、分层分母、bytes 与 SHA，不生成样本或调用 SQLite
-（`research/validity-audit.md:3-12,29-50`）。当前结果为 148 PASS、32 NOT_CHECKABLE、0 FAIL，
-合计 180 checks（`research/validity-audit.md:84-87`）。因此不修改审计范围，不给 312 行新增 check，
-也不改变 180 checks。
+（`research/validity-audit.md:3-12,29-50`）。当前结果为 198 PASS、45 NOT_CHECKABLE、0 FAIL，
+合计 243 checks（`research/validity-audit.md:133-135`）。因此不修改审计范围，不给 312 行新增 check，
+也不改变 243 checks。
 
 ## 后续边界
 
