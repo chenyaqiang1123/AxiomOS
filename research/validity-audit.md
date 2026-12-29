@@ -2,7 +2,7 @@
 
 ## Purpose and boundary
 
-`benchmark.validity_audit` turns the C1–C14 archive-facing checks into a read-only executable audit.
+`benchmark.validity_audit` turns the C1–C15 archive-facing checks into a read-only executable audit.
 It covers the existing #22–#25 JSONL archives, consume-revalidation #28, pin-authority #30, pin-revalidate #35, and pin-revalidate-faults #38; it does not generate samples or invoke SQLite.
 The checker compares row algebra, schemas, unique keys, stratified denominators, byte counts, and SHA-256 values.
 Its expectations are explicit constants; they are not inferred from the rows being checked.
@@ -53,8 +53,9 @@ rerun the database, external effect, or witness.
 C14 is likewise a claim-boundary clause: its archive-facing composition evidence is
 covered by the #35 checks and explicit NOT_CHECKABLE disclosures; the audit still
 does not rerun the database, external effect, or witness.
-The #38 extension audits the H29a–d fault composition claims using archived algebra
-only. It neither reruns the database/witness nor turns an audit PASS into new evidence.
+C15 is the #38 claim-boundary clause: the existing #38 extension covers its H29a–d
+fault composition claims using archived algebra and explicit NOT_CHECKABLE disclosures.
+It neither reruns the database/witness nor turns an audit PASS into new evidence.
 
 ## Denominators and integrity
 

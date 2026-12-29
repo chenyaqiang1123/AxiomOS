@@ -2,21 +2,22 @@
 
 ## 0. 定位、不声称与引用方式
 
-本文是一份研究性契约与边界综合，整理 #22–#25、#28 与 #35 已归档的反例、观察器字段和适用前提。
-它不改写六份报告的历史结论，不增加样本或实验，也不是 AxiomOS v0.4 的官方发布承诺。
-原始报告与归档仍是事实来源；本文只提供可稳定引用的条款编号 C1–C14。
+本文是一份研究性契约与边界综合，整理 #22–#25、#28、#35 与 #38 已归档的反例、观察器字段和适用前提。
+它不改写七份报告的历史结论，不增加样本或实验，也不是 AxiomOS v0.4 的官方发布承诺。
+原始报告与归档仍是事实来源；本文只提供可稳定引用的条款编号 C1–C15。
 
 后续设计、实验或评审可写“满足 C3 的 U 点原子绑定读取”或“违反 C10 的写者合作前提”，
 但必须同时保留相应前提、失效条件和原始证据引用。范围内的 `0 wrong` 不等于普适安全证明。
 
-**English summary.** This research contract consolidates the existing #22–#25, #28, and #35 evidence.
+**English summary.** This research contract consolidates the existing #22–#25, #28, #35, and #38 evidence.
 It defines current validity at the actual use point, separates object identity from authority,
 and records the boundaries of atomic reads, revocation barriers, and cooperative pins.
+C15 records #38 pin-revalidate-faults costs and claim boundaries within the frozen model.
 It adds no evidence and makes no production, distributed-systems, or v0.4 release claim.
 
 ## 1. 调研范围与证据基线
 
-本综合只使用仓库当前版本的六份报告及其归档。错误交付的分母是 witness 在 U 点判定为无效的请求，
+本综合只使用仓库当前版本的七份报告及其归档。错误交付的分母是 witness 在 U 点判定为无效的请求，
 误拒的分母是 U 点仍有效的请求；这些计数不是随机样本或错误概率。
 
 | 来源 | 当前归档 | 关键结果与边界 |
@@ -27,6 +28,7 @@ It adds no evidence and makes no production, distributed-systems, or v0.4 releas
 | #25 `revocation-barrier` | 408 行，317,749 bytes | H1 为 24 invalid + 16 valid；H2 实测 12 invalid + 16 valid，而非计划表的 9+19（`research/revocation-barrier.md:12-25,27-56,60-61`） |
 | #28 `consume-revalidation` | 60 行，55,197 bytes | H1/H2 SUPPORTED；权威 U2 重验使 H1 stale 为 0/0，但 X01 在五路径均于 U2 决策后执行 stale effect（`research/consume-revalidation.md:3-45`） |
 | #35 `pin-revalidate` | 288 行，234,752 bytes | H27a–d 均 SUPPORTED；两条 pin+U/U2 重验组合路径的 18 个 H1 单元各为 wrong/stale 0/0，但 X01 与 X06 边界仍在（`research/pin-revalidate.md:3-62`） |
+| #38 `pin-revalidate-faults` | 120 行，110,905 bytes，SHA-256 `fafc3c62a4c01214d5a0a6226013c2c87a55ae6c13be9f035d1c32edbc4ed6e2` | H29a–d 均 SUPPORTED，仅限冻结模型；组合 H1 各 9 格 clean，C01 泄漏与 C02 跨代释放仍在，X01/X06 不可消除（`research/pin-revalidate-faults.md`） |
 
 #22 首轮因写入 I/O 失败得到 0 行，只有另行规定的第二次执行进入证据；160 行不可与失败片段拼接
 （`research/check-use.md:11-13`）。其条件读取范围内 `0/12` 依赖代号单调和同一事务域；
@@ -75,7 +77,7 @@ revoked, revoked_visible, rev_epoch, visible_epoch)`。内容相等、槽位相�
 `barrier_wait_steps` 都是调度步，不是毫秒、墙钟时延或概率（`research/lease-scope.md:89-99`；
 `research/pin-scope.md:79-83`；`research/revocation-barrier.md:73-80`）。
 
-## 3. 契约条款 C1–C14
+## 3. 契约条款 C1–C15
 
 ### C1 权威真值与 witness 独立性（MUST）
 
@@ -245,6 +247,65 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 - 声称边界：组合 **MUST NOT** 被声称消除 TOCTOU/X06、构成修复或生产安全、满足
   v0.4 验收，或验证真实并发、崩溃恢复、网络、多主机。既有十三条语义不变。
 
+### C15 pin-revalidate-faults 组合故障边界（MUST NOT 声称）
+
+#38 的 H29a–d 均为 SUPPORTED，仅限冻结的确定性单进程整数步 SQLite 模型。
+120 行是五路径 × 八场景（S01/S04/S05/X01/X03/X06/C01/C02）× 三切点，每行 44 字段。
+组合 **MUST NOT** 被声称消除故障边界或保证 pin 故障下安全；H29a 的 clean 行不能外推到故障。
+既有十四条语义不变。
+
+- H29a：`pin_revalidate_u2_auth`、`pin_revalidate_u2_barrier` 在 S01/S04/S05
+  各 9 格的 `wrong_delivery_at_U/consumed_stale/effect_after_revocation/false_reject/
+  post_u_wrong/refs_leak/release_rejected/cross_incarnation_release` 均为 0，
+  各 `hold_steps=9, release_attempted=9`。H1 不含 S02/S03，故矩阵内 `deferred_writes=0`。
+  clean 不等于全部成功消费：S05 barrier 的 after_u 行 `delivered='A'`，
+  `u2_wait_steps=2, u2_timeout=1, barrier_timeout_total=1, revalidation_blocked=0,
+  effect_executed=0`，是 fail-closed；S05 三切点的 `barrier_timeout_total` 合计才是 3。
+- H29b / C01：四条 pin 路径各 `refs_leak=3, unreleased_on_crash=3, starvation_steps=2,
+  deferred_writes=1, unapplied_writes=2, crash_reader=3`，`release_attempted=0, hold_steps=0`。
+  按 `before_v/after_v/after_u` 顺序，泄漏与未释放各为 `[1,1,1]`，推迟 `[0,1,0]`，
+  饥饿 `[0,2,0]`，未落地写 `[0,1,1]`。这是 modeled crash-during-hold 不释放；
+  hold=0 是计数口径，不能解释为没有持有或已回收。五路径在 C01 均 wrong/stale/误拒为 0，
+  但 `no_pin_u2_auth` 才没有 pin 故障代价（仍记录 `crash_reader=3`）。
+- H29b / C02：modeled 非原子 slot-only 降级并重用；四条 pin 路径各
+  `cross_incarnation_release=[0,1,1]`（合计 2），`refs_leak=0, release_rejected=0`，
+  无 pin 对照的 pin 成本全 0。五路径 wrong-at-U 均为 0；before_v/after_v 均不交付，
+  after_u 已交付 `A`，三条 U2 重验路径各 `revalidation_blocked=1, false_reject=1, consumed_stale=0`，
+  `pin_auth_u`、`pin_visible` 各 stale=1。零泄漏不等于释放安全；C02 原子守卫反事实无矩阵行，
+  仍为 **INDETERMINATE**，不得推断其数值。
+- X03：不合作 rebind 使四条 pin 路径各 `refs_leak=3, release_rejected=3`；
+  三条 U2 重验路径各 `revalidation_blocked=3, false_reject=3, consumed_stale=0`，
+  `pin_auth_u`、`pin_visible` 各 stale=3。不得将协议正文对四条 pin 路径的笼统重验措辞
+  代替逐行事实；无 U2 的两路没有重验拦截或误拒。
+- H29c：X01 五路径各 `consumed_stale=3, effect_after_revocation=3`，U2→effect
+  TOCTOU 仍在。X06 的 `no_pin_u2_auth`、`pin_revalidate_u2_auth` 各 blocked=3/stale=0；
+  `pin_revalidate_u2_barrier`、`pin_visible`、`pin_auth_u` 各 stale=3/blocked=0/post_u_wrong=1。
+  X04（U2 不可用）/X05（无关队列）未进入 #38 矩阵，按协议为矩阵外 **INDETERMINATE**；
+  C14 的 #35 五条重验路径误拒与屏障等待证据不得算作 #38 观测。
+- H29d 全表 20 项：`wrong_delivery_at_U=8, consumed_stale=40, effect_after_revocation=32,
+  false_reject=12, revalidation_blocked=27, refs_leak=24, release_rejected=12,
+  cross_incarnation_release=8, deferred_writes=4, hold_steps=80, starvation_steps=8,
+  u2_wait_steps=2, u2_timeout=1, barrier_timeout_total=3, post_u_wrong=7, crash_reader=15,
+  unreleased_on_crash=12, unapplied_writes=8, release_attempted=80, effect_executed=70`；
+  delivered 为 A=98、None=22。逐路径关键合计如下，不得以合计代替逐单元判据。
+
+| 路径（各 24 格） | wrong-at-U | stale | false_reject | refs_leak | release_rejected | cross_incarnation_release |
+|---|---:|---:|---:|---:|---:|---:|
+| `no_pin_u2_auth` | 4 | 3 | 4 | 0 | 0 | 0 |
+| `pin_auth_u` | 0 | 12 | 0 | 6 | 3 | 2 |
+| `pin_revalidate_u2_auth` | 0 | 3 | 4 | 6 | 3 | 2 |
+| `pin_revalidate_u2_barrier` | 0 | 6 | 4 | 6 | 3 | 2 |
+| `pin_visible` | 4 | 16 | 0 | 6 | 3 | 2 |
+
+- 对齐：与 #35 归档共有 72 单元（四条原有路径 × 六个共享场景 × 三切点），
+  39 个继承字段逐项比较为 0 mismatch。这不是报告中矩阵外 288 单元实现 parity 的新执行，
+  也不是独立 witness 或新实验。
+- 证据：`research/pin-revalidate-faults.md`、`benchmark/pin-revalidate-faults-plan.md` 与
+  `benchmark/pin-revalidate-faults-results.jsonl`（120 行，110,905 bytes，SHA-256
+  `fafc3c62a4c01214d5a0a6226013c2c87a55ae6c13be9f035d1c32edbc4ed6e2`）。
+- 声称边界：**MUST NOT** 声称修复、安全批准、生产安全或 v0.4 验收；C01/C02 均为 modeled，
+  不是实际进程崩溃恢复、租约回收、文件系统撕裂/WAL 恢复或多实例、多主机证据。
+
 ## 4. 反例到条款的映射
 
 | 反例或边界 | 条款 | 说明 |
@@ -269,6 +330,13 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 | #35 X04/X05 | C7、C13、C14 | 五条重验路径各误拒 3（合计 15）；barrier wait 6/timeout 3/false_reject 3 |
 | #35 X06 | C2、C13、C14 | 权威重验拦截；visible/barrier 漏过，组合 barrier 保留 post-U wrong |
 | #35 X03 | C10、C14 | 不合作身份写绕过 pin，条件释放拒绝并留下逐切点泄漏 |
+| #38 H29a 组合 H1 | C7、C14、C15 | 两路各 9 格 clean，hold/release 各 9；S05 barrier fail-closed 不代表成功消费 |
+| #38 C01/C02 | C10、C15 | 各 pin 路径 C01 leak/unreleased 3、starvation 2、deferred 1、unapplied 2；C02 cross 2，原子守卫反事实 INDETERMINATE |
+| #38 X03 | C10、C13、C15 | 四路 pin 各 leak/release_rejected 3；三路重验各误拒 3，两路无 U2 各 stale 3 |
+| #38 X01/X06 | C9、C13、C15 | X01 五路各 stale/effect_after_revocation 3；X06 auth 拦截，barrier/visible/仅 U 权威各 stale 3 |
+| #38 X04/X05 矩阵外 | C7、C14、C15 | INDETERMINATE；不得借用 #35 的误拒/等待行充作 #38 证据 |
+| #38 H29d 全表/逐路径 | C7、C10、C15 | C15 的 20 项全表及五路径表须分层核对；post_u_wrong=7，delivered A/None=98/22 |
+| #38 与 #35 共享对齐 | C14、C15 | 72 单元 × 39 字段 0 mismatch，仅为归档一致性 |
 
 ## 5. 观察器与证据门检查清单
 
@@ -317,7 +385,7 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 
 ### 5.6 分母、停止条件与归档
 
-- 矩阵应保持 #22 160、#23 360、#24 360、#25 408、#28 60、#35 288 个唯一 case。
+- 矩阵应保持 #22 160、#23 360、#24 360、#25 408、#28 60、#35 288、#38 120 个唯一 case。
 - 按 category/path 分层报告 invalid 与 valid 分母；特别保留 #22 pin 分母变化和 #25 H2 的 12+16。
 - 核对 WAL、输出不超过 1 MiB、运行不超过 60 秒、无 witness 漂移、无超 K 等停止条件。
 - 不拼接失败片段，不局部重跑挑选行，不把回归一致性当作独立预言机或新证据。
@@ -328,6 +396,23 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 - 核对两条组合路径 H1 的 wrong/stale 0/0，以及各自 `deferred_writes=2, hold_steps=18`。
 - 核对 X01 TOCTOU、X04 不可用、X05 等待/超时、X06 绕队、X03 泄漏/释放拒绝。
 - 核对 12 项全表代价；不得用列求和替代逐路径、逐场景和逐切点判据。
+
+### 5.8 pin-revalidate-faults 故障边界门
+
+- 核对 #38 的 120 行、每行 44 字段、唯一 case 和完整 5×8×3 矩阵、冻结顺序、字节与 SHA；
+  逐单元 44 字段与冻结 `EXPECTATIONS_JSON` 对齐，不得用列求和替代逐路径/逐场景/逐切点判据。
+- H29a 核对两组合路径各 9 格的八项 clean 字段及 `hold_steps=9, release_attempted=9`；
+  H1 内 deferred=0，S05 barrier after_u 的 wait=2/timeout=1/effect=0 与三切点 timeout 总和 3 分开。
+- H29b 按 C15 的切点数组核对 C01 泄漏、不释放、饥饿、推迟与未落地写；核对 C02 四路
+  cross=[0,1,1]、leak/release_rejected=0，及 after_u 重验误拒与无重验 stale 分支；无 pin 无 pin 成本。
+- 分开核对 X03 四路 pin leak/release_rejected 与三路重验误拒、两路无重验 stale；
+  H29c 核对 X01 五路 stale/effect_after_revocation 各 3、X06 两路 auth 拦截与三路漏过。
+- X04/X05 在 #38 无行，保持矩阵外 INDETERMINATE；不得将 #35 的五路误拒及屏障成本移入 #38。
+- H29d 核对 C15 全表 20 项、五条路径关键合计和 delivered A=98/None=22；
+  屏障成本只在组合 barrier，逐路径 wait/timeout/barrier_timeout_total 为 2/1/3，其余路径为 0/0/0。
+- 以 case 对齐 #35 的 72 共享单元并逐项比较 39 个继承字段（0 mismatch）；
+  区分归档对齐与矩阵外 288 单元实现 parity，不把一致性当作独立证据。
+- C02 原子守卫反事实无行，保持 INDETERMINATE；C01/C02 modeled 边界与禁止外推必须随结论保留。
 
 ## 6. 观察器、消费端与 v0.4 的责任边界
 
@@ -344,13 +429,18 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 
 ## 7. 未验证与禁止外推
 
-以下均未由 #22–#25、#28 与 #35 验证：真实线程或进程竞争、实际崩溃恢复、网络与分区、复制延迟、
+以下均未由 #22–#25、#28、#35 与 #38 验证：真实线程或进程竞争、实际崩溃恢复、网络与分区、复制延迟、
 时钟漂移、跨事务域、多对象事务、分布式一致性、真实身份认证、性能与 SLA、写者饥饿概率、
 生产安全、Linux 双架构字节一致性以及任何厂商缓存、内存或服务实现。
 
 不得将 `delta=1` 写成一毫秒，不得将 `6/27` 写成错误概率，不得以一次确定性矩阵推断吞吐，
 也不得因 payload 仍为 `A` 而降低授权错误等级。物理授权源分离、无界传播和 U 后外部消费
 需要新的模型、预注册和独立证据。
+
+#38 的 H29a–d SUPPORTED 也只限冻结模型。C01 仅模拟持有期间读者不释放，
+不验证真实进程崩溃、恢复或租约回收；C02 仅模拟非原子 slot-only 降级与重用，
+不验证文件系统撕裂、WAL 恢复、多实例或多主机。不得将 H29a clean 外推为故障安全，
+也不得将 C02 无行的原子守卫反事实从 INDETERMINATE 升格为已验证。
 
 ## 8. 勘误与历史转述更正
 
@@ -377,13 +467,15 @@ wc -l -c benchmark/check-use-results.jsonl \
   benchmark/pin-scope-results.jsonl \
   benchmark/revocation-barrier-results.jsonl \
   benchmark/consume-revalidation-results.jsonl \
-  benchmark/pin-revalidate-results.jsonl
+  benchmark/pin-revalidate-results.jsonl \
+  benchmark/pin-revalidate-faults-results.jsonl
 shasum -a 256 benchmark/check-use-results.jsonl \
   benchmark/lease-scope-results.jsonl \
   benchmark/pin-scope-results.jsonl \
   benchmark/revocation-barrier-results.jsonl \
   benchmark/consume-revalidation-results.jsonl \
-  benchmark/pin-revalidate-results.jsonl
+  benchmark/pin-revalidate-results.jsonl \
+  benchmark/pin-revalidate-faults-results.jsonl
 nl -ba research/check-use.md | sed -n '11,44p'
 nl -ba research/lease-scope.md | sed -n '14,99p'
 nl -ba research/pin-scope.md | sed -n '5,83p'
@@ -392,6 +484,8 @@ nl -ba research/consume-revalidation.md | sed -n '3,84p'
 nl -ba benchmark/consume-revalidation-plan.md | sed -n '1,120p'
 nl -ba research/pin-revalidate.md | sed -n '1,120p'
 nl -ba benchmark/pin-revalidate-plan.md | sed -n '1,180p'
+nl -ba research/pin-revalidate-faults.md | sed -n '1,120p'
+nl -ba benchmark/pin-revalidate-faults-plan.md | sed -n '1,180p'
 ```
 
 当前 SHA-256 为：#22 `4bb2d7151a9fe1b72fb45b5ffa08c98f7519014c8e448216d97c699fe9a261db`；
@@ -399,4 +493,5 @@ nl -ba benchmark/pin-revalidate-plan.md | sed -n '1,180p'
 #24 `811b174d3c75441c9c0dc097ebf6ae0afc9f85c6f714fd33351ae5e0eed1ae23`；
 #25 `eb93de7fd01a7b252433dab4bf75a7244b7fdc54a957feeb4f298d9c9956e479`；
 #28 `1103e883e0bf7c6008cf58866f597cb49b9da7f9616cc12598a634ae7a174e89`；
-#35 `05e976e9a8d7fb5fc8cda656a7312cde9d723c121b4c21bbac8f4bfcad24c5d3`。
+#35 `05e976e9a8d7fb5fc8cda656a7312cde9d723c121b4c21bbac8f4bfcad24c5d3`；
+#38 `fafc3c62a4c01214d5a0a6226013c2c87a55ae6c13be9f035d1c32edbc4ed6e2`。
