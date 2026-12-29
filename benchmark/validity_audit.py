@@ -73,6 +73,8 @@ ARCHIVE_SPECS = {
             "view": {"authoritative_valid": "authoritative_valid_at_U", "observed_identity": "identity_event"}},
 }
 
+_PIN_PATHS_38 = ("pin_auth_u", "pin_revalidate_u2_auth", "pin_revalidate_u2_barrier", "pin_visible")
+
 EXPECTED = {
     "#22": {"summary": {"once": (6, 12), "recheck": (3, 12), "snapshot": (8, 12),
                             "pin": (2, 6), "conditional": (0, 12)}, "reuse_wrong": 13,
@@ -177,9 +179,8 @@ EXPECTED = {
                              "pin_revalidate_u2_barrier": 3},
     },
     "#38": {
-        "paths": ("no_pin_u2_auth", "pin_auth_u", "pin_revalidate_u2_auth",
-                  "pin_revalidate_u2_barrier", "pin_visible"),
-        "pin_paths": ("pin_auth_u", "pin_revalidate_u2_auth", "pin_revalidate_u2_barrier", "pin_visible"),
+        "paths": ("no_pin_u2_auth",) + _PIN_PATHS_38,
+        "pin_paths": _PIN_PATHS_38,
         "scenarios": ("S01", "S04", "S05", "X01", "X03", "X06", "C01", "C02"),
         "total": (8, 40, 32, 12, 27, 24, 12, 8, 4, 80, 8, 2, 1, 3, 7, 15, 12, 8, 80, 70),
         "delivered": {"A": 98, None: 22},
@@ -193,7 +194,7 @@ EXPECTED = {
             "cost": (9, 9),
         },
         "c01": {
-            "paths": ("pin_auth_u", "pin_revalidate_u2_auth", "pin_revalidate_u2_barrier", "pin_visible"),
+            "paths": _PIN_PATHS_38,
             "fields": ("refs_leak", "unreleased_on_crash", "starvation_steps",
                        "deferred_writes", "unapplied_writes"),
             "cost": (3, 3, 2, 1, 2),
