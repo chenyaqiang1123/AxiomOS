@@ -488,6 +488,12 @@ class ValidityAuditTests(unittest.TestCase):
                         "S05:pin_revalidate_u2_barrier:after_u", u2_wait_steps=0)
         self.assertCaught("C7-38-barrier-cost", a)
 
+    def test_m94_38_barrier_unknown_path(self):
+        a = self.mutate("#38", lambda r: r["case_id"] ==
+                        "S01:pin_visible:before_v", path="unknown")
+        self.assertCaught("C7-38-barrier-cost", a)
+        self.assertCaught("S-38-matrix", a)
+
 
 if __name__ == "__main__":
     unittest.main()

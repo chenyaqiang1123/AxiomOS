@@ -2,11 +2,11 @@
 
 ## 结论
 
-`prefix-resume` 的 312 条判定**不属于**当前 validity-contract C1–C13 的范围，也不纳入
+`prefix-resume` 的 312 条判定**不属于**当前 validity-contract C1–C15 的范围，也不纳入
 `validity-audit`。本评估不新增 checks；现有 180 checks 保持不变。它应保留为独立研究线，
 保留自身反例、成本模型和适用边界；本文未重跑实验、未改代码或归档。
 
-| 问题 | prefix-resume 研究对象 | C1–C13 / validity-audit 对象 | 判断 |
+| 问题 | prefix-resume 研究对象 | C1–C15 / validity-audit 对象 | 判断 |
 |---|---|---|---|
 | 真值 | resume 后目录内容、前缀与目录可用性 | U/U2 消费点的对象身份、授权、撤销与当前有效性 | 契约映射不匹配 |
 | 机制 | 请求身份、四分片代号、全量或后段读取 | 原子授权读取、撤销屏障、合作 pin、释放和消费重验 | 不属于 |
@@ -30,13 +30,13 @@
   模型假设。测量没有覆盖真实线路流量、时延或吞吐，因此没有生产提速结论
   （`research/prefix-resume.md:30-43`）。
 
-## 为什么不并入 C1–C13
+## 为什么不并入 C1–C15
 
 validity-contract 明确综合 #22–#25 与 #28，讨论授权、复用、撤销、pin、U/U2 消费点有效性及
 TOCTOU（`research/validity-contract.md:3-15,74-214`）。其中 C4 的“代号”服务于对象复合身份与
 授权守卫，并以同事务域、单调且不复用为前提；它不自动把任何采用 generation 的目录优化纳入
 契约（`research/validity-contract.md:106-113`）。Prefix-resume 的分片代号用于判断 resume 时能否
-省略目录前缀读取，真值、失败模式和成本单位都不同。仅凭术语相似强行纳入会稀释 C1–C13 的
+省略目录前缀读取，真值、失败模式和成本单位都不同。仅凭术语相似强行纳入会稀释 C1–C15 的
 授权/消费语义，也会把目录优化误写成当前有效性保证。
 
 `validity-audit` 的固定范围是 #22–#25、consume-revalidation #28 和 pin-authority #30；它只读核对

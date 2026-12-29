@@ -257,7 +257,7 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 - H29a：`pin_revalidate_u2_auth`、`pin_revalidate_u2_barrier` 在 S01/S04/S05
   各 9 格的 `wrong_delivery_at_U/consumed_stale/effect_after_revocation/false_reject/
   post_u_wrong/refs_leak/release_rejected/cross_incarnation_release` 均为 0，
-  各 `hold_steps=9, release_attempted=9`。H1 不含 S02/S03，故矩阵内 `deferred_writes=0`。
+  各 `hold_steps=9, release_attempted=9`。H1 不含 S02/S03，故 H1 场景内 `deferred_writes=0`（全表 4 均来自 C01）。
   clean 不等于全部成功消费：S05 barrier 的 after_u 行 `delivered='A'`，
   `u2_wait_steps=2, u2_timeout=1, barrier_timeout_total=1, revalidation_blocked=0,
   effect_executed=0`，是 fail-closed；S05 三切点的 `barrier_timeout_total` 合计才是 3。
@@ -297,7 +297,7 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 | `pin_revalidate_u2_barrier` | 0 | 6 | 4 | 6 | 3 | 2 |
 | `pin_visible` | 4 | 16 | 0 | 6 | 3 | 2 |
 
-- 对齐：与 #35 归档共有 72 单元（四条原有路径 × 六个共享场景 × 三切点），
+- 对齐：与 #35 归档共有 72 单元（四条 #35 原有路径 × 六个共享场景 × 三切点），
   39 个继承字段逐项比较为 0 mismatch。这不是报告中矩阵外 288 单元实现 parity 的新执行，
   也不是独立 witness 或新实验。
 - 证据：`research/pin-revalidate-faults.md`、`benchmark/pin-revalidate-faults-plan.md` 与
@@ -404,7 +404,7 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 - H29a 核对两组合路径各 9 格的八项 clean 字段及 `hold_steps=9, release_attempted=9`；
   H1 内 deferred=0，S05 barrier after_u 的 wait=2/timeout=1/effect=0 与三切点 timeout 总和 3 分开。
 - H29b 按 C15 的切点数组核对 C01 泄漏、不释放、饥饿、推迟与未落地写；核对 C02 四路
-  cross=[0,1,1]、leak/release_rejected=0，及 after_u 重验误拒与无重验 stale 分支；无 pin 无 pin 成本。
+  cross=[0,1,1]、leak/release_rejected=0，及 after_u 重验误拒与无重验 stale 分支；无 pin 对照无 pin 成本。
 - 分开核对 X03 四路 pin leak/release_rejected 与三路重验误拒、两路无重验 stale；
   H29c 核对 X01 五路 stale/effect_after_revocation 各 3、X06 两路 auth 拦截与三路漏过。
 - X04/X05 在 #38 无行，保持矩阵外 INDETERMINATE；不得将 #35 的五路误拒及屏障成本移入 #38。
