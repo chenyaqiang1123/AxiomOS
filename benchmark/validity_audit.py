@@ -179,6 +179,7 @@ EXPECTED = {
     "#38": {
         "paths": ("no_pin_u2_auth", "pin_auth_u", "pin_revalidate_u2_auth",
                   "pin_revalidate_u2_barrier", "pin_visible"),
+        "pin_paths": ("pin_auth_u", "pin_revalidate_u2_auth", "pin_revalidate_u2_barrier", "pin_visible"),
         "scenarios": ("S01", "S04", "S05", "X01", "X03", "X06", "C01", "C02"),
         "total": (8, 40, 32, 12, 27, 24, 12, 8, 4, 80, 8, 2, 1, 3, 7, 15, 12, 8, 80, 70),
         "delivered": {"A": 98, None: 22},
@@ -648,7 +649,7 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
         add("C10-38-H1-pin-cost", "C10", "#38", all(v == exp["h29a"]["cost"] for v in h1_cost.values()),
             f"composed hold/release-attempted costs are 9/9: {h1_cost}")
 
-        pin_paths = exp["c01"]["paths"]
+        pin_paths = exp["pin_paths"]
         c01 = {p: tuple(sum(r[f] for r in rows if r["scenario"] == "C01" and r["path"] == p)
                         for f in exp["c01"]["fields"]) for p in pin_paths}
         add("H29b-38-C01-crash-cost", "C10", "#38", all(v == exp["c01"]["cost"] for v in c01.values()),
@@ -657,7 +658,7 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
                          if r["scenario"] == "C02" and r["path"] == p),
                    sum(r["refs_leak"] for r in rows if r["scenario"] == "C02" and r["path"] == p),
                    sum(r["release_rejected"] for r in rows if r["scenario"] == "C02" and r["path"] == p))
-               for p in pin_paths}
+               for p in exp["pin_paths"]}
         add("H29b-38-C02-release-cost", "C10", "#38", all(v == exp["c02"] for v in c02.values()),
             f"four pin paths expose C02 cross=[0,1,1] with no leak/rejection: {c02}")
 
