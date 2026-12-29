@@ -93,7 +93,12 @@ The #38 pin-revalidate-faults archive contains 120 rows (5 paths × 8 scenarios 
 3 cuts), 110,905 bytes, exactly 44 fields per row, and SHA-256
 `fafc3c62a4c01214d5a0a6226013c2c87a55ae6c13be9f035d1c32edbc4ed6e2`.
 The audit checks schema, unique keys, the complete matrix, protocol line order,
-whole-table and per-path aggregates, delivered counts, H29a composition cleanliness,
+whole-table and per-path aggregates, delivered counts, and per-path barrier wait/timeout
+cost fields `u2_wait_steps`, `u2_timeout`, and `barrier_timeout_total`. The
+`C7-38-barrier-cost` check verifies that only `pin_revalidate_u2_barrier` has per-path
+totals `(2,1,3)`; its S05 barrier `after_u` cell has `delivered='A', u2_wait_steps=2,
+u2_timeout=1, barrier_timeout_total=1, revalidation_blocked=0, post_u_wrong=0`.
+It also checks H29a composition cleanliness,
 H29b C01/C02 costs, H29c X01/X06 boundaries, and H29d aggregate consistency.
 It also compares the first 39 fields of the 72 cells shared with #35 (four paths ×
 six scenarios × three cuts), finding zero mismatches. The `--archives '#38'`
@@ -104,7 +109,7 @@ the atomic-guard counterfactual remain explicitly `NOT_CHECKABLE`.
 
 ## Mutation evidence
 
-The unittest suite contains 93 mutations (92 in-memory archive/oracle mutations and one
+The unittest suite contains 94 mutations (93 in-memory archive/oracle mutations and one
 documentation-total mutation), including dedicated reuse-boundary (C4),
 row/unique-key integrity (C12 boundary), and aggregate-summary mutations.
 They target truth, identity, atomic paths, lag, barrier summaries, timeout behavior, wait accounting,
@@ -119,14 +124,15 @@ C8 has no fabricated data mutation because it is intentionally document-only.
 The suite also verifies that archive mtimes and SHA values do not change after injection.
 #38 mutations cover fields/schema, row/key/order/matrix integrity, bytes/SHA,
 whole-table and path totals, H29a–d costs and boundaries, delivered and post-U totals,
+the C7 barrier path/S05 after-U cost,
 and the #35 shared projection.
 
 ## Latest result and known errata
 
-The latest local run passes with 0 FAIL, 45 NOT_CHECKABLE, and 197 PASS checks (242 total).
+The latest local run passes with 0 FAIL, 45 NOT_CHECKABLE, and 198 PASS checks (243 total).
 The `--archives '#35'` subset has 0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total).
-The `--archives '#38'` subset has 0 FAIL, 8 NOT_CHECKABLE, and 21 PASS checks (29 total).
-All check ids are unique. All 93 targeted mutations were detected by 98 tests; no archive or current
+The `--archives '#38'` subset has 0 FAIL, 8 NOT_CHECKABLE, and 22 PASS checks (30 total).
+All check ids are unique. All 94 targeted mutations were detected by 99 tests; no archive or current
 research-summary mismatch was found. The explicit expectations now include the per-method/path
 false-reject denominators, missing, deferral, revocation, expiry, identity (including #25 X05),
 lag, release, leak, starvation, hold, barrier,
@@ -161,7 +167,7 @@ they do not rerun SQLite, witness SQL, or validate schedule-derived diagnostic f
 #38 check ids are `S-38-{rows,schema,unique-key,matrix,line-order,bytes,sha256}`,
 `C1-38-{U-point-algebra,effect-algebra,witness-independence}`,
 `C5-38-derived-diagnostics`, `C8-38-transaction-domain`,
-`C9-38-post-u-boundary`, `C10-38-{H1-pin-cost,crash-recovery,filesystem-wal}`,
+`C7-38-barrier-cost`, `C9-38-post-u-boundary`, `C10-38-{H1-pin-cost,crash-recovery,filesystem-wal}`,
 `C12-38-model-scope`, `C13-38-{atomic-counterfactual,hard-boundary}`,
 `E-38-{overall-totals,delivered,path-totals}`, `H29a-38-composition-clean`,
 `H29b-38-{C01-crash-cost,C02-release-cost}`, `H29c-38-{X01-window,X06-boundary}`,

@@ -130,11 +130,11 @@ R15 39 字段（顺序不变）：`case_id, path, scenario, layer, cut, identity
 5. `test_pin_revalidate_faults.py`（stdlib unittest）：
    - `T1 shape`：`run_matrix()` 120 行、`case_id` 唯一、键序=44 字段、顺序=冻结三重循环；
    - `T2 expectations`：120/120 逐项等于 `EXPECTATIONS_JSON`；
-   - `T3 parity`：288 共享单元 × 39 字段与 R15 一致（只读 import）；R15 相关文件 mtime/哈希未变；
+   - `T3 parity`：288 共享单元 × 39 字段与 R15 一致（只读 import）；R15 关键文件 `benchmark/pin_revalidate.py`、`benchmark/pin_revalidate_capture.py`、`benchmark/pin-revalidate-results.jsonl`、`benchmark/pin-revalidate-plan.md`、`research/pin-revalidate.md`、`test_pin_revalidate.py` 由本测试守护，SHA-256 哈希与冻结常量一致（不依赖 mtime）；
    - `T4 crash`：`C01:pin_auth_u:after_v` → `refs_leak=1, unreleased_on_crash=1, release_attempted=0, deferred_writes=1, starvation_steps=2, unapplied_writes=1, wrong_delivery_at_U=0, consumed_stale=0`；
    - `T5 slot_only`：`C02:pin_revalidate_u2_auth:after_u` → `delivered='A', cross_incarnation_release=1, revalidation_blocked=1, false_reject=1, consumed_stale=0, refs_leak=0, release_rejected=0`；`C02:pin_revalidate_u2_auth:before_v` → 全 pin 成本 0；
    - `T6 X01`：5 路径均 `consumed_stale=3`；`T7 X06`：auth 拦（blocked=3、stale=0）vs barrier/visible 漏（stale=3、`post_u_wrong` 每路径 1）；
-   - `T8 变异`：(a) 篡改 3 个期望值（C01 `refs_leak`、C02 `cross_incarnation_release`、X01 `consumed_stale`）各须触发 T2 失败；(b) 结果级变异 crash 仍尝试释放 → T4/T2 失败；(c) 结果级变异 C02 去掉 `slot_only` 降级的观测后果 → T5/T2 失败；(d) 结果级变异 uncoop 路径为合作后果 → T7 失败。(b)–(d) 不 monkeypatch 实现，仅验证各层 oracle 对定向输出变异的敏感性；
+   - `T8 变异`：(a) 篡改 3 个期望值（C01 `refs_leak`、C02 `cross_incarnation_release`、X01 `consumed_stale`）各须触发 T2 失败；(b) 结果级变异 crash 仍尝试释放、(c) 结果级变异 C02 去掉 `slot_only` 降级的观测后果、(d) 结果级变异 uncoop 路径为合作后果，均由 T2 oracle 检出（结果级变异，不驱动 T4/T5/T7 本体）。(b)–(d) 不 monkeypatch 实现，仅验证 oracle 对定向输出变异的敏感性；
    - `T9 capture`：临时路径成功写出 120 行且逐行等于矩阵；重复写同路径抛 `FileExistsError`；monkeypatch 令行数=119 或中途 raise → 目标文件不存在且无临时残留；超 `MAX_BYTES` 拒绝；
    - `T10 attribution`：`no_pin_u2_auth` 的 C01/C02 pin 成本（`refs_leak/unrel/star/uw/cross/rr/hold`）全 0。
 6. `research/pin-revalidate-faults.md`：Decision（H29a–d 三态）、全表合计表、路径级表、C01/C02/X03/X06/X01 边界段、R15 parity 段、模型边界、归档行数/字节/SHA-256、复现命令；`research/README.md` 增 1 条索引。
