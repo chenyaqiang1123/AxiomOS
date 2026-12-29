@@ -183,6 +183,30 @@ EXPECTED = {
         "total": (8, 40, 32, 12, 27, 24, 12, 8, 4, 80, 8, 2, 1, 3, 7, 15, 12, 8, 80, 70),
         "delivered": {"A": 98, None: 22},
         "post_u_wrong": 7,
+        "h29a": {
+            "scenarios": ("S01", "S04", "S05"),
+            "paths": ("pin_revalidate_u2_auth", "pin_revalidate_u2_barrier"),
+            "clean_fields": ("wrong_delivery_at_U", "consumed_stale", "effect_after_revocation",
+                             "false_reject", "post_u_wrong", "refs_leak", "release_rejected",
+                             "cross_incarnation_release"),
+            "cost": (9, 9),
+        },
+        "c01": {
+            "paths": ("pin_auth_u", "pin_revalidate_u2_auth", "pin_revalidate_u2_barrier", "pin_visible"),
+            "fields": ("refs_leak", "unreleased_on_crash", "starvation_steps",
+                       "deferred_writes", "unapplied_writes"),
+            "cost": (3, 3, 2, 1, 2),
+        },
+        "c02": ((0, 1, 1), 0, 0),
+        "x01": (3, 3),
+        # Only the previously asserted prefix of each path tuple is constrained.
+        "x06": {
+            "no_pin_u2_auth": (0, 3),
+            "pin_auth_u": (3,),
+            "pin_revalidate_u2_auth": (0, 3),
+            "pin_revalidate_u2_barrier": (3,),
+            "pin_visible": (3,),
+        },
         "barrier_cost": {
             "no_pin_u2_auth": (0, 0, 0),
             "pin_auth_u": (0, 0, 0),
@@ -613,51 +637,48 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
         add("E-38-path-totals", "C3", "#38", path_totals == exp["path"],
             f"expected {exp['path']}, actual {path_totals}")
 
-        h1 = [r for r in rows if r["scenario"] in ("S01", "S04", "S05")]
-        composed = ("pin_revalidate_u2_auth", "pin_revalidate_u2_barrier")
-        clean_fields = ("wrong_delivery_at_U", "consumed_stale", "effect_after_revocation", "false_reject",
-                        "post_u_wrong", "refs_leak", "release_rejected", "cross_incarnation_release")
+        h1 = [r for r in rows if r["scenario"] in exp["h29a"]["scenarios"]]
+        composed = exp["h29a"]["paths"]
+        clean_fields = exp["h29a"]["clean_fields"]
         add("H29a-38-composition-clean", "C13", "#38", all(
             not any(r[f] for f in clean_fields) for r in h1 if r["path"] in composed),
             "composed paths are clean across S01/S04/S05 and all cuts")
         h1_cost = {p: (sum(r["hold_steps"] for r in h1 if r["path"] == p),
                        sum(r["release_attempted"] for r in h1 if r["path"] == p)) for p in composed}
-        add("C10-38-H1-pin-cost", "C10", "#38", all(v == (9, 9) for v in h1_cost.values()),
+        add("C10-38-H1-pin-cost", "C10", "#38", all(v == exp["h29a"]["cost"] for v in h1_cost.values()),
             f"composed hold/release-attempted costs are 9/9: {h1_cost}")
 
-        pin_paths = tuple(p for p in paths if p != "no_pin_u2_auth")
+        pin_paths = exp["c01"]["paths"]
         c01 = {p: tuple(sum(r[f] for r in rows if r["scenario"] == "C01" and r["path"] == p)
-                        for f in ("refs_leak", "unreleased_on_crash", "starvation_steps",
-                                  "deferred_writes", "unapplied_writes")) for p in pin_paths}
-        add("H29b-38-C01-crash-cost", "C10", "#38", all(v == (3, 3, 2, 1, 2) for v in c01.values()),
+                        for f in exp["c01"]["fields"]) for p in pin_paths}
+        add("H29b-38-C01-crash-cost", "C10", "#38", all(v == exp["c01"]["cost"] for v in c01.values()),
             f"four pin paths expose C01 leak/unreleased/starvation/deferred/unapplied 3/3/2/1/2: {c01}")
         c02 = {p: (tuple(r["cross_incarnation_release"] for r in rows
                          if r["scenario"] == "C02" and r["path"] == p),
                    sum(r["refs_leak"] for r in rows if r["scenario"] == "C02" and r["path"] == p),
                    sum(r["release_rejected"] for r in rows if r["scenario"] == "C02" and r["path"] == p))
                for p in pin_paths}
-        add("H29b-38-C02-release-cost", "C10", "#38", all(v == ((0, 1, 1), 0, 0) for v in c02.values()),
+        add("H29b-38-C02-release-cost", "C10", "#38", all(v == exp["c02"] for v in c02.values()),
             f"four pin paths expose C02 cross=[0,1,1] with no leak/rejection: {c02}")
 
         x01 = {p: (sum(r["consumed_stale"] for r in rows if r["scenario"] == "X01" and r["path"] == p),
                    sum(r["effect_after_revocation"] for r in rows if r["scenario"] == "X01" and r["path"] == p))
                for p in paths}
-        add("H29c-38-X01-window", "C9", "#38", all(v == (3, 3) for v in x01.values()),
+        add("H29c-38-X01-window", "C9", "#38", all(v == exp["x01"] for v in x01.values()),
             f"X01 stale/effect-after-revocation is 3/3 per path: {x01}")
         x06 = {p: (sum(r["consumed_stale"] for r in rows if r["scenario"] == "X06" and r["path"] == p),
                    sum(r["revalidation_blocked"] for r in rows if r["scenario"] == "X06" and r["path"] == p),
                    sum(r["post_u_wrong"] for r in rows if r["scenario"] == "X06" and r["path"] == p))
                for p in paths}
         add("H29c-38-X06-boundary", "C5", "#38",
-            x06["no_pin_u2_auth"][:2] == (0, 3) and x06["pin_revalidate_u2_auth"][:2] == (0, 3) and
-            all(x06[p][0] == 3 for p in ("pin_auth_u", "pin_revalidate_u2_barrier", "pin_visible")),
+            all(x06[p][:len(expected)] == expected for p, expected in exp["x06"].items()),
             f"X06 authority paths block while visible/barrier paths retain stale effects: {x06}")
         add("C9-38-post-u-boundary", "C9", "#38",
             sum(r["post_u_wrong"] for r in rows) == exp["post_u_wrong"],
             f"post_u_wrong archive total is {exp['post_u_wrong']}")
         barrier_fields = ("u2_wait_steps", "u2_timeout", "barrier_timeout_total")
         barrier_cost = {p: tuple(sum(r[f] for r in rows if r["path"] == p)
-                                 for f in barrier_fields) for p in paths}
+                                 for f in barrier_fields) for p in sorted({r["path"] for r in rows})}
         s05_after_u = next((r for r in rows if r["case_id"] ==
                             "S05:pin_revalidate_u2_barrier:after_u"), {})
         unit_fields = ("delivered", "u2_wait_steps", "u2_timeout", "barrier_timeout_total",
