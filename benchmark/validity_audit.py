@@ -100,6 +100,7 @@ ARCHIVE_SPECS = {
             "fields": frozenset(_FIELDS_46), "key": ("case_id",), "scope": lambda r: True},
 }
 
+# Module-private single source for #38 paths/pin_paths and c01.paths.
 _PIN_PATHS_38 = ("pin_auth_u", "pin_revalidate_u2_auth", "pin_revalidate_u2_barrier", "pin_visible")
 
 EXPECTED = {

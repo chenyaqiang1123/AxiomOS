@@ -2,14 +2,16 @@
 
 ## 0. 定位、不声称与引用方式
 
-本文是一份研究性契约与边界综合，整理 #22–#25、#28、#35、#38 与 #46 已归档的反例、观察器字段和适用前提。
-它不改写八份报告的历史结论，不增加样本或实验，也不是 AxiomOS v0.4 的官方发布承诺。
+本文是一份研究性契约与边界综合，条款来源为 #22–#25、#28、#35、#38 与 #46 八份报告，整理其已归档的反例、观察器字段和适用前提。
+它不改写上述八份报告的历史结论，不增加样本或实验，也不是 AxiomOS v0.4 的官方发布承诺。
+#30 `pin-authority` 归档仅由 `validity-audit` 单独核对，不是本契约的条款来源。
 原始报告与归档仍是事实来源；本文只提供可稳定引用的条款编号 C1–C16。
 
 后续设计、实验或评审可写“满足 C3 的 U 点原子绑定读取”或“违反 C10 的写者合作前提”，
 但必须同时保留相应前提、失效条件和原始证据引用。范围内的 `0 wrong` 不等于普适安全证明。
 
-**English summary.** This research contract consolidates the existing #22–#25, #28, #35, #38, and #46 evidence.
+**English summary.** This research contract draws its clauses from eight reports: #22–#25, #28, #35, #38, and #46.
+The #30 `pin-authority` archive is checked separately only by `validity-audit` and is not a source for this contract's clauses.
 It defines current validity at the actual use point, separates object identity from authority,
 and records the boundaries of atomic reads, revocation barriers, and cooperative pins.
 C15 records #38 pin-revalidate-faults costs and claim boundaries within the frozen model.
@@ -19,7 +21,9 @@ It adds no evidence and makes no production, distributed-systems, or v0.4 releas
 
 ## 1. 调研范围与证据基线
 
-本综合只使用仓库当前版本的八份报告及其归档。错误交付的分母是 witness 在 U 点判定为无效的请求，
+本综合的条款只使用仓库当前版本的上述八份报告（#22–#25、#28、#35、#38、#46）及其归档；
+#30 `pin-authority` 归档仅由 `validity-audit` 单独核对，不是本契约的条款来源。
+错误交付的分母是 witness 在 U 点判定为无效的请求，
 误拒的分母是 U 点仍有效的请求；这些计数不是随机样本或错误概率。
 
 | 来源 | 当前归档 | 关键结果与边界 |
