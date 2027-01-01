@@ -2,22 +2,24 @@
 
 ## 0. 定位、不声称与引用方式
 
-本文是一份研究性契约与边界综合，整理 #22–#25、#28、#35 与 #38 已归档的反例、观察器字段和适用前提。
-它不改写七份报告的历史结论，不增加样本或实验，也不是 AxiomOS v0.4 的官方发布承诺。
-原始报告与归档仍是事实来源；本文只提供可稳定引用的条款编号 C1–C15。
+本文是一份研究性契约与边界综合，整理 #22–#25、#28、#35、#38 与 #46 已归档的反例、观察器字段和适用前提。
+它不改写八份报告的历史结论，不增加样本或实验，也不是 AxiomOS v0.4 的官方发布承诺。
+原始报告与归档仍是事实来源；本文只提供可稳定引用的条款编号 C1–C16。
 
 后续设计、实验或评审可写“满足 C3 的 U 点原子绑定读取”或“违反 C10 的写者合作前提”，
 但必须同时保留相应前提、失效条件和原始证据引用。范围内的 `0 wrong` 不等于普适安全证明。
 
-**English summary.** This research contract consolidates the existing #22–#25, #28, #35, and #38 evidence.
+**English summary.** This research contract consolidates the existing #22–#25, #28, #35, #38, and #46 evidence.
 It defines current validity at the actual use point, separates object identity from authority,
 and records the boundaries of atomic reads, revocation barriers, and cooperative pins.
 C15 records #38 pin-revalidate-faults costs and claim boundaries within the frozen model.
+C16 records #46 pin-revalidate-recovery lease reclamation and reentry boundaries; H33a–d
+are SUPPORTED only within the frozen deterministic model.
 It adds no evidence and makes no production, distributed-systems, or v0.4 release claim.
 
 ## 1. 调研范围与证据基线
 
-本综合只使用仓库当前版本的七份报告及其归档。错误交付的分母是 witness 在 U 点判定为无效的请求，
+本综合只使用仓库当前版本的八份报告及其归档。错误交付的分母是 witness 在 U 点判定为无效的请求，
 误拒的分母是 U 点仍有效的请求；这些计数不是随机样本或错误概率。
 
 | 来源 | 当前归档 | 关键结果与边界 |
@@ -29,6 +31,7 @@ It adds no evidence and makes no production, distributed-systems, or v0.4 releas
 | #28 `consume-revalidation` | 60 行，55,197 bytes | H1/H2 SUPPORTED；权威 U2 重验使 H1 stale 为 0/0，但 X01 在五路径均于 U2 决策后执行 stale effect（`research/consume-revalidation.md:3-45`） |
 | #35 `pin-revalidate` | 288 行，234,752 bytes | H27a–d 均 SUPPORTED；两条 pin+U/U2 重验组合路径的 18 个 H1 单元各为 wrong/stale 0/0，但 X01 与 X06 边界仍在（`research/pin-revalidate.md:3-62`） |
 | #38 `pin-revalidate-faults` | 120 行，110,905 bytes，SHA-256 `fafc3c62a4c01214d5a0a6226013c2c87a55ae6c13be9f035d1c32edbc4ed6e2` | H29a–d 均 SUPPORTED，仅限冻结模型；组合 H1 各 9 格 clean，C01 泄漏与 C02 跨代释放仍在，X01/X06 不可消除（`research/pin-revalidate-faults.md`） |
+| #46 `pin-revalidate-recovery` | 120 行，58 字段，146,726 bytes，SHA-256 `5771354ca673fc0b4a9e964e6cc7a70febe035658b7948d1a14b53dccb2d11a8` | H33a–d 均 SUPPORTED，仅限冻结确定性模型；回收 72、残留泄漏 24、陈旧重入 21，X01/X03/X06 边界保留（`research/pin-revalidate-recovery.md`） |
 
 #22 首轮因写入 I/O 失败得到 0 行，只有另行规定的第二次执行进入证据；160 行不可与失败片段拼接
 （`research/check-use.md:11-13`）。其条件读取范围内 `0/12` 依赖代号单调和同一事务域；
@@ -77,7 +80,7 @@ revoked, revoked_visible, rev_epoch, visible_epoch)`。内容相等、槽位相�
 `barrier_wait_steps` 都是调度步，不是毫秒、墙钟时延或概率（`research/lease-scope.md:89-99`；
 `research/pin-scope.md:79-83`；`research/revocation-barrier.md:73-80`）。
 
-## 3. 契约条款 C1–C15
+## 3. 契约条款 C1–C16
 
 ### C1 权威真值与 witness 独立性（MUST）
 
@@ -306,6 +309,61 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 - 声称边界：**MUST NOT** 声称修复、安全批准、生产安全或 v0.4 验收；C01/C02 均为 modeled，
   不是实际进程崩溃恢复、租约回收、文件系统撕裂/WAL 恢复或多实例、多主机证据。
 
+### C16 pin-revalidate-recovery 恢复、租约回收与重入边界（MUST NOT 声称）
+
+#46 在 #38/C15 的五路径与 U/U2/pin 语义上追加脚本化恢复、租约回收与重入。
+前 44 字段名、协议顺序及定义兼容 #38；新增 14 字段位于 45–58。
+JSONL 按键名排序，协议字段顺序须从两份 plan 的 `fields` 核对，不能取 JSONL 前 44 个键。
+`refs_leak`、`unreleased_on_crash` 保持基阶段含义，不能被恢复后的计数覆盖；
+本条不改 C1–C15，不消除 C01/C02 边界，也不把 C02 原子守卫反事实升格为已验证。
+
+H33a–d **SUPPORTED 仅限冻结确定性模型**：5 路径 × R01–R08 × 3 切点 = 120 单元。
+以下数值是已归档脚本结果，不是新增实验或真实恢复保证。
+
+| 场景 | 冻结恢复/重入证据 | 保留的边界 |
+|---|---|---|
+| R01 | 15 单元各 scans=1、early/reclaimed/leaked/expired=0、post_release_crash=1、recovery_steps=2 | 释放后崩溃对照，没有孤儿 refs |
+| R02 | 12 pin 单元各 scans/early/reclaimed/leaked/expired=2/1/1/0/1；3 no-pin 单元各 2/0/0/0/0；每单元恢复 3 步 | scan@10 过早，scan@14 过期后回收 |
+| R03 | 12 pin 单元各 scans/reclaimed/leaked/expired=0/0/1/1 | recover+过期不等于回收；无扫描留 12 refs |
+| R04 | 15 单元各 attempts/reused/blocked/ok/stale=1/1/1/0/0 | 同 incarnation/旧 refs 重用被拒 |
+| R05 | 15 单元各 attempts/reused/blocked/ok/stale=1/0/0/1/0 | 新 incarnation 在新 lease 与全新 U/U2 后通过 |
+| R06 | 15 单元各 attempts/reused/blocked/ok/stale=1/0/1/0/0；12 pin 单元各 identity reject=1、reclaimed=0、leaked=1 | X03 锚点变为 (2,8)，拒绝回收新代 refs；仍漏 12 |
+| R07 | 15 单元各 ok/stale/post_recovery_crash=1/1/1；12 pin 单元各 scans/early/reclaimed/leaked=3/1/2/0 | X01 的 U2→effect 窗口仍在；第二 lease 步 28 过期，26 早扫、30 回收 |
+| R08 | auth/U-auth/no-pin 9 单元 blocked/ok/stale=1/0/0；barrier/visible 6 单元为 0/1/1 | X06 不合作撤销绕队，恢复及新 lease 不修复可见性 |
+
+- **H33a**：R01/R02/R03/R07 区分释放、过期前扫描、过期后回收与无回收者泄漏。
+  归档可核对最终计数；仅凭 early=1 不能证明早扫时没有减 refs，须保留原报告的
+  scan@10/scan@12 逐步 SQL 断言与独立运行证据门。
+- **H33b**：R04/R05/R06/R08 区分同 incarnation 拒绝、新 incarnation 重验、锚点失配
+  与权威/可见路径；`reentry_stale` 是 `reentry_ok` 的子集，attempts=blocked+ok。
+- **H33c**：全表 `lease_expired=84, recovery_steps=360, reaper_scans=165,
+  reaper_early_scans=36, reclaim_rejected_identity=12, refs_reclaimed=72,
+  refs_leaked_after_recovery=24, reentry_attempts=75, reentry_blocked=39,
+  reentry_ok=36, reentry_stale=21, incarnation_reused=15, post_recovery_crash=15,
+  post_release_crash=15`；基阶段 `refs_leak=84, unreleased_on_crash=84,
+  false_reject=9, revalidation_blocked=15`。恢复步与扫描为逻辑操作数，不是延迟或恢复时间。
+- **H33d**：回收分解 R02/R04/R05/R07/R08=12/12/12/24/12；残留泄漏 R03 12+R06 12=24；
+  陈旧重入 R07 15+R08 6=21。R08 基阶段 `consumed_stale=9, post_u_wrong=3,
+  queue_bypass=15, revalidation_blocked=6`，须与重入阶段分开；X01/X03/X06 未消除。
+
+| 路径（各 24 单元，plan 顺序） | scans | reclaimed | final leaked | blocked | OK | stale |
+|---|---:|---:|---:|---:|---:|---:|
+| `pin_revalidate_u2_auth` | 33 | 18 | 6 | 9 | 6 | 3 |
+| `pin_revalidate_u2_barrier` | 33 | 18 | 6 | 6 | 9 | 6 |
+| `pin_auth_u` | 33 | 18 | 6 | 9 | 6 | 3 |
+| `pin_visible` | 33 | 18 | 6 | 6 | 9 | 6 |
+| `no_pin_u2_auth` | 33 | 0 | 0 | 9 | 6 | 3 |
+
+no-pin 各行 expiry/reclaimed/leak 为 0，但仍付 33 次扫描并拒绝 9 次重入；
+不得把共享调度成本归因为 pin 回收收益。
+证据为 [报告](pin-revalidate-recovery.md)、[冻结协议](../benchmark/pin-revalidate-recovery-plan.md)
+及 [归档](../benchmark/pin-revalidate-recovery-results.jsonl)（120×58，146,726 bytes，SHA-256
+`5771354ca673fc0b4a9e964e6cc7a70febe035658b7948d1a14b53dccb2d11a8`）。有效性审计只复算这些既有字段，不运行 SQLite、恢复脚本或独立 witness。
+
+**MUST NOT** 声称真实进程崩溃恢复、真实租约过期或回收者、文件系统撕裂/WAL 恢复、
+真实并发、多实例、多主机、生产修复、安全批准或 §7 已覆盖；这些仍为 **INDETERMINATE**。
+单进程整数步、真实 SQLite 表/事务/WAL 并不提供上述故障证据。
+
 ## 4. 反例到条款的映射
 
 | 反例或边界 | 条款 | 说明 |
@@ -337,6 +395,7 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 | #38 X04/X05 矩阵外 | C7、C14、C15 | INDETERMINATE；不得借用 #35 的误拒/等待行充作 #38 证据 |
 | #38 H29d 全表/逐路径 | C7、C10、C15 | C15 的 20 项全表及五路径表须分层核对；post_u_wrong=7，delivered A/None=98/22 |
 | #38 与 #35 共享对齐 | C14、C15 | 72 单元 × 39 字段 0 mismatch，仅为归档一致性 |
+| #46 R01–R08 / H33a–d | C16 | 回收 72、残留泄漏 24、陈旧重入 21；R06/X03 拒回、R07/X01 再故障、R08/X06 绕队；仅冻结恢复模型 |
 
 ## 5. 观察器与证据门检查清单
 
@@ -385,7 +444,7 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 
 ### 5.6 分母、停止条件与归档
 
-- 矩阵应保持 #22 160、#23 360、#24 360、#25 408、#28 60、#35 288、#38 120 个唯一 case。
+- 矩阵应保持 #22 160、#23 360、#24 360、#25 408、#28 60、#35 288、#38 120、#46 120 个唯一 case。
 - 按 category/path 分层报告 invalid 与 valid 分母；特别保留 #22 pin 分母变化和 #25 H2 的 12+16。
 - 核对 WAL、输出不超过 1 MiB、运行不超过 60 秒、无 witness 漂移、无超 K 等停止条件。
 - 不拼接失败片段，不局部重跑挑选行，不把回归一致性当作独立预言机或新证据。
@@ -414,6 +473,17 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
   区分归档对齐与矩阵外 288 单元实现 parity，不把一致性当作独立证据。
 - C02 原子守卫反事实无行，保持 INDETERMINATE；C01/C02 modeled 边界与禁止外推必须随结论保留。
 
+### 5.9 pin-revalidate-recovery 恢复/回收/重入门
+
+- 核对 #46 的 120 行 × 58 字段、146,726 bytes、SHA、唯一 case、5×8×3 矩阵及行顺序；
+  从 plan 核对前 44 字段与 #38 同名同序，归档集合与声明一致。
+- 按 C16 核对 R01–R08 每单元的 14 个恢复字段、H33a–d、全表 18 项合计与逐路径 24 单元；
+  不用全表合计掩盖路径间抵消，不将基阶段 leak/wrong/stale 与恢复后字段混合。
+- 分开核对 R02 早扫/过期、R03 无扫描、R04 同代拒绝、R05 新代通过、R06 锚点拒回、
+  R07 二次回收/再故障与 R08 权威/可见分支；保留 no-pin 的零泄漏和非零扫描/拒绝成本。
+- 审计 PASS 仅表示归档与冻结常量一致；逐步早扫 SQL 行为、真实恢复/租约/回收者、
+  文件系统/WAL/并发/多实例/多主机、生产修复/安全批准及 §7 覆盖不能由归档核验。
+
 ## 6. 观察器、消费端与 v0.4 的责任边界
 
 观察器负责暴露第 5 节的结构化字段、独立 witness 真值和成本，使证据门能区分“内容相同”与
@@ -429,7 +499,7 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 
 ## 7. 未验证与禁止外推
 
-以下均未由 #22–#25、#28、#35 与 #38 验证：真实线程或进程竞争、实际崩溃恢复、网络与分区、复制延迟、
+以下均未由 #22–#25、#28、#35、#38 与 #46 验证：真实线程或进程竞争、实际崩溃恢复、网络与分区、复制延迟、
 时钟漂移、跨事务域、多对象事务、分布式一致性、真实身份认证、性能与 SLA、写者饥饿概率、
 生产安全、Linux 双架构字节一致性以及任何厂商缓存、内存或服务实现。
 
@@ -441,6 +511,10 @@ stale=0 但 wrong-at-U=4。`pin_revalidate_u2_auth` 与 `pin_revalidate_u2_barri
 不验证真实进程崩溃、恢复或租约回收；C02 仅模拟非原子 slot-only 降级与重用，
 不验证文件系统撕裂、WAL 恢复、多实例或多主机。不得将 H29a clean 外推为故障安全，
 也不得将 C02 无行的原子守卫反事实从 INDETERMINATE 升格为已验证。
+
+#46 的 H33a–d 同样只限冻结确定性模型；脚本恢复、整数步租约及 reaper 计数
+不验证真实崩溃恢复/租约回收、文件系统/WAL、并发、多实例、多主机。不得以回收 72
+掩盖剩余泄漏 24 与陈旧重入 21；C16 不是生产修复、安全批准或 §7 已覆盖。
 
 ## 8. 勘误与历史转述更正
 
@@ -468,14 +542,16 @@ wc -l -c benchmark/check-use-results.jsonl \
   benchmark/revocation-barrier-results.jsonl \
   benchmark/consume-revalidation-results.jsonl \
   benchmark/pin-revalidate-results.jsonl \
-  benchmark/pin-revalidate-faults-results.jsonl
+  benchmark/pin-revalidate-faults-results.jsonl \
+  benchmark/pin-revalidate-recovery-results.jsonl
 shasum -a 256 benchmark/check-use-results.jsonl \
   benchmark/lease-scope-results.jsonl \
   benchmark/pin-scope-results.jsonl \
   benchmark/revocation-barrier-results.jsonl \
   benchmark/consume-revalidation-results.jsonl \
   benchmark/pin-revalidate-results.jsonl \
-  benchmark/pin-revalidate-faults-results.jsonl
+  benchmark/pin-revalidate-faults-results.jsonl \
+  benchmark/pin-revalidate-recovery-results.jsonl
 nl -ba research/check-use.md | sed -n '11,44p'
 nl -ba research/lease-scope.md | sed -n '14,99p'
 nl -ba research/pin-scope.md | sed -n '5,83p'
@@ -486,6 +562,9 @@ nl -ba research/pin-revalidate.md | sed -n '1,120p'
 nl -ba benchmark/pin-revalidate-plan.md | sed -n '1,180p'
 nl -ba research/pin-revalidate-faults.md | sed -n '1,120p'
 nl -ba benchmark/pin-revalidate-faults-plan.md | sed -n '1,180p'
+nl -ba research/pin-revalidate-recovery.md | sed -n '1,180p'
+python3 -m benchmark.validity_audit --archives '#46'
+/usr/bin/python3 -m unittest -v test_validity_audit test_pin_revalidate_faults test_pin_revalidate_recovery
 ```
 
 当前 SHA-256 为：#22 `4bb2d7151a9fe1b72fb45b5ffa08c98f7519014c8e448216d97c699fe9a261db`；
@@ -494,4 +573,5 @@ nl -ba benchmark/pin-revalidate-faults-plan.md | sed -n '1,180p'
 #25 `eb93de7fd01a7b252433dab4bf75a7244b7fdc54a957feeb4f298d9c9956e479`；
 #28 `1103e883e0bf7c6008cf58866f597cb49b9da7f9616cc12598a634ae7a174e89`；
 #35 `05e976e9a8d7fb5fc8cda656a7312cde9d723c121b4c21bbac8f4bfcad24c5d3`；
-#38 `fafc3c62a4c01214d5a0a6226013c2c87a55ae6c13be9f035d1c32edbc4ed6e2`。
+#38 `fafc3c62a4c01214d5a0a6226013c2c87a55ae6c13be9f035d1c32edbc4ed6e2`；
+#46 `5771354ca673fc0b4a9e964e6cc7a70febe035658b7948d1a14b53dccb2d11a8`。

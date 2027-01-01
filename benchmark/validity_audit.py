@@ -1,4 +1,4 @@
-"""Read-only executable audit of the #22--#25, #28, #30, #35, and #38 validity archives.
+"""Read-only executable audit of the #22--#25, #28, #30, #35, #38, and #46 validity archives.
 
 This checks archived field algebra and pre-declared summary expectations.  It does
 not rerun SQLite, the witness, or any experiment implementation.
@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import asdict, dataclass
@@ -29,6 +30,29 @@ def _cr_h2(r): return r.get("layer") == "H2"
 def _pr_h1(r): return r.get("layer") == "H1"
 def _pr_h2(r): return r.get("layer") == "H2"
 
+
+# Protocol order, distinct from the sorted-key JSONL serialization.
+_FIELDS_38 = tuple("""
+case_id path scenario layer cut identity_event grant_event delta writer_cooperation reader_behavior
+t_u t_u2_actual t_effect u2_available authoritative_valid_at_U delivered payload_match
+wrong_delivery_at_U rejected_valid deferred_writes release_rejected cross_incarnation_release
+refs_leak hold_steps starvation_steps u2_attempts effect_executed consumed_stale
+effect_after_revocation revalidation_blocked false_reject u2_wait_steps u2_timeout
+barrier_timeout_total queue_bypass revocation_never_visible revocation_lag_steps post_u_revocation
+post_u_wrong binding crash_reader release_attempted unreleased_on_crash unapplied_writes
+""".split())
+_FIELDS_46 = tuple("""
+case_id path scenario layer cut identity_event grant_event delta writer_cooperation reader_behavior
+t_u t_u2_actual t_effect u2_available authoritative_valid_at_U delivered payload_match
+wrong_delivery_at_U rejected_valid deferred_writes release_rejected cross_incarnation_release
+refs_leak hold_steps starvation_steps u2_attempts effect_executed consumed_stale
+effect_after_revocation revalidation_blocked false_reject u2_wait_steps u2_timeout
+barrier_timeout_total queue_bypass revocation_never_visible revocation_lag_steps post_u_revocation
+post_u_wrong binding crash_reader release_attempted unreleased_on_crash unapplied_writes
+lease_expired recovery_steps reaper_scans reaper_early_scans reclaim_rejected_identity
+refs_reclaimed refs_leaked_after_recovery reentry_attempts reentry_blocked reentry_ok reentry_stale
+incarnation_reused post_recovery_crash post_release_crash
+""".split())
 
 ARCHIVE_SPECS = {
     "#22": {"file": "benchmark/check-use-results.jsonl", "rows": 160, "bytes": 38103,
@@ -71,6 +95,9 @@ ARCHIVE_SPECS = {
             "fields": frozenset("authoritative_valid_at_U barrier_timeout_total binding case_id consumed_stale crash_reader cross_incarnation_release cut deferred_writes delivered delta effect_after_revocation effect_executed false_reject grant_event hold_steps identity_event layer path payload_match post_u_revocation post_u_wrong queue_bypass reader_behavior refs_leak rejected_valid release_attempted release_rejected revalidation_blocked revocation_lag_steps revocation_never_visible scenario starvation_steps t_effect t_u t_u2_actual u2_attempts u2_available u2_timeout u2_wait_steps unapplied_writes unreleased_on_crash writer_cooperation wrong_delivery_at_U".split()),
             "key": ("case_id",), "scope": lambda r: True,
             "view": {"authoritative_valid": "authoritative_valid_at_U", "observed_identity": "identity_event"}},
+    "#46": {"file": "benchmark/pin-revalidate-recovery-results.jsonl", "rows": 120, "bytes": 146726,
+            "sha256": "5771354ca673fc0b4a9e964e6cc7a70febe035658b7948d1a14b53dccb2d11a8",
+            "fields": frozenset(_FIELDS_46), "key": ("case_id",), "scope": lambda r: True},
 }
 
 _PIN_PATHS_38 = ("pin_auth_u", "pin_revalidate_u2_auth", "pin_revalidate_u2_barrier", "pin_visible")
@@ -225,6 +252,52 @@ EXPECTED = {
             "pin_visible": (4, 16, 0, 6, 3, 2),
         },
     },
+    "#46": {
+        "paths": ("pin_revalidate_u2_auth", "pin_revalidate_u2_barrier", "pin_auth_u",
+                  "pin_visible", "no_pin_u2_auth"),
+        "scenarios": ("R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08"),
+        "totals": {
+            "lease_expired": 84, "recovery_steps": 360, "reaper_scans": 165,
+            "reaper_early_scans": 36, "reclaim_rejected_identity": 12, "refs_reclaimed": 72,
+            "refs_leaked_after_recovery": 24, "reentry_attempts": 75, "reentry_blocked": 39,
+            "reentry_ok": 36, "reentry_stale": 21, "incarnation_reused": 15,
+            "post_recovery_crash": 15, "post_release_crash": 15, "refs_leak": 84,
+            "unreleased_on_crash": 84, "false_reject": 9, "revalidation_blocked": 15,
+        },
+        # scans, reclaimed, final leak, blocked, OK, stale (24 cells/path).
+        "path": {
+            "pin_revalidate_u2_auth": (33, 18, 6, 9, 6, 3),
+            "pin_revalidate_u2_barrier": (33, 18, 6, 6, 9, 6),
+            "pin_auth_u": (33, 18, 6, 9, 6, 3),
+            "pin_visible": (33, 18, 6, 6, 9, 6),
+            "no_pin_u2_auth": (33, 0, 0, 9, 6, 3),
+        },
+        # Per-cell vectors in protocol fields 45–58 order; pin/no-pin strata.
+        "cells": {
+            "R01": ((0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1),
+                    (0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)),
+            "R02": ((1, 3, 2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0),
+                    (0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+            "R03": ((1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0),
+                    (0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+            "R04": ((1, 4, 2, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0),
+                    (0, 4, 2, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0)),
+            "R05": ((1, 3, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0),
+                    (0, 3, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0)),
+            "R06": ((1, 3, 1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0),
+                    (0, 3, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0)),
+            "R07": ((1, 5, 3, 1, 0, 2, 0, 1, 0, 1, 1, 0, 1, 0),
+                    (0, 5, 3, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0)),
+            "R08": ((1, 3, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0),
+                    (0, 3, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0)),
+        },
+        "r08_visible": (1, 3, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0),
+        "r08_base": {"consumed_stale": 9, "post_u_wrong": 3, "queue_bypass": 15,
+                     "revalidation_blocked": 6},
+        "reclaimed_by_scenario": (0, 12, 0, 12, 12, 0, 24, 12),
+        "leaked_by_scenario": (0, 0, 12, 0, 0, 12, 0, 0),
+        "stale_by_scenario": (0, 0, 0, 0, 0, 0, 15, 6),
+    },
 }
 
 
@@ -254,7 +327,7 @@ class AuditReport:
     def to_dict(self): return {"ok": self.ok, "totals": self.totals, "checks": [c.to_dict() for c in self.checks]}
 
 
-def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None):
+def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None, field_orders=None):
     """Audit already-loaded rows.  This pure kernel performs no filesystem I/O."""
     checks = []
     def add(cid, clause, arc, condition, evidence, provenance="archive-algebra"):
@@ -268,7 +341,9 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
         add(f"S-{arc[1:]}-schema", "S", arc, all(set(r) == spec["fields"] for r in rows), "every row has the declared archive field set")
         keys = [tuple(r.get(k) for k in spec["key"]) for r in rows]
         add(f"S-{arc[1:]}-unique-key", "S", arc, len(keys) == len(set(keys)), "archive keys are unique")
-        if arc not in ("#28", "#35", "#38"):
+        if arc == "#46":
+            pass  # Complete recovery matrix checked below.
+        elif arc not in ("#28", "#35", "#38"):
             add(f"S-{arc[1:]}-cuts", "S", arc, all(r.get("cut") in CUTS for r in rows), "cut vocabulary is fixed")
         elif arc == "#28":
             add("S-28-matrix", "S", arc,
@@ -302,6 +377,93 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
             meta = sizes[arc]
             add(f"S-{arc[1:]}-bytes", "S", arc, meta.get("bytes") == spec["bytes"], f"expected {spec['bytes']}, actual {meta.get('bytes')}")
             add(f"S-{arc[1:]}-sha256", "S", arc, meta.get("sha256") == spec["sha256"], f"expected {spec['sha256']}, actual {meta.get('sha256')}")
+
+        if arc == "#46":
+            exp = expectations[arc]
+            paths, scenarios = exp["paths"], exp["scenarios"]
+            matrix = [(p, s, c) for p in paths for s in scenarios
+                      for c in ("before_v", "after_v", "after_u")]
+            add("S-46-matrix", "S", arc,
+                Counter((r.get("path"), r.get("scenario"), r.get("cut")) for r in rows) == Counter(matrix),
+                "five paths × R01–R08 × three cuts, exactly once")
+            add("S-46-line-order", "S", arc,
+                [r.get("case_id") for r in rows] == [f"{s}:{p}:{c}" for p, s, c in matrix] and
+                all(r.get("case_id") == f"{r.get('scenario')}:{r.get('path')}:{r.get('cut')}" for r in rows),
+                "case ids follow path/scenario/cut protocol order and identify their rows")
+            orders = field_orders if field_orders is not None else {"#38": _FIELDS_38, "#46": _FIELDS_46}
+            old, new = tuple(orders.get("#38", ())), tuple(orders.get("#46", ()))
+            add("A-46-38-fields", "C16", arc,
+                old == _FIELDS_38 and new == _FIELDS_46 and len(old) == 44 and new[:44] == old and
+                frozenset(old) == ARCHIVE_SPECS["#38"]["fields"] and frozenset(new) == spec["fields"],
+                "protocol first 44 field names/order match #38; JSONL keys are alphabetically serialized")
+
+            def sums(group, fields):
+                return tuple(sum(r.get(k, 0) for r in group) for k in fields)
+
+            actual = dict(zip(exp["totals"], sums(rows, exp["totals"])))
+            add("E-46-overall-totals", "C16", arc, actual == exp["totals"],
+                f"frozen recovery and base-phase totals: {actual}")
+            path_fields = ("reaper_scans", "refs_reclaimed", "refs_leaked_after_recovery",
+                           "reentry_blocked", "reentry_ok", "reentry_stale")
+            by_path = {p: sums([r for r in rows if r.get("path") == p], path_fields) for p in paths}
+            add("E-46-path-totals", "C16", arc, by_path == exp["path"] and
+                Counter(r.get("path") for r in rows) == Counter({p: 24 for p in paths}),
+                f"scans/reclaimed/leaked/blocked/OK/stale per path: {by_path}")
+            add("C16-46-reentry-algebra", "C16", arc, all(
+                r.get("reentry_attempts") == r.get("reentry_blocked", 0) + r.get("reentry_ok", 0) and
+                0 <= r.get("reentry_stale", -1) <= r.get("reentry_ok", -1) for r in rows),
+                "attempts = blocked + OK; stale is a subset of OK, not an extra attempt")
+            scenario_ok = {}
+            groups = {s: [r for r in rows if r.get("scenario") == s] for s in scenarios}
+            for s, group in groups.items():
+                def cell_matches(r):
+                    path = r.get("path")
+                    expected = exp["cells"][s][int(path == "no_pin_u2_auth")]
+                    if s == "R08" and path in ("pin_revalidate_u2_barrier", "pin_visible"):
+                        expected = exp["r08_visible"]
+                    return (path in paths and tuple(r.get(k) for k in _FIELDS_46[44:]) == expected and
+                            all(type(r.get(k)) is int for k in _FIELDS_46[44:]))
+                scenario_ok[s] = len(group) == 15 and all(cell_matches(r) for r in group)
+                add(f"C16-46-{s}-cells", "C16", arc, scenario_ok[s],
+                    f"{s}: 15 cells match all 14 frozen recovery fields, split by pin and authority")
+            add("H33a-46-reclamation", "C16", arc,
+                all(scenario_ok[s] for s in ("R01", "R02", "R03", "R07")),
+                "R01 released control; R02 early scan/expiry; R03 no scan leaves refs; R07 reclaims twice")
+            add("H33b-46-reentry", "C16", arc,
+                all(scenario_ok[s] for s in ("R04", "R05", "R06", "R08")),
+                "same incarnation and changed anchor block; new incarnation passes; R08 auth/visible split")
+            add("H33c-46-cost", "C7", arc, actual == exp["totals"] and by_path == exp["path"] and
+                all(scenario_ok[s] for s in ("R01", "R02", "R03")),
+                "360 recovery operations, 165 scans; crash-hold/release asymmetry; logical steps only",
+                "derived-from-schedule")
+            decomposition = all(
+                tuple(sums(groups[s], (field,))[0] for s in scenarios) == exp[key]
+                for field, key in (("refs_reclaimed", "reclaimed_by_scenario"),
+                                   ("refs_leaked_after_recovery", "leaked_by_scenario"),
+                                   ("reentry_stale", "stale_by_scenario")))
+            base = dict(zip(exp["r08_base"], sums(groups["R08"], exp["r08_base"])))
+            add("H33d-46-hard-boundaries", "C16", arc, decomposition and base == exp["r08_base"] and
+                all(scenario_ok[s] for s in ("R06", "R07", "R08")),
+                "R06 identity rejects 12; R07 stale/crash 15; R08 base stale/post-U 9/3; residual leak 24/stale 21")
+            no_pin = [r for r in rows if r.get("path") == "no_pin_u2_auth"]
+            add("C16-46-no-pin-attribution", "C16", arc, len(no_pin) == 24 and all(
+                all(r.get(k) == 0 for k in ("lease_expired", "refs_reclaimed", "refs_leaked_after_recovery",
+                                           "refs_leak", "unreleased_on_crash")) for r in no_pin) and
+                sums(no_pin, ("reaper_scans", "reentry_blocked")) == (33, 9),
+                "no-pin pays 33 scans and blocks nine reentries while having zero pin recovery/leak costs")
+            skip("C16-46-real-recovery", "C16", arc,
+                 "scripted recovery/expiry/reaper counts do not verify real process crashes or lease timing",
+                 ["real process termination", "wall-clock leases", "real reaper"])
+            skip("C16-46-filesystem-concurrency", "C16", arc,
+                 "filesystem/WAL recovery, concurrency, multi-instance and multi-host behavior are untested",
+                 ["filesystem/WAL faults", "concurrent multi-instance/multi-host evidence"])
+            skip("C16-46-witness-timing", "C16", arc,
+                 "archive totals do not rerun DB/witness or prove no decrement at the early scan step",
+                 ["independent DB/witness replay", "step-level scan@10/scan@12 SQL assertions"])
+            skip("C16-46-claim-boundary", "C16", arc,
+                 "PASS is not production repair, safety approval, §7 coverage or the C02 atomic counterfactual",
+                 ["production safety evidence", "§7 coverage", "C02 atomic-guard counterfactual"])
+            continue
 
         def truth(r):
             v = r.get("valid") if arc == "#22" else r.get("authoritative_valid")
@@ -719,6 +881,18 @@ def load_archive(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
+def load_field_orders():
+    """Read protocol declarations only; do not import or execute either model."""
+    orders = {}
+    for arc, name in (("#38", "faults"), ("#46", "recovery")):
+        text = (ROOT / f"benchmark/pin-revalidate-{name}-plan.md").read_text(encoding="utf-8")
+        match = re.search(r"```json\s*\n(.*?)\n```", text, re.S)
+        if not match:
+            raise ValueError(f"{arc}: missing protocol JSON")
+        orders[arc] = tuple(json.loads(match[1])["fields"])
+    return orders
+
+
 def _resolve_archives(values):
     chosen = {}
     for value in values or ARCHIVE_SPECS:
@@ -732,7 +906,7 @@ def _resolve_archives(values):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archives", nargs="+", help="archive ids (#22..#25, #28, #30, #35, #38) or JSONL paths")
+    parser.add_argument("--archives", nargs="+", help="archive ids (#22..#25, #28, #30, #35, #38, #46) or JSONL paths")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
@@ -744,7 +918,8 @@ def main(argv=None):
         shared35 = None
         if "#38" in archives and "#35" not in archives:
             shared35 = load_archive(ROOT / ARCHIVE_SPECS["#35"]["file"])
-        report = audit_archives(archives, sizes=sizes, shared35=shared35)
+        report = audit_archives(archives, sizes=sizes, shared35=shared35,
+                                field_orders=load_field_orders() if "#46" in archives else None)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         print(f"validity audit: {exc}", file=sys.stderr); return 2
     if args.json: print(json.dumps(report.to_dict(), sort_keys=True))

@@ -6,7 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from benchmark.validity_audit import ARCHIVE_SPECS, EXPECTED, audit_archives, load_archive
+from benchmark.validity_audit import ARCHIVE_SPECS, EXPECTED, audit_archives, load_archive, load_field_orders
 
 ROOT = Path(__file__).resolve().parent
 
@@ -385,11 +385,11 @@ class ValidityAuditTests(unittest.TestCase):
 
     def test_m74_35_documented_totals(self):
         text = (ROOT / "research/validity-audit.md").read_text()
-        expected = "0 FAIL, 45 NOT_CHECKABLE, and 198 PASS checks (243 total)"
+        expected = "0 FAIL, 49 NOT_CHECKABLE, and 222 PASS checks (271 total)"
         subset = "0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total)"
         self.assertIn(expected, text)
         self.assertIn(subset, text)
-        tampered = text.replace("198 PASS", "197 PASS", 1)
+        tampered = text.replace("222 PASS", "221 PASS", 1)
         self.assertNotIn(expected, tampered)
 
     def test_m75_35_h1_auth_separation_direct(self):
@@ -493,6 +493,120 @@ class ValidityAuditTests(unittest.TestCase):
                         "S01:pin_visible:before_v", path="unknown")
         self.assertCaught("C7-38-barrier-cost", a)
         self.assertCaught("S-38-matrix", a)
+
+
+    def test_46_subset_and_protocol(self):
+        proc = subprocess.run([sys.executable, "-m", "benchmark.validity_audit",
+                               "--archives", "#46", "--json"], cwd=ROOT, text=True, capture_output=True)
+        self.assertEqual(0, proc.returncode, proc.stderr)
+        payload = json.loads(proc.stdout)
+        self.assertTrue(payload["ok"])
+        self.assertEqual({"PASS": 24, "NOT_CHECKABLE": 4}, payload["totals"])
+        self.assertEqual({"#46"}, {c["archive"] for c in payload["checks"]})
+        self.assertEqual(28, len(payload["checks"]))
+        orders = load_field_orders()
+        self.assertEqual(44, len(orders["#38"]))
+        self.assertEqual(58, len(orders["#46"]))
+        self.assertEqual(orders["#38"], orders["#46"][:44])
+        old = subprocess.run([sys.executable, "-m", "benchmark.validity_audit",
+                              "--archives", "#38", "--json"], cwd=ROOT, text=True, capture_output=True)
+        self.assertEqual(0, old.returncode, old.stderr)
+        self.assertEqual({"PASS": 22, "NOT_CHECKABLE": 8}, json.loads(old.stdout)["totals"])
+
+    def test_m95_46_schema(self):
+        a = copy.deepcopy(self.archives); del a["#46"][0]["lease_expired"]
+        self.assertCaught("S-46-schema", a)
+
+    def test_m96_46_extra_row(self):
+        a = copy.deepcopy(self.archives); a["#46"].append(copy.deepcopy(a["#46"][0]))
+        self.assertTrue({"S-46-rows", "S-46-unique-key", "S-46-matrix"} <= self.fail_ids(a))
+
+    def test_m97_46_missing_row(self):
+        a = copy.deepcopy(self.archives); a["#46"].pop()
+        self.assertTrue({"S-46-rows", "S-46-matrix", "C16-46-R08-cells"} <= self.fail_ids(a))
+
+    def test_m98_46_unknown_path(self):
+        a = self.mutate("#46", lambda r: True, path="unknown")
+        self.assertTrue({"S-46-matrix", "E-46-path-totals", "S-46-line-order"} <= self.fail_ids(a))
+
+    def test_m99_46_line_order(self):
+        a = copy.deepcopy(self.archives); a["#46"][0], a["#46"][1] = a["#46"][1], a["#46"][0]
+        self.assertCaught("S-46-line-order", a)
+
+    def test_m100_46_bytes_sha(self):
+        report = audit_archives({"#46": self.archives["#46"]},
+                                sizes={"#46": {"bytes": 1, "sha256": "tampered"}})
+        self.assertFalse(report.ok)
+        self.assertTrue({"S-46-bytes", "S-46-sha256"} <=
+                        {c.id for c in report.checks if c.result == "FAIL"})
+
+    def test_m101_46_compatibility_order(self):
+        orders = load_field_orders()
+        fields = list(orders["#46"]); fields[0], fields[1] = fields[1], fields[0]
+        orders["#46"] = fields
+        report = audit_archives({"#46": self.archives["#46"]}, field_orders=orders)
+        self.assertFalse(report.ok)
+        self.assertIn("A-46-38-fields", {c.id for c in report.checks if c.result == "FAIL"})
+
+    def test_m102_46_expected_totals(self):
+        e = copy.deepcopy(EXPECTED); e["#46"]["totals"]["recovery_steps"] = 359
+        self.assertCaught("E-46-overall-totals", expectations=e)
+
+    def test_m103_46_expected_reclaimed(self):
+        e = copy.deepcopy(EXPECTED); e["#46"]["totals"]["refs_reclaimed"] = 71
+        self.assertCaught("E-46-overall-totals", expectations=e)
+
+    def test_m104_46_expected_blocked(self):
+        e = copy.deepcopy(EXPECTED); e["#46"]["totals"]["reentry_blocked"] = 38
+        self.assertCaught("E-46-overall-totals", expectations=e)
+
+    def test_m105_46_expected_leaked(self):
+        e = copy.deepcopy(EXPECTED); e["#46"]["leaked_by_scenario"] = (0, 0, 11, 0, 0, 13, 0, 0)
+        self.assertCaught("H33d-46-hard-boundaries", expectations=e)
+
+    def test_m106_46_path_redistribution(self):
+        a = self.mutate("#46", lambda r: r["scenario"] == "R02" and
+                        r["path"] == "pin_revalidate_u2_auth", refs_reclaimed=0)
+        next(r for r in a["#46"] if r["scenario"] == "R02" and
+             r["path"] == "pin_visible")["refs_reclaimed"] = 2
+        self.assertCaught("E-46-path-totals", a)
+        self.assertNotIn("E-46-overall-totals", self.fail_ids(a))
+
+    def test_m107_46_h33a(self):
+        a = self.mutate("#46", lambda r: r["scenario"] == "R02" and
+                        r["path"] == "pin_auth_u", reaper_early_scans=0)
+        self.assertCaught("H33a-46-reclamation", a)
+
+    def test_m108_46_h33b(self):
+        a = self.mutate("#46", lambda r: r["scenario"] == "R04", reentry_blocked=0)
+        self.assertCaught("H33b-46-reentry", a)
+
+    def test_m109_46_h33c(self):
+        a = self.mutate("#46", lambda r: r["scenario"] == "R01", recovery_steps=1)
+        self.assertCaught("H33c-46-cost", a)
+
+    def test_m110_46_h33d_anchor(self):
+        a = self.mutate("#46", lambda r: r["scenario"] == "R06" and
+                        r["path"] == "pin_auth_u", reclaim_rejected_identity=0)
+        self.assertCaught("H33d-46-hard-boundaries", a)
+
+    def test_m111_46_second_crash(self):
+        a = self.mutate("#46", lambda r: r["scenario"] == "R07", post_recovery_crash=0)
+        self.assertCaught("C16-46-R07-cells", a)
+        self.assertCaught("H33d-46-hard-boundaries", a)
+
+    def test_m112_46_r08_base(self):
+        a = self.mutate("#46", lambda r: r["scenario"] == "R08" and
+                        r["consumed_stale"], consumed_stale=0)
+        self.assertCaught("H33d-46-hard-boundaries", a)
+
+    def test_m113_46_no_pin_attribution(self):
+        a = self.mutate("#46", lambda r: r["path"] == "no_pin_u2_auth", refs_leaked_after_recovery=1)
+        self.assertCaught("C16-46-no-pin-attribution", a)
+
+    def test_m114_46_reentry_algebra(self):
+        a = self.mutate("#46", lambda r: r["scenario"] == "R05", reentry_stale=2)
+        self.assertCaught("C16-46-reentry-algebra", a)
 
 
 if __name__ == "__main__":

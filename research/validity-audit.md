@@ -2,8 +2,8 @@
 
 ## Purpose and boundary
 
-`benchmark.validity_audit` turns the C1–C15 archive-facing checks into a read-only executable audit.
-It covers the existing #22–#25 JSONL archives, consume-revalidation #28, pin-authority #30, pin-revalidate #35, and pin-revalidate-faults #38; it does not generate samples or invoke SQLite.
+`benchmark.validity_audit` turns the C1–C16 archive-facing checks into a read-only executable audit.
+It covers the existing #22–#25 JSONL archives, consume-revalidation #28, pin-authority #30, pin-revalidate #35, pin-revalidate-faults #38, and pin-revalidate-recovery #46; it does not generate samples or invoke SQLite.
 The checker compares row algebra, schemas, unique keys, stratified denominators, byte counts, and SHA-256 values.
 Its expectations are explicit constants; they are not inferred from the rows being checked.
 
@@ -21,6 +21,7 @@ python3 -m benchmark.validity_audit --archives '#30'
 python3 -m benchmark.validity_audit --archives '#28'
 python3 -m benchmark.validity_audit --archives '#35'
 python3 -m benchmark.validity_audit --archives '#38'
+python3 -m benchmark.validity_audit --archives '#46'
 /usr/bin/python3 -m unittest -v test_validity_audit
 ```
 
@@ -56,6 +57,8 @@ does not rerun the database, external effect, or witness.
 C15 is the #38 claim-boundary clause: the existing #38 extension covers its H29a–d
 fault composition claims using archived algebra and explicit NOT_CHECKABLE disclosures.
 It neither reruns the database/witness nor turns an audit PASS into new evidence.
+C16 adds the #46 recovery/reclamation/reentry gate (§5.9): frozen H33a–d criteria,
+base-versus-recovery attribution, and explicit real recovery and claim boundaries.
 
 ## Denominators and integrity
 
@@ -108,9 +111,37 @@ C01 remains a modeled crash/recovery boundary and C02 a modeled filesystem/WAL
 boundary; neither is a real fault rerun. Real recovery, filesystem behavior, and
 the atomic-guard counterfactual remain explicitly `NOT_CHECKABLE`.
 
+The #46 pin-revalidate-recovery archive contains **120×58** (5 paths × R01–R08 ×
+3 cuts), **146,726 bytes**, and SHA-256
+`5771354ca673fc0b4a9e964e6cc7a70febe035658b7948d1a14b53dccb2d11a8`.
+It adds **28 checks = 24 PASS / 4 NOT_CHECKABLE**: seven integrity checks (rows,
+schema, unique key, matrix, line order, bytes, SHA); #38 protocol-field compatibility;
+whole-table and per-path totals; reentry algebra; eight per-scenario checks of all
+14 recovery fields in each cell; H33a–d criteria; and no-pin attribution.
+The CLI reads the two frozen plans' `fields` declarations without importing either
+model. Their first 44 names/order must match the frozen #38 declaration; JSONL keys
+are alphabetically serialized, so their lexical prefix is not the protocol prefix.
+The pure kernel accepts `field_orders` for injection and otherwise checks the frozen
+declarations; byte/SHA checks require the CLI's `sizes` metadata.
+
+H33a covers released control, early scans/expiry, no-reaper leakage, and second-lease
+reclamation. H33b covers same/new incarnation, changed anchor, and R08 authority
+versus visibility. H33c freezes 360 recovery steps, 165 scans, 72 reclaimed refs,
+24 final leaked refs, and the base-phase costs. H33d retains R06 identity rejects=12,
+R07 stale/post-recovery-crash=15, and R08 base stale/post-U-wrong=9/3;
+residual stale reentry=21. Each path pays 33 scans; no-pin has zero reclaimed/leaked
+refs but nine blocked reentries. Scenario checks cannot be replaced by whole-table sums.
+
+The four C16 `NOT_CHECKABLE` results disclose real process recovery/lease/reaper timing;
+filesystem/WAL/concurrency/multi-instance/multi-host behavior; DB/witness and step-level
+early-scan assertions; and production repair/safety approval/§7 coverage/C02 atomic
+counterfactual. Final counts cannot establish that scan@10 did not decrement refs;
+the report's step-level SQL assertion remains separate evidence. All H33 checks here
+are archive criteria, not a rerun of the original full-oracle hypothesis protocol.
+
 ## Mutation evidence
 
-The unittest suite contains 95 mutations (94 in-memory archive/oracle mutations and one
+The unittest suite contains 115 mutations (114 in-memory archive/oracle/protocol mutations and one
 documentation-total mutation), including dedicated reuse-boundary (C4),
 row/unique-key integrity (C12 boundary), and aggregate-summary mutations.
 They target truth, identity, atomic paths, lag, barrier summaries, timeout behavior, wait accounting,
@@ -128,12 +159,19 @@ whole-table and path totals, H29a–d costs and boundaries, delivered and post-U
 the C7 barrier path/S05 after-U cost and rejection of unknown paths,
 and the #35 shared projection.
 
+#46 adds 20 mutations covering missing fields, extra/missing rows, unknown paths, row and
+protocol field order, bytes/SHA, expected totals/reclaimed/blocked/leaked drift,
+per-path redistribution with preserved global totals, H33a–d, second crash, R08
+base-stage fields, no-pin attribution, and reentry algebra. A separate subset test
+verifies #46 JSON isolation and counts and the unchanged #38 30=22/8 result.
+
 ## Latest result and known errata
 
-The latest local run passes with 0 FAIL, 45 NOT_CHECKABLE, and 198 PASS checks (243 total).
+The latest local run passes with 0 FAIL, 49 NOT_CHECKABLE, and 222 PASS checks (271 total).
 The `--archives '#35'` subset has 0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total).
 The `--archives '#38'` subset has 0 FAIL, 8 NOT_CHECKABLE, and 22 PASS checks (30 total).
-All check ids are unique. All 95 targeted mutations were detected by 100 tests; no archive or current
+The `--archives '#46'` subset has 0 FAIL, 4 NOT_CHECKABLE, and 24 PASS checks (28 total).
+All check ids are unique. All 115 targeted mutations were detected by 121 tests; no archive or current
 research-summary mismatch was found. The explicit expectations now include the per-method/path
 false-reject denominators, missing, deferral, revocation, expiry, identity (including #25 X05),
 lag, release, leak, starvation, hold, barrier,
@@ -173,6 +211,12 @@ they do not rerun SQLite, witness SQL, or validate schedule-derived diagnostic f
 `E-38-{overall-totals,delivered,path-totals}`, `H29a-38-composition-clean`,
 `H29b-38-{C01-crash-cost,C02-release-cost}`, `H29c-38-{X01-window,X06-boundary}`,
 `H29d-38-aggregate-consistency`, and `A-38-35-shared`.
+
+#46 check ids are `S-46-{rows,schema,unique-key,matrix,line-order,bytes,sha256}`,
+`A-46-38-fields`, `E-46-{overall-totals,path-totals}`,
+`C16-46-{reentry-algebra,R01-cells,R02-cells,R03-cells,R04-cells,R05-cells,R06-cells,R07-cells,R08-cells,no-pin-attribution}`,
+`H33a-46-reclamation`, `H33b-46-reentry`, `H33c-46-cost`, `H33d-46-hard-boundaries`,
+and `C16-46-{real-recovery,filesystem-concurrency,witness-timing,claim-boundary}`.
 
 `benchmark/revocation-barrier-plan.md:103` says H2 is 9 invalid plus 19 valid;
 the archive and current report show the known correction, 12 invalid plus 16 valid.
