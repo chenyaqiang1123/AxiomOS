@@ -481,7 +481,7 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
                 f"15-column totals expected {exp['total']}, actual {totals49(rows)}")
             add("E-49-scenario-totals", "C17", arc,
                 {s: totals49([r for r in rows if r.get("scenario") == s]) for s in scenarios} == exp["scenario"],
-                "W01–W06 each have 15 cells and frozen 15-column totals")
+                "W01–W06 frozen 15-column scenario totals (15 cells per scenario; exact 90-row order covered by S-49-matrix-order)")
             add("E-49-path-totals", "C17", arc,
                 {p: totals49([r for r in rows if r.get("path") == p]) for p in paths} == exp["path"],
                 "four pin paths symmetric; no_pin has its own 18-cell stratum")

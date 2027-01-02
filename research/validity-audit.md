@@ -231,7 +231,7 @@ or evidence about distributed consistency. The model remains single-process, det
 SQLite WAL, and a shared transaction domain; `delta` and waits are neither wall-clock time nor probabilities.
 
 
-## #49 / A28 recovery-write faults (C17)
+## A28（PR #49） recovery-write faults (C17)
 
 The [A28 report](pin-revalidate-recovery-faults.md) and [frozen plan](../benchmark/pin-revalidate-recovery-faults-plan.md)
 add **32 checks = 27 PASS / 5 NOT_CHECKABLE**. The archive is **90×69 / 130,899 B**,
@@ -290,4 +290,7 @@ and `test_validity_audit` 156, all OK. `benchmark.validity_audit` remains
 The A28 archive SHA `11c2debae4441fe2d76f99fb79e5bd3f22fa712afbda132efd0d2bbe279f2f70`
 and `EXPECTATIONS_SHA256=1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e`
 are unchanged, as are `EXPECTATIONS_JSON`, signatures, the matrix and H34 semantics.
+For these four validity files, A28（PR #49） plan v1.1 supersedes the enumeration in design v2 §8: this controlled supersession（受控取代）follows design v2 §7, which deferred audit/contract C17 coverage to later rounds. The remaining seven §8 entries and all six #46 `PROTECTED_SHA256` files remain frozen. The revision also added the exact-membership metadata test `test_other_protected_scope_v1_1` (38 → 39 tests) and rewrote the configuration explanation.
+
+Audit-chain anchoring（审计链锚定）for A28（PR #49）rests on the archive (90×69 / 130,899 B / SHA `11c2deba…`), `EXPECTATIONS_SHA256=1703fbac…`, plan v1.1 `CONFIG_SHA256=44c8c967…` (full digests above), and the six #46 `PROTECTED_SHA256` files. The four governance files removed from A28 `OTHER_PROTECTED_SHA256` are maintained through validity-audit’s own tests and contract review. A30 added **32 = 27 PASS / 5 NOT_CHECKABLE** checks for A28（PR #49）; the full audit is **303 = 249 PASS / 54 NOT_CHECKABLE / 0 FAIL**.
 This protection-scope revision supplies no new production or real-system evidence.

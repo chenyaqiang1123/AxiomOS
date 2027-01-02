@@ -111,13 +111,13 @@ wc -l -c benchmark/pin-revalidate-recovery-faults-results.jsonl
 /usr/bin/python3 -m benchmark.validity_audit
 ```
 
-新套件 38 tests，全部 OK；包含两次 CLI --out 与两次 capture 的 cmp、逐类型 oracle、直接 SQL、11 个变异、三态协议、初次归档缺失暂挂、重放失败阻止发布、目标已存在/悬空链接拒绝、生成器/fsync/replace 故障清理、精确字节上限、发布前保护复核与 flush/fsync/replace 顺序。旧回归 156 tests，全部 OK。审计仍为 271 = 222 PASS / 49 NOT_CHECKABLE / 0 FAIL（#46 24/4，#38 22/8）。
+新套件 39 tests，全部 OK（含 R32 新增 `test_other_protected_scope_v1_1`）；包含两次 CLI --out 与两次 capture 的 cmp、逐类型 oracle、直接 SQL、11 个变异、三态协议、初次归档缺失暂挂、重放失败阻止发布、目标已存在/悬空链接拒绝、生成器/fsync/replace 故障清理、精确字节上限、发布前保护复核与 flush/fsync/replace 顺序。R31 时点旧回归 156 tests，全部 OK；当时审计为 271 = 222 PASS / 49 NOT_CHECKABLE / 0 FAIL（#46 24/4，#38 22/8）。
 
 采集器单发布者契约：同目录 mkstemp，逐行检查数量/字节，独立第二轮重放、冻结 JSON 与保护 SHA 检查，flush+fsync 后 os.replace；失败清理临时文件，拒绝现存目标。首次采集只允许暂挂 archive missing，并仍报告 INDETERMINATE；不声称支持并发发布者之间的原子 no-clobber。
 
 ## 兼容性、边界与停止条件
 
-#38 的 X01/X03/X06/C01/C02 和 #46 的旧结论未重开、未消除。#46 的 refs_leaked_after_recovery=24、refs_reclaimed=72、reentry_stale=21 保持；A28 的 24 个残留来自不同的新机制，不能跨矩阵混加或解读为修复效果。六个 #46 文件及其他 §8 保护文件的实测 SHA 均与冻结 plan 相同。R31 时点 validity-contract C1–C16、validity-audit、Makefile 与所有其他既有文件未改；R32 A30 将新增 validity-audit #49 覆盖与 validity-contract C17，本次修订为前置。
+#38 的 X01/X03/X06/C01/C02 和 #46 的旧结论未重开、未消除。#46 的 refs_leaked_after_recovery=24、refs_reclaimed=72、reentry_stale=21 保持；A28 的 24 个残留来自不同的新机制，不能跨矩阵混加或解读为修复效果。六个 #46 文件及其他 §8 保护文件的实测 SHA 均与冻结 plan 相同。R31 时点 validity-contract C1–C16、validity-audit、Makefile 与所有其他既有文件未改；R32 A30 已新增 A28（PR #49）的 validity-audit 覆盖与 validity-contract C17，保护范围修订为其前置。
 
 模型未做真实进程终止、WAL 崩溃恢复、文件系统撕裂、fsync 时序故障、线程/进程竞争、网络或多实例实验。脚本化崩溃不是进程终止；计数不是概率、延迟、吞吐或生产恢复时间。四点（包括继承边界的 mid_release）的真实系统结论均为 INDETERMINATE。冻结 TTL=12、grant horizon=40、K=2 与脚本步数不是生产参数，本报告不是生产修复或安全批准。
 
@@ -127,4 +127,8 @@ README 最后仅追加一行索引，原有字节保持完整前缀。追加前�
 
 ## R32 保护范围修订（plan v1.1）
 
-2027-01-02：仅调整 OTHER_PROTECTED_SHA256 与派生 CONFIG_SHA256。移出后续 A30 合法更新的 `benchmark/validity_audit.py`、`research/validity-audit.md`、`research/validity-contract.md`、`test_validity_audit.py`，避免每次审计更新都触发 A28 INDETERMINATE；保留 Makefile 与 #38 的 plan、归档、实现、capture、研究记录、测试共 7 项，原 SHA 不变，#46 六项仍冻结。EXPECTATIONS_JSON、归档、JSONL 签名、矩阵、字段、H34a–d 语义与证据分层均未改；A28 结论未变，真实系统证据未增强。
+2027-01-02：A28（PR #49）调整 OTHER_PROTECTED_SHA256 与派生 CONFIG_SHA256，同时新增 exact-membership 元数据测试 `test_other_protected_scope_v1_1`（套件 38→39）并改写 config 说明句。移出 A30 合法更新的 `benchmark/validity_audit.py`、`research/validity-audit.md`、`research/validity-contract.md`、`test_validity_audit.py`，避免每次审计更新都触发 A28 INDETERMINATE；保留 Makefile 与 #38 的 plan、归档、实现、capture、研究记录、测试共 7 项，原 SHA 不变，#46 六项仍冻结。EXPECTATIONS_JSON、归档、JSONL 签名、矩阵、字段、H34a–d 语义与证据分层均未改；A28 结论未变，真实系统证据未增强。
+
+对上述 4 个 validity 文件，plan v1.1 受控取代（controlled supersession / supersedes）设计 v2 §8 的枚举，依据为设计 v2 §7 将 A28（PR #49）/C17 审计与契约覆盖留给后续轮次的分工；其余 §8 文件与 `PROTECTED_SHA256` 六个 #46 文件仍冻结。R32 A30 已新增 A28（PR #49）审计覆盖 **32 = 27 PASS / 5 NOT_CHECKABLE**，全量审计 **303 = 249 PASS / 54 NOT_CHECKABLE / 0 FAIL**，契约扩展为 C1–C17（新增 C17）。当前合并回归 **230 = 156+39+18+17 tests，全部 OK**。
+
+审计链锚定（audit-chain anchoring）：A28（PR #49）的锚点为归档 90×69 / 130,899 B / SHA `11c2deba…`、`EXPECTATIONS_SHA256=1703fbac…`、plan v1.1 的 `CONFIG_SHA256=44c8c967…`（完整摘要见上文）与六个 #46 `PROTECTED_SHA256`；移出 A28 `OTHER_PROTECTED_SHA256` 的 4 个 governance 文件由 `validity-audit` 自身测试与契约评审维护。归档、期望、签名与矩阵未变。
