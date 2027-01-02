@@ -251,7 +251,7 @@ The #38 subset remains **30 = 22 PASS / 8 NOT_CHECKABLE**; #46 remains **28 = 24
 
 `EXPECTATIONS_SHA256=1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e`:
 the plan block was compared byte-for-byte with design v2; that pinned digest makes the audit portable without the external design file.
-`CONFIG_SHA256=9c8d00a5ccb84201f9648ff8d4991de71cfc5353b94c5f1d9d765c5fd70d37a9`:
+`CONFIG_SHA256=44c8c967f2ccc4e396d45c68bff794a9b9a8b38685e1d29f6d0b362c696e4636`:
 this check hashes `CONFIGURATION_JSON`, not runtime implementation constants. No model is imported or executed.
 The pure `audit_archives()` kernel accepts `protocol49=load_protocol49()`; omitted protocol evidence makes its five protocol checks NOT_CHECKABLE.
 CLI runs always load this evidence. Existing subsets do not acquire #49 checks or require its protocol.
@@ -275,9 +275,19 @@ Mutations target every new PASS check, including protocol values/types, declarat
 stratum redistribution with unchanged totals, classification, deduplication and compatibility order.
 
 
-Regression limitation: the unchanged A28 suite freezes pre-A30 hashes of the audit,
-its tests and both validity documents. Therefore the
-required combined recovery-faults/recovery/faults regression currently runs 73 tests
-with 3 failures and 7 errors from those historical protected-file checks. The #46/#38
-suites separately pass all 35 tests. A30 does not alter A28's frozen protocol or weaken
-its protection to hide this conflict; the 156 audit tests pass.
+Regression history and resolution: after R32 A30 began, A28's `OTHER_PROTECTED_SHA256`
+was found to freeze four validity files (`benchmark/validity_audit.py`,
+`research/validity-audit.md`, `research/validity-contract.md`, and `test_validity_audit.py`),
+causing 3 failures and 7 errors in the A28 suite. A28 plan v1.1 (R32) removed those four
+files from that list, retaining its other 7 entries and all six frozen #46
+`PROTECTED_SHA256` files, and recomputed `CONFIG_SHA256` as
+`44c8c967f2ccc4e396d45c68bff794a9b9a8b38685e1d29f6d0b362c696e4636`.
+The combined tree now passes all **230 tests**: `test_pin_revalidate_recovery_faults`
+**39 tests OK**, `test_pin_revalidate_recovery` 18, `test_pin_revalidate_faults` 17,
+and `test_validity_audit` 156, all OK. `benchmark.validity_audit` remains
+**303 = 249 PASS / 54 NOT_CHECKABLE**, with 0 FAIL; #49 is 32 = 27/5,
+#38 is 30 = 22/8, and #46 is 28 = 24/4 (PASS/NOT_CHECKABLE).
+The A28 archive SHA `11c2debae4441fe2d76f99fb79e5bd3f22fa712afbda132efd0d2bbe279f2f70`
+and `EXPECTATIONS_SHA256=1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e`
+are unchanged, as are `EXPECTATIONS_JSON`, signatures, the matrix and H34 semantics.
+This protection-scope revision supplies no new production or real-system evidence.

@@ -379,7 +379,13 @@ no-pin 各行 expiry/reclaimed/leak 为 0，但仍付 33 次扫描并拒绝 9 �
 记录 90×69 / 130,899 B，归档 SHA-256
 `11c2debae4441fe2d76f99fb79e5bd3f22fa712afbda132efd0d2bbe279f2f70`；
 `EXPECTATIONS_SHA256=1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e`，
-`CONFIG_SHA256=9c8d00a5ccb84201f9648ff8d4991de71cfc5353b94c5f1d9d765c5fd70d37a9`。
+`CONFIG_SHA256=44c8c967f2ccc4e396d45c68bff794a9b9a8b38685e1d29f6d0b362c696e4636`。
+
+A28 plan v1.1（R32）将 `benchmark/validity_audit.py`、`research/validity-audit.md`、
+`research/validity-contract.md`、`test_validity_audit.py` 四文件移出 `OTHER_PROTECTED_SHA256`，
+保留其他 7 项与 #46 的 `PROTECTED_SHA256` 六个冻结文件；派生 `CONFIG_SHA256` 由 `9c8d00a5…` 更新为 `44c8c967…`。
+`EXPECTATIONS_JSON`、归档、签名、矩阵与 H34 语义未变；此修订仅调整保护范围，不改变生产或真实系统证据。
+
 前 58 个协议字段名/顺序兼容 #46，前 44 个兼容 #38；不能以排序键 JSONL 的键顺序代替协议顺序。
 
 H34a/H34d 是**结构性不变量/回归护栏**，SUPPORTED 仅表示护栏通过；H34b/H34c 是

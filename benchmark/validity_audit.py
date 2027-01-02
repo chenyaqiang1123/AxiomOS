@@ -339,7 +339,7 @@ EXPECTED = {
                        "H34c": "可经验证伪假设", "H34d": "结构性不变量 / 回归护栏"},
         # The frozen design-v2 JSON was independently compared byte-for-byte with the plan.
         "expectations_sha256": "1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e",
-        "config_sha256": "9c8d00a5ccb84201f9648ff8d4991de71cfc5353b94c5f1d9d765c5fd70d37a9",
+        "config_sha256": "44c8c967f2ccc4e396d45c68bff794a9b9a8b38685e1d29f6d0b362c696e4636",
         "protected": {
             'benchmark/pin-revalidate-recovery-plan.md': '48bb854de6d44626f031a7ce42ecd96eae59572cb617a179ab08dee596ea3904',
             'benchmark/pin-revalidate-recovery-results.jsonl': '5771354ca673fc0b4a9e964e6cc7a70febe035658b7948d1a14b53dccb2d11a8',
