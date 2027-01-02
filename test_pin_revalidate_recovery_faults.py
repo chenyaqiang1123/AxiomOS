@@ -413,6 +413,17 @@ class RecoveryFaultTests(unittest.TestCase):
         with patch.object(model, 'MAX_BYTES', 130898):
             self.assert_status(model.protocol_check(self.rows), 'INDETERMINATE')
 
+    def test_other_protected_scope_v1_1(self):
+        self.assertEqual(set(model.OTHER_PROTECTED_SHA256), {
+            'Makefile',
+            'benchmark/pin-revalidate-faults-plan.md',
+            'benchmark/pin-revalidate-faults-results.jsonl',
+            'benchmark/pin_revalidate_faults.py',
+            'benchmark/pin_revalidate_faults_capture.py',
+            'research/pin-revalidate-faults.md',
+            'test_pin_revalidate_faults.py',
+        })
+
     def test_protocol_protected_drift_and_missing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
