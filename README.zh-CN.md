@@ -102,6 +102,6 @@ python3 -I observe.pyz -- python3 demo_runtime.py
 make check
 ```
 
-观察包只记录事件，不写 CPU 控制项。源码入口 runtime.py 保留旧版默认亲和性行为。完整检查会调整测试子进程的亲和性。只运行可信命令。
+观察包只记录事件，不写 CPU 控制项。源码入口 runtime.py 保留旧版默认亲和性行为。省略 `--backend` 时会在 stderr 提示；仅需遥测时使用 `--backend observe`。完整检查会调整测试子进程的亲和性。只运行可信命令。
 
 欢迎提交[独立复现、反例和工程改进](CONTRIBUTING.md)。引用请注明[具体提交](CITATION.cff)。除 kernel/axiom.bpf.c 保留 GPL-2.0 外，其余项目代码与文档沿用 MIT。

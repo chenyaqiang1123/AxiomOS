@@ -1,6 +1,7 @@
 """Source CLI for observation and experimental controls."""
 import argparse
 import os
+import sys
 
 from axiom_core import Observe, cli_status, event_sink, notify, supervise
 from axiom_proc import open_stat, process_sample
@@ -31,25 +32,31 @@ def observe_command(cmd, event_log, *, native_gate=None, exit_mode='auto'):
 
 
 class Affinity:
-    """Reversible CPU placement for the managed main thread only."""
+    """Change only the managed child's main-thread mask; the parent mask is unchanged."""
     def attach(self,pid):
         self.pid=pid; self.allowed=sorted(os.sched_getaffinity(pid))
     def apply(self,p):
         cpus=self.allowed[:1] if p==POLICIES['wait'] else self.allowed
         os.sched_setaffinity(self.pid,cpus)
         return {'cpus':sorted(os.sched_getaffinity(self.pid))}
-    def close(self): pass
+    def close(self):
+        # supervise() kills and waits for the child before close; intentionally no-op.
+        # Restoring a reaped PID could change an unrelated process after PID reuse.
+        pass
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--backend', choices=['observe', 'mock', 'affinity', 'cgroup'],
-                   default='affinity', help='default: affinity; use observe for telemetry only')
+                   default=None, help='default: affinity; use observe for telemetry only')
     p.add_argument('--cgroup-parent')
     p.add_argument('--native-gate', help='trusted absolute gate path with an absolute command')
     p.add_argument('--event-log', help='new JSONL file, preserving workload stdout and stderr')
     p.add_argument('--exit-mode', choices=['auto', 'pidfd', 'poll'], default='auto')
     p.add_argument('command', nargs=argparse.REMAINDER)
     a = p.parse_args()
+    defaulted_backend = a.backend is None
+    if defaulted_backend:
+        a.backend = 'affinity'
     cmd = a.command
     if cmd[:1] == ['--']:
         cmd = cmd[1:]
@@ -57,10 +64,14 @@ def main():
         p.error('missing command or cgroup parent')
     if a.native_gate is not None and (not os.path.isabs(a.native_gate) or not os.path.isabs(cmd[0])):
         p.error('--native-gate requires absolute paths for both gate and command')
+    if defaulted_backend:
+        print("runtime.py: no --backend given; using legacy 'affinity' backend, which changes "
+              "the managed child's CPU affinity. Use --backend observe for telemetry only.",
+              file=sys.stderr)
     try:
         with event_sink(a.event_log) as emit:
             if a.backend == 'cgroup':
-                backend = Cgroup(a.cgroup_parent, 'task')
+                backend = Cgroup(a.cgroup_parent)
             else:
                 backend = {'mock': Mock, 'affinity': Affinity, 'observe': Observe}[a.backend]()
             return cli_status(run(cmd, backend, emit, exit_mode=a.exit_mode,

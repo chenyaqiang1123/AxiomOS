@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Userspace prototype: task lifecycle policy dispatch, bounded policy selection."""
-import argparse, json, os, subprocess, time
+"""Userspace prototype: task lifecycle policy dispatch, bounded policy selection.
+Uses the nice utility instead of preexec_fn to avoid multithreaded fork risks.
+"""
+import argparse, json, subprocess, time
 from dataclasses import dataclass
 from axiom_core import cli_status
 
@@ -17,7 +19,7 @@ def run(phase, command, dry=False):
     start=time.monotonic()
     event={'phase':phase,'policy':policy.name,'nice':policy.nice,'backend':'linux-nice','dry_run':dry}
     if not dry:
-        p=subprocess.run(command,preexec_fn=lambda: os.nice(policy.nice))
+        p=subprocess.run(['nice','-n',str(policy.nice),'--',*command])
         event.update(exit_code=p.returncode,elapsed_ms=round((time.monotonic()-start)*1000,2))
     print(json.dumps(event),flush=True)
     return event.get('exit_code',0)

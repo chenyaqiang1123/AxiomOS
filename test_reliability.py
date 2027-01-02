@@ -31,6 +31,24 @@ def records(output):
 
 
 class ReliabilityTests(unittest.TestCase):
+    def test_cgroup_allocates_unique_directories(self):
+        with tempfile.TemporaryDirectory() as parent:
+            groups = []
+            try:
+                with patch.object(Cgroup, 'read', return_value={'cpu.weight':'100','cpu.max':'max 100000'}):
+                    groups.append(Cgroup(parent))
+                    groups.append(Cgroup(parent))
+                self.assertNotEqual(groups[0].path, groups[1].path)
+                for group in groups:
+                    self.assertEqual(group.path.parent, Path(parent))
+                    self.assertTrue(group.path.name.startswith('axiom-'))
+                    self.assertTrue(group.path.is_dir())
+            finally:
+                for group in groups:
+                    group.close()
+            for group in groups:
+                self.assertFalse(group.path.exists())
+
     def test_oversize_and_resync(self):
         code = """import os,time
 fd = int(os.environ['AXIOM_EVENT_FD'])

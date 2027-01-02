@@ -86,7 +86,7 @@ In [24 randomized blocks](benchmark/pilot-1.json) of a short synthetic workload,
 
 ## Try it on Linux
 
-Use an ordinary account, Python 3.12 (tested), Make and a C11 compiler. Only run trusted commands. The packaged entry point accepts observation only. The legacy source CLI still defaults to affinity.
+Use an ordinary account, Python 3.12 (tested), Make and a C11 compiler. Only run trusted commands. The packaged entry point accepts observation only. The legacy source CLI still defaults to affinity. Omitting `--backend` prints a notice to stderr; use `--backend observe` for telemetry only.
 
 ```sh
 python3 deploy/build.py observe.pyz

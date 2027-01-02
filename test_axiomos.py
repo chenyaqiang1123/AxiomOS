@@ -1,6 +1,13 @@
 import unittest, subprocess, sys, json
+from unittest.mock import Mock, patch
+import axiomos
 from axiomos import PHASES,POLICIES
 class Tests(unittest.TestCase):
+ def test_no_preexec_fn_and_uses_nice_wrapper(self):
+  with patch('axiomos.subprocess.run', return_value=Mock(returncode=0)) as run:
+   self.assertEqual(axiomos.run('compile', ['true']), 0)
+  self.assertEqual(run.call_args.args[0], ['nice', '-n', '5', '--', 'true'])
+  self.assertNotIn('preexec_fn', run.call_args.kwargs)
  def test_mapping(self):
   self.assertTrue(all(x in POLICIES for x in PHASES.values()))
  def test_dry(self):
