@@ -123,7 +123,7 @@ wc -l -c benchmark/pin-revalidate-recovery-faults-results.jsonl
 
 遇到值反例即报告 COUNTEREXAMPLE，不改期望；重放不稳定、字节/行数/字段/配置/SHA 漂移、保护文件变化、无法兼容前 58 字段、需要模型外事实时停止发布并报告 INDETERMINATE。README 前镜像不符或不是单行追加时停止索引发布。
 
-README 最后仅追加一行索引，原有字节保持完整前缀。追加前完整镜像以 UTF-8 JSON 字符串保存于 plan，README_BEFORE_SHA256=`75326758085910e417fa0215d95a0987174e78a3c39f579e5123e51bc83a6ecb`。仅六个新文件和这一行索引在本任务范围内；未提交、未推送。
+README 最后仅追加一行索引，原有字节保持完整前缀。追加前完整镜像以 UTF-8 JSON 字符串保存于 plan；当前（plan v1.2，R43/A34）README_BEFORE_SHA256=`add7c747d2b6f375e678c17d0fb4e5228bf163a17edc175dc5bd8645104609de`（v1.1 历史值见 R43 节）。仅六个新文件和这一行索引在本任务范围内；未提交、未推送。
 
 ## R32 保护范围修订（plan v1.1）
 
@@ -132,3 +132,9 @@ README 最后仅追加一行索引，原有字节保持完整前缀。追加前�
 对上述 4 个 validity 文件，plan v1.1 受控取代（controlled supersession / supersedes）设计 v2 §8 的枚举，依据为设计 v2 §7 将 A28（PR #49）/C17 审计与契约覆盖留给后续轮次的分工；其余 §8 文件与 `PROTECTED_SHA256` 六个 #46 文件仍冻结。R32 A30 已新增 A28（PR #49）审计覆盖 **32 = 27 PASS / 5 NOT_CHECKABLE**，全量审计 **303 = 249 PASS / 54 NOT_CHECKABLE / 0 FAIL**，契约扩展为 C1–C17（新增 C17）。当前合并回归 **230 = 156+39+18+17 tests，全部 OK**。
 
 审计链锚定（audit-chain anchoring）：A28（PR #49）的锚点为归档 90×69 / 130,899 B / SHA `11c2deba…`、`EXPECTATIONS_SHA256=1703fbac…`、plan v1.1 的 `CONFIG_SHA256=44c8c967…`（完整摘要见上文）与六个 #46 `PROTECTED_SHA256`；移出 A28 `OTHER_PROTECTED_SHA256` 的 4 个 governance 文件由 `validity-audit` 自身测试与契约评审维护。归档、期望、签名与矩阵未变。
+
+## R43 前缀受控取代（plan v1.2）
+
+2027-01-02：A34 将 README 契约/审计段同步到 C1–C17/#49；plan v1.2 仅对 README 前缀镜像作受控取代（controlled supersession），更新 README_BEFORE_JSON 与 README_BEFORE_SHA256。新前缀 10,760 bytes，SHA256 `add7c747d2b6f375e678c17d0fb4e5228bf163a17edc175dc5bd8645104609de`；v1.1 历史值为 `75326758085910e417fa0215d95a0987174e78a3c39f579e5123e51bc83a6ecb`。README 末尾仍恰好一行 A28 索引，390 bytes（含末尾换行）保持原样。
+
+A28 归档 90×69 / 130,899 B / SHA `11c2debae4441fe2d76f99fb79e5bd3f22fa712afbda132efd0d2bbe279f2f70`、EXPECTATIONS_JSON（`EXPECTATIONS_SHA256=1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e`）、CONFIGURATION_JSON（`CONFIG_SHA256=44c8c967f2ccc4e396d45c68bff794a9b9a8b38685e1d29f6d0b362c696e4636`）、`PROTECTED_SHA256`/`OTHER_PROTECTED_SHA256`、矩阵、字段与 H34a–d 语义均未变。R32 v1.1 保护范围修订继续有效；无新真实系统证据，真实系统仍 INDETERMINATE。

@@ -133,7 +133,7 @@ Can a cheaper OS-only signal predict the same transition? Which real tasks produ
 
 ## 当前有效性契约（研究综合）
 
-[当前有效性与授权边界契约](validity-contract.md)综合 #22–#25、#28 consume-revalidation、#35 pin-revalidate、#38 pin-revalidate-faults 与 #46 pin-revalidate-recovery 的既有证据与反例，以 C1–C16 提供稳定条款，其中 C15 记录 #38 的故障声称边界，C16 记录 #46 的恢复/租约回收/重入边界：
+[当前有效性与授权边界契约](validity-contract.md)综合 #22–#25、#28 consume-revalidation、#35 pin-revalidate、#38 pin-revalidate-faults、#46 pin-revalidate-recovery 与 #49 pin-revalidate-recovery-faults（A28）的既有证据与反例，在 C1–C16 基础上扩展为 **C1–C17** 提供稳定条款：C15 记录 #38 的故障声称边界，C16 记录 #46 的恢复/租约回收/重入边界，C17 记录 #49 的恢复期写入故障边界（H34a/d 为护栏、H34b/c 为模型内假设，真实系统仍 INDETERMINATE）：
 [验证与使用](check-use.md)、[授权租约范围](lease-scope.md)、[pin 与条件释放](pin-scope.md)及其[勘误与边界](pin-scope-erratum.md)、
 [撤销屏障](revocation-barrier.md)、[consume-revalidation](consume-revalidation.md)。后续的 [pin-authority](pin-authority.md) 归档组合核对 pin 与授权路径，[pin-revalidate](pin-revalidate.md) 核对 pin 与 U2 重验的组合边界。该契约是研究边界与观察器条款，不改写 v0.4 发布验收条件。
 
@@ -142,6 +142,6 @@ Can a cheaper OS-only signal predict the same transition? Which real tasks produ
 
 ## 当前有效性契约审计
 
-[可执行归档审计](validity-audit.md)只读核对 #22–#25、consume-revalidation #28、pin-authority #30、pin-revalidate #35、pin-revalidate-faults #38 与 pin-revalidate-recovery #46 的字段代数、分层分母与固定摘要；PASS 不代表独立重跑 DB 或 witness。
+[可执行归档审计](validity-audit.md)只读核对 #22–#25、consume-revalidation #28、pin-authority #30、pin-revalidate #35、pin-revalidate-faults #38、pin-revalidate-recovery #46 与 pin-revalidate-recovery-faults #49（A28）的字段代数、分层分母与固定摘要；PASS 不代表独立重跑 DB 或 witness。
 
 - [pin-revalidate 恢复期写入故障](pin-revalidate-recovery-faults.md)：A28 90×69 冻结矩阵、恢复故障归因与非原子写者边界。 A30 将 #49 / A28 recovery-faults 纳入[契约 C17](validity-contract.md)与[归档审计](validity-audit.md)，在 C1–C16 基础上扩展为 **C1–C17**；H34a/d 为护栏，H34b/c 为模型内假设，真实系统仍 INDETERMINATE。
