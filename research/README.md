@@ -144,3 +144,4 @@ Can a cheaper OS-only signal predict the same transition? Which real tasks produ
 
 [可执行归档审计](validity-audit.md)只读核对 #22–#25、consume-revalidation #28、pin-authority #30、pin-revalidate #35、pin-revalidate-faults #38 与 pin-revalidate-recovery #46 的字段代数、分层分母与固定摘要；PASS 不代表独立重跑 DB 或 witness。
 
+- [pin-revalidate 恢复期写入故障](pin-revalidate-recovery-faults.md)：A28 90×69 冻结矩阵、恢复故障归因与非原子写者边界。
