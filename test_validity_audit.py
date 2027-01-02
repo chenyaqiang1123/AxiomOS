@@ -609,5 +609,182 @@ class ValidityAuditTests(unittest.TestCase):
         self.assertCaught("C16-46-reentry-algebra", a)
 
 
+    # A30 additions: existing tests above are preserved verbatim.
+    def report49(self, rows=None, protocol=None, **kwargs):
+        from benchmark.validity_audit import load_protocol49
+        return audit_archives({"#49": self.archives["#49"] if rows is None else rows},
+                              protocol49=load_protocol49() if protocol is None else protocol, **kwargs)
+
+    def caught49(self, cid, **kwargs):
+        report = self.report49(**kwargs)
+        self.assertFalse(report.ok)
+        self.assertIn(cid, {c.id for c in report.checks if c.result == "FAIL"})
+
+    def protocol49_copy(self):
+        from benchmark.validity_audit import load_protocol49
+        return load_protocol49()
+
+    def test_49_subset_and_totals(self):
+        proc = subprocess.run([sys.executable, "-m", "benchmark.validity_audit",
+                               "--archives", "#49", "--json"], cwd=ROOT, text=True, capture_output=True)
+        self.assertEqual(0, proc.returncode, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertTrue(data["ok"])
+        self.assertEqual({"#49"}, {c["archive"] for c in data["checks"]})
+        self.assertEqual({"PASS": 27, "NOT_CHECKABLE": 5}, data["totals"])
+        self.assertEqual(32, len(data["checks"]))
+
+    def test_49_missing_protocol_is_not_checkable(self):
+        report = audit_archives({"#49": self.archives["#49"]})
+        self.assertTrue(report.ok)
+        self.assertEqual("NOT_CHECKABLE", next(c.result for c in report.checks
+                                               if c.id == "S-49-raw-expectations"))
+
+    def test_49_documented_total(self):
+        text = (ROOT / "research/validity-audit.md").read_text()
+        self.assertIn("0 FAIL, 54 NOT_CHECKABLE, and 249 PASS checks (303 total)", text)
+
+    def test_m115_49_bytes(self):
+        self.caught49("S-49-bytes", sizes={"#49": {"bytes": 130900, "sha256": self.sha["#49"]}})
+
+    def test_m116_49_sha(self):
+        self.caught49("S-49-sha256", sizes={"#49": {"bytes": 130899, "sha256": "tampered"}})
+
+    def test_m117_49_missing_row(self):
+        self.caught49("S-49-rows", rows=self.archives["#49"][:-1])
+
+    def test_m118_49_schema(self):
+        rows = copy.deepcopy(self.archives["#49"]); del rows[0]["write_faults"]
+        self.caught49("S-49-schema", rows=rows)
+
+    def test_m119_49_duplicate(self):
+        self.caught49("S-49-unique-key", rows=self.archives["#49"] + self.archives["#49"][:1])
+
+    def test_m120_49_order(self):
+        rows = list(self.archives["#49"]); rows[0], rows[1] = rows[1], rows[0]
+        self.caught49("S-49-matrix-order", rows=rows)
+
+    def test_m121_49_plan_json(self):
+        protocol = self.protocol49_copy(); protocol["expectations"]["units"][0][-1] = 1
+        self.caught49("S-49-raw-expectations", protocol=protocol)
+        self.caught49("S-49-expectations-sha256", protocol=protocol)
+
+    def test_m122_49_expectations_sha(self):
+        protocol = self.protocol49_copy(); protocol["expectations_declared_sha256"] = "0" * 64
+        self.caught49("S-49-expectations-sha256", protocol=protocol)
+
+    def test_m123_49_config_sha(self):
+        protocol = self.protocol49_copy(); protocol["configuration"]["PIN_LEASE_TTL"] = 13
+        self.caught49("S-49-config-sha256", protocol=protocol)
+
+    def test_m124_49_totals(self):
+        expected = copy.deepcopy(EXPECTED); expected["#49"]["total"] = (64,) + expected["#49"]["total"][1:]
+        self.caught49("E-49-overall-totals", expectations=expected)
+
+    def test_m125_49_scenario_redistribution(self):
+        rows = copy.deepcopy(self.archives["#49"])
+        next(r for r in rows if r["scenario"] == "W02")["recovery_log_rows"] += 1
+        next(r for r in rows if r["scenario"] == "W03")["recovery_log_rows"] -= 1
+        self.caught49("E-49-scenario-totals", rows=rows)
+        self.assertNotIn("E-49-overall-totals", {c.id for c in self.report49(rows=rows).checks if c.result == "FAIL"})
+
+    def test_m126_49_path_redistribution(self):
+        rows = copy.deepcopy(self.archives["#49"])
+        next(r for r in rows if r["path"] == "pin_auth_u")["recovery_log_rows"] += 1
+        next(r for r in rows if r["path"] == "pin_visible")["recovery_log_rows"] -= 1
+        self.caught49("E-49-path-totals", rows=rows)
+        self.assertNotIn("E-49-overall-totals", {c.id for c in self.report49(rows=rows).checks if c.result == "FAIL"})
+
+    def test_m127_49_fault_point(self):
+        rows = self.mutate("#49", lambda r: r["scenario"] == "W02", fault_point="mid_scan")["#49"]
+        self.caught49("E-49-fault-points", rows=rows)
+
+    def test_m128_49_h34_classification(self):
+        protocol = self.protocol49_copy(); protocol["hypotheses"]["H34a"] = "可经验证伪假设"
+        self.caught49("H34-49-classification", protocol=protocol)
+
+    def test_m129_49_behavior_signature(self):
+        rows = self.mutate("#49", lambda r: True, recovery_steps=99)["#49"]
+        self.caught49("H34d-49-observation-units", rows=rows)
+
+    def test_m130_49_deduplicated_rows(self):
+        rows = self.mutate("#49", lambda r: True, t_u=99)["#49"]
+        self.caught49("H34d-49-observation-units", rows=rows)
+
+    def test_m131_49_log_accounting(self):
+        rows = self.mutate("#49", lambda r: r["write_faults"], recovery_log_gaps=0)["#49"]
+        self.caught49("H34b-49-log-accounting", rows=rows)
+
+    def test_m132_49_w03(self):
+        rows = self.mutate("#49", lambda r: r["scenario"] == "W03" and r["path"] == "pin_auth_u",
+                           refs_leaked_after_recovery=0)["#49"]
+        self.caught49("H34bc-49-W03-cells", rows=rows)
+
+    def test_m133_49_w04(self):
+        rows = self.mutate("#49", lambda r: r["scenario"] == "W04" and r["path"] == "pin_auth_u",
+                           post_fault_scans=0)["#49"]
+        self.caught49("H34bc-49-W04-cells", rows=rows)
+
+    def test_m134_49_w05(self):
+        rows = self.mutate("#49", lambda r: r["scenario"] == "W05" and r["path"] == "pin_auth_u",
+                           reclaim_empty=0)["#49"]
+        self.caught49("H34bc-49-W05-cells", rows=rows)
+
+    def test_m135_49_w06(self):
+        rows = self.mutate("#49", lambda r: r["scenario"] == "W06" and r["path"] == "pin_auth_u",
+                           lease_ref_mismatch=0)["#49"]
+        self.caught49("H34bc-49-W06-cells", rows=rows)
+
+    def test_m136_49_no_pin(self):
+        rows = self.mutate("#49", lambda r: r["scenario"] == "W03" and r["path"] == "no_pin_u2_auth",
+                           write_faults=1)["#49"]
+        self.caught49("H34d-49-no-pin-inert", rows=rows)
+
+    def test_m137_49_compatibility(self):
+        orders = load_field_orders(include49=True)
+        fields = list(orders["#49"]); fields[0], fields[1] = fields[1], fields[0]
+        orders["#49"] = fields
+        self.caught49("A-49-compatible-fields", field_orders=orders)
+
+    def test_m138_49_protected_sha(self):
+        protocol = self.protocol49_copy()
+        protocol["protected_actual"]["benchmark/pin_revalidate_recovery.py"] = "0" * 64
+        self.caught49("S-49-protected-sha256", protocol=protocol)
+
+    def test_m139_49_protected_paths(self):
+        protocol = self.protocol49_copy()
+        del protocol["configuration"]["PROTECTED_SHA256"]["benchmark/pin_revalidate_recovery.py"]
+        self.caught49("S-49-protected-sha256", protocol=protocol)
+
+    def test_m140_49_value_type(self):
+        rows = self.mutate("#49", lambda r: True, effect_executed=True)["#49"]
+        self.caught49("S-49-raw-expectations", rows=rows)
+
+    def test_m141_49_plan_fields(self):
+        protocol = self.protocol49_copy()
+        fields = protocol["expectations"]["fields"]; fields[0], fields[1] = fields[1], fields[0]
+        self.caught49("S-49-raw-expectations", protocol=protocol)
+
+    def test_m142_49_config_declared(self):
+        protocol = self.protocol49_copy(); protocol["config_declared_sha256"] = "0" * 64
+        self.caught49("S-49-config-sha256", protocol=protocol)
+
+    def test_m143_49_guard(self):
+        rows = self.mutate("#49", lambda r: True, consumed_stale=1)["#49"]
+        self.caught49("H34a-49-guard", rows=rows)
+
+    def test_m144_49_delivered(self):
+        rows = self.mutate("#49", lambda r: True, delivered="B")["#49"]
+        self.caught49("E-49-delivered", rows=rows)
+
+    def test_m145_49_costs(self):
+        rows = self.mutate("#49", lambda r: True, lease_expired=0)["#49"]
+        self.caught49("E-49-costs", rows=rows)
+
+    def test_m146_49_w02(self):
+        rows = self.mutate("#49", lambda r: r["scenario"] == "W02", recovery_anomalies=0)["#49"]
+        self.caught49("H34bc-49-W02-cells", rows=rows)
+
+
 if __name__ == "__main__":
     unittest.main()

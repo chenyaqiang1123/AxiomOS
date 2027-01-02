@@ -1,4 +1,4 @@
-"""Read-only executable audit of the #22--#25, #28, #30, #35, #38, and #46 validity archives.
+"""Read-only executable audit of the #22--#25, #28, #30, #35, #38, #46, and #49 validity archives.
 
 This checks archived field algebra and pre-declared summary expectations.  It does
 not rerun SQLite, the witness, or any experiment implementation.
@@ -54,6 +54,11 @@ refs_reclaimed refs_leaked_after_recovery reentry_attempts reentry_blocked reent
 incarnation_reused post_recovery_crash post_release_crash
 """.split())
 
+_FIELDS_49 = _FIELDS_46 + tuple("""
+write_faults fault_point recovery_log_rows recovery_log_gaps reclaim_partial reclaim_empty
+stale_lease_reclaims untracked_refs lease_ref_mismatch post_fault_scans recovery_anomalies
+""".split())
+
 ARCHIVE_SPECS = {
     "#22": {"file": "benchmark/check-use-results.jsonl", "rows": 160, "bytes": 38103,
             "sha256": "4bb2d7151a9fe1b72fb45b5ffa08c98f7519014c8e448216d97c699fe9a261db",
@@ -98,6 +103,9 @@ ARCHIVE_SPECS = {
     "#46": {"file": "benchmark/pin-revalidate-recovery-results.jsonl", "rows": 120, "bytes": 146726,
             "sha256": "5771354ca673fc0b4a9e964e6cc7a70febe035658b7948d1a14b53dccb2d11a8",
             "fields": frozenset(_FIELDS_46), "key": ("case_id",), "scope": lambda r: True},
+    "#49": {"file": "benchmark/pin-revalidate-recovery-faults-results.jsonl", "rows": 90, "bytes": 130899,
+            "sha256": "11c2debae4441fe2d76f99fb79e5bd3f22fa712afbda132efd0d2bbe279f2f70",
+            "fields": frozenset(_FIELDS_49), "key": ("case_id",), "scope": lambda r: True},
 }
 
 # Module-private single source for #38 paths/pin_paths and c01.paths.
@@ -299,6 +307,48 @@ EXPECTED = {
         "leaked_by_scenario": (0, 0, 12, 0, 0, 12, 0, 0),
         "stale_by_scenario": (0, 0, 0, 0, 0, 0, 15, 6),
     },
+    "#49": {
+        "paths": ("pin_revalidate_u2_auth", "pin_revalidate_u2_barrier", "pin_auth_u",
+                  "pin_visible", "no_pin_u2_auth"),
+        "scenarios": ("W01", "W02", "W03", "W04", "W05", "W06"),
+        "metrics": tuple("write_faults recovery_log_rows recovery_log_gaps refs_reclaimed "
+                         "refs_leaked_after_recovery reclaim_partial reclaim_empty stale_lease_reclaims "
+                         "untracked_refs lease_ref_mismatch post_fault_scans recovery_anomalies "
+                         "reentry_blocked reentry_ok post_recovery_crash".split()),
+        "total": (63, 267, 63, 84, 24, 24, 12, 12, 12, 12, 24, 135, 12, 78, 30),
+        "scenario": {
+            "W01": (0, 60, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 0),
+            "W02": (15, 45, 15, 12, 0, 0, 0, 0, 0, 0, 0, 15, 0, 15, 0),
+            "W03": (12, 33, 12, 12, 12, 12, 0, 0, 0, 0, 0, 24, 0, 15, 15),
+            "W04": (12, 48, 12, 24, 0, 12, 0, 0, 0, 0, 12, 24, 0, 15, 15),
+            "W05": (12, 33, 12, 12, 0, 0, 12, 12, 0, 0, 12, 36, 0, 15, 0),
+            "W06": (12, 48, 12, 12, 12, 0, 0, 0, 12, 12, 0, 36, 12, 3, 0),
+        },
+        "path": {
+            "pin_revalidate_u2_auth": (15, 51, 15, 21, 6, 6, 3, 3, 3, 3, 6, 33, 3, 15, 6),
+            "pin_revalidate_u2_barrier": (15, 51, 15, 21, 6, 6, 3, 3, 3, 3, 6, 33, 3, 15, 6),
+            "pin_auth_u": (15, 51, 15, 21, 6, 6, 3, 3, 3, 3, 6, 33, 3, 15, 6),
+            "pin_visible": (15, 51, 15, 21, 6, 6, 3, 3, 3, 3, 6, 33, 3, 15, 6),
+            "no_pin_u2_auth": (3, 63, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 18, 6),
+        },
+        "fault_points": {"pre_log": 15, "mid_scan": 24, "mid_release": 12, "mid_lease": 12, "": 27},
+        "costs": {"lease_expired": 72, "recovery_steps": 330, "reaper_scans": 150,
+                  "reentry_attempts": 90, "u2_attempts": 54},
+        "signatures": 30, "deduplicated": 54,
+        "hypotheses": {"H34a": "结构性不变量 / 回归护栏", "H34b": "可经验证伪假设",
+                       "H34c": "可经验证伪假设", "H34d": "结构性不变量 / 回归护栏"},
+        # The frozen design-v2 JSON was independently compared byte-for-byte with the plan.
+        "expectations_sha256": "1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e",
+        "config_sha256": "44c8c967f2ccc4e396d45c68bff794a9b9a8b38685e1d29f6d0b362c696e4636",
+        "protected": {
+            'benchmark/pin-revalidate-recovery-plan.md': '48bb854de6d44626f031a7ce42ecd96eae59572cb617a179ab08dee596ea3904',
+            'benchmark/pin-revalidate-recovery-results.jsonl': '5771354ca673fc0b4a9e964e6cc7a70febe035658b7948d1a14b53dccb2d11a8',
+            'benchmark/pin_revalidate_recovery.py': 'c4848cba93287f880d90141885b14ca9459bbc32a41a926ed08fd0615aff5cee',
+            'benchmark/pin_revalidate_recovery_capture.py': '6a1ac2dc78d8e65769e71a72bb3dd57bcb9fdd368b6415a5255c0cb3c39d5db6',
+            'research/pin-revalidate-recovery.md': 'a8b3fb39712656db987147bf5a34a17703b60719074a6e402f571d2996194242',
+            'test_pin_revalidate_recovery.py': 'c6d9983d38d7a8419e03e58a3e5a65384ec4a0022b353d1f5248898e2d0bf747',
+        },
+    },
 }
 
 
@@ -328,7 +378,7 @@ class AuditReport:
     def to_dict(self): return {"ok": self.ok, "totals": self.totals, "checks": [c.to_dict() for c in self.checks]}
 
 
-def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None, field_orders=None):
+def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None, field_orders=None, protocol49=None):
     """Audit already-loaded rows.  This pure kernel performs no filesystem I/O."""
     checks = []
     def add(cid, clause, arc, condition, evidence, provenance="archive-algebra"):
@@ -342,7 +392,7 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
         add(f"S-{arc[1:]}-schema", "S", arc, all(set(r) == spec["fields"] for r in rows), "every row has the declared archive field set")
         keys = [tuple(r.get(k) for k in spec["key"]) for r in rows]
         add(f"S-{arc[1:]}-unique-key", "S", arc, len(keys) == len(set(keys)), "archive keys are unique")
-        if arc == "#46":
+        if arc in ("#46", "#49"):
             pass  # Complete recovery matrix checked below.
         elif arc not in ("#28", "#35", "#38"):
             add(f"S-{arc[1:]}-cuts", "S", arc, all(r.get("cut") in CUTS for r in rows), "cut vocabulary is fixed")
@@ -378,6 +428,135 @@ def audit_archives(archives, *, expectations=EXPECTED, sizes=None, shared35=None
             meta = sizes[arc]
             add(f"S-{arc[1:]}-bytes", "S", arc, meta.get("bytes") == spec["bytes"], f"expected {spec['bytes']}, actual {meta.get('bytes')}")
             add(f"S-{arc[1:]}-sha256", "S", arc, meta.get("sha256") == spec["sha256"], f"expected {spec['sha256']}, actual {meta.get('sha256')}")
+
+        if arc == "#49":
+            exp = expectations[arc]
+            paths, scenarios = exp["paths"], exp["scenarios"]
+            matrix = [(p, s, c) for p in paths for s in scenarios
+                      for c in ("before_v", "after_v", "after_u")]
+            add("S-49-matrix-order", "S", arc,
+                [(r.get("path"), r.get("scenario"), r.get("cut")) for r in rows] == matrix and
+                [r.get("case_id") for r in rows] == [f"{s}:{p}:{c}" for p, s, c in matrix] and
+                all(r.get("layer") == ("H1" if r.get("scenario") == "W01" else "H2") for r in rows),
+                "five paths × W01–W06 × three cuts in protocol order; H1 control/H2 faults")
+            orders = field_orders if field_orders is not None else {
+                "#38": _FIELDS_38, "#46": _FIELDS_46, "#49": _FIELDS_49}
+            new = tuple(orders.get("#49", ()))
+            add("A-49-compatible-fields", "C17", arc,
+                new == _FIELDS_49 and new[:58] == tuple(orders.get("#46", ())) == _FIELDS_46 and
+                new[:44] == tuple(orders.get("#38", ())) == _FIELDS_38,
+                "69 protocol fields; first 58 match #46 and first 44 match #38; JSONL keys are sorted")
+            protocol_checks = ("S-49-raw-expectations", "S-49-expectations-sha256", "S-49-config-sha256",
+                               "S-49-protected-sha256", "H34-49-classification")
+            if protocol49 is None:
+                for cid in protocol_checks:
+                    skip(cid, "C17", arc, "protocol evidence not supplied to pure audit kernel",
+                         ["load_protocol49() evidence"])
+            else:
+                frozen = protocol49["expectations"]
+                fields = frozen.get("fields", [])
+                actual = [[r.get(k) for k in fields] for r in rows]
+                add(protocol_checks[0], "C17", arc,
+                    fields == list(_FIELDS_49) and
+                    json.dumps(actual, separators=(",", ":")) ==
+                    json.dumps(frozen.get("units"), separators=(",", ":")),
+                    "all 90×69 cells match frozen EXPECTATIONS_JSON, including JSON value types")
+                add(protocol_checks[1], "C17", arc,
+                    _object_sha256(frozen) == protocol49["expectations_bytes_sha256"] ==
+                    protocol49["expectations_declared_sha256"] == exp["expectations_sha256"],
+                    "plan JSON bytes and values match the pinned design-v2 EXPECTATIONS_SHA256")
+                add(protocol_checks[2], "C17", arc,
+                    _object_sha256(protocol49["configuration"]) ==
+                    protocol49["config_declared_sha256"] == exp["config_sha256"],
+                    "independently hash plan CONFIGURATION_JSON; no implementation execution or replay")
+                add(protocol_checks[3], "C17", arc,
+                    protocol49["configuration"].get("PROTECTED_SHA256") ==
+                    protocol49["protected_actual"] == exp["protected"],
+                    "exact six #46 paths and measured SHA-256 match frozen PROTECTED_SHA256")
+                add(protocol_checks[4], "C17", arc, protocol49["hypotheses"] == exp["hypotheses"],
+                    "H34a/d structural invariants/regression guards; H34b/c empirically falsifiable within model")
+            def totals49(group):
+                return tuple(sum(r.get(k, 0) for r in group) for k in exp["metrics"])
+            add("E-49-overall-totals", "C17", arc, totals49(rows) == exp["total"],
+                f"15-column totals expected {exp['total']}, actual {totals49(rows)}")
+            add("E-49-scenario-totals", "C17", arc,
+                {s: totals49([r for r in rows if r.get("scenario") == s]) for s in scenarios} == exp["scenario"],
+                "W01–W06 each have 15 cells and frozen 15-column totals")
+            add("E-49-path-totals", "C17", arc,
+                {p: totals49([r for r in rows if r.get("path") == p]) for p in paths} == exp["path"],
+                "four pin paths symmetric; no_pin has its own 18-cell stratum")
+            add("E-49-fault-points", "C17", arc,
+                dict(Counter(r.get("fault_point") for r in rows)) == exp["fault_points"],
+                "pre_log=15 mid_scan=24 mid_release=12 mid_lease=12 empty=27")
+            add("E-49-delivered", "C17", arc,
+                all(r.get("delivered") == "A" and r.get("effect_executed") == 1 for r in rows),
+                "delivered A and effect_executed=1 for all 90 cells")
+            add("E-49-costs", "C17", arc,
+                {k: sum(r.get(k, 0) for r in rows) for k in exp["costs"]} == exp["costs"],
+                "lease_expired=72 recovery_steps=330 reaper_scans=150 reentry_attempts=90 u2_attempts=54")
+            zero = "wrong_delivery_at_U consumed_stale effect_after_revocation false_reject post_u_wrong " \
+                   "reentry_stale release_rejected cross_incarnation_release deferred_writes starvation_steps " \
+                   "queue_bypass post_u_revocation revalidation_blocked u2_timeout"
+            add("H34a-49-guard", "C17", arc, all(r.get(k) == 0 for r in rows for k in zero.split()) and
+                all(r.get("write_faults") == r.get("recovery_log_gaps") == r.get("recovery_anomalies") == 0 and
+                    r.get("fault_point") == "" and r.get("refs_leaked_after_recovery") == 0 and
+                    r.get("refs_reclaimed") == int(r.get("path") != "no_pin_u2_auth")
+                    for r in rows if r.get("scenario") == "W01"),
+                "correctness and W01 control structural guard, not independent empirical support")
+            def signatures49(group, excluded):
+                return {json.dumps({k: v for k, v in r.items() if k not in excluded}, sort_keys=True)
+                        for r in group}
+            add("H34d-49-observation-units", "C17", arc,
+                len(signatures49(rows, {"case_id", "cut", "t_u", "t_u2_actual", "t_effect"})) == exp["signatures"] and
+                len(signatures49(rows, {"case_id", "cut"})) == exp["deduplicated"] and
+                all(len(signatures49([r for r in rows if r.get("path") == p and r.get("scenario") == s],
+                                    {"case_id", "cut", "t_u", "t_u2_actual", "t_effect"})) == 1
+                    for p in paths for s in scenarios),
+                "30 independent behavioral units × 3 cuts; 30 signatures/54 deduplicated rows, not n=90 independent samples")
+            add("H34b-49-log-accounting", "C17", arc,
+                all(r.get("recovery_log_gaps") == r.get("write_faults") for r in rows),
+                "log gaps == write faults is a bookkeeping convention/implementation invariant, not independent evidence")
+            cell_expectations = {
+                "W02": {"recovery_log_gaps": 1, "recovery_anomalies": 1, "refs_leaked_after_recovery": 0},
+                "W03": {"refs_leaked_after_recovery": 1, "reclaim_partial": 1, "refs_reclaimed": 1,
+                        "lease_ref_mismatch": 0, "recovery_anomalies": 2},
+                "W04": {"refs_leaked_after_recovery": 0, "reclaim_partial": 1, "refs_reclaimed": 2,
+                        "post_fault_scans": 1, "recovery_anomalies": 2},
+                "W05": {"reclaim_empty": 1, "stale_lease_reclaims": 1, "refs_leaked_after_recovery": 0,
+                        "refs_reclaimed": 1, "lease_ref_mismatch": 0, "recovery_anomalies": 3},
+                "W06": {"untracked_refs": 1, "lease_ref_mismatch": 1, "reentry_blocked": 1,
+                        "reentry_ok": 0, "refs_leaked_after_recovery": 1, "recovery_anomalies": 3},
+            }
+            for scenario, cells in cell_expectations.items():
+                selected = [r for r in rows if r.get("scenario") == scenario and
+                            (scenario == "W02" or r.get("path") in paths[:4])]
+                add(f"H34bc-49-{scenario}-cells", "C17", arc,
+                    len(selected) == (15 if scenario == "W02" else 12) and
+                    all(r.get(k) == v for r in selected for k, v in cells.items()),
+                    f"{scenario} frozen model evidence: {cells}")
+            add("H34d-49-no-pin-inert", "C17", arc,
+                all(r.get("write_faults") == int(r.get("scenario") == "W02") and
+                    r.get("fault_point") == ("pre_log" if r.get("scenario") == "W02" else "")
+                    for r in rows if r.get("path") == "no_pin_u2_auth"),
+                "no_pin faults inert except W02 pre_log; structural injection-scope guard")
+            skip("C17-49-real-faults", "C17", arc,
+                 "real process crashes, filesystem tears, WAL recovery and fsync timing unverified",
+                 ["real crash/filesystem/WAL/fsync experiments"])
+            skip("C17-49-concurrency", "C17", arc,
+                 "concurrency, multiple instances and multiple hosts unverified",
+                 ["concurrent multi-instance/multi-host evidence"])
+            skip("C17-49-non-atomic-model", "C17", arc,
+                 "mid_release inherits a transaction boundary; pre_log/mid_scan/mid_lease assume hypothetical "
+                 "non-atomic writers. 非原子恢复写者假设，非 SQLite 事务语义；真实单事务崩溃整体回滚 → 真实系统 INDETERMINATE. "
+                 "Scripted crashes are state transitions, not process termination (including mid_release).",
+                 ["real-system transaction and process crash evidence"])
+            skip("C17-49-claim-boundary", "C17", arc,
+                 "not repair, safety approval or §7 coverage; X01/X03/X06/C01/C02 remain",
+                 ["production safety and boundary evidence"])
+            skip("C17-49-guard-support", "C17", arc,
+                 "H34a/d guards do not constitute empirical hypothesis support; no independent model replay",
+                 ["independent empirical evidence"])
+            continue
 
         if arc == "#46":
             exp = expectations[arc]
@@ -882,7 +1061,40 @@ def load_archive(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
-def load_field_orders():
+def _object_sha256(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def load_protocol49(root=ROOT):
+    """Read frozen declarations and protected bytes, never import/run the experiment.
+
+    The design-v2 expectation digest is pinned in EXPECTED, so the external design
+    file is not required on another checkout. Configuration verification hashes the
+    plan declaration; it does not claim to verify runtime implementation constants.
+    """
+    text = (root / "benchmark/pin-revalidate-recovery-faults-plan.md").read_text(encoding="utf-8")
+    def block(label):
+        match = re.search(r"^" + label + r"[^\n]*\n```json\n(.*?)\n```", text, re.M | re.S)
+        if not match:
+            raise ValueError(f"#49: missing {label}")
+        return match[1]
+    def declared(label):
+        match = re.search(r"^" + label + r"=([0-9a-f]{64})$", text, re.M)
+        return match[1] if match else None
+    frozen = block("EXPECTATIONS_JSON")
+    return {
+        "expectations": json.loads(frozen),
+        "expectations_bytes_sha256": hashlib.sha256(frozen.encode()).hexdigest(),
+        "expectations_declared_sha256": declared("EXPECTATIONS_SHA256"),
+        "configuration": json.loads(block("CONFIGURATION_JSON")),
+        "config_declared_sha256": declared("CONFIG_SHA256"),
+        "hypotheses": dict(re.findall(r"^### (H34[a-d]) — ([^：\n]+)：", text, re.M)),
+        "protected_actual": {p: hashlib.sha256((root / p).read_bytes()).hexdigest()
+                             for p in EXPECTED["#49"]["protected"]},
+    }
+
+
+def load_field_orders(*, include49=False):
     """Read protocol declarations only; do not import or execute either model."""
     orders = {}
     for arc, name in (("#38", "faults"), ("#46", "recovery")):
@@ -891,6 +1103,8 @@ def load_field_orders():
         if not match:
             raise ValueError(f"{arc}: missing protocol JSON")
         orders[arc] = tuple(json.loads(match[1])["fields"])
+    if include49:
+        orders["#49"] = tuple(load_protocol49()["expectations"]["fields"])
     return orders
 
 
@@ -907,7 +1121,7 @@ def _resolve_archives(values):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archives", nargs="+", help="archive ids (#22..#25, #28, #30, #35, #38, #46) or JSONL paths")
+    parser.add_argument("--archives", nargs="+", help="archive ids (#22..#25, #28, #30, #35, #38, #46, #49) or JSONL paths")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
@@ -920,7 +1134,8 @@ def main(argv=None):
         if "#38" in archives and "#35" not in archives:
             shared35 = load_archive(ROOT / ARCHIVE_SPECS["#35"]["file"])
         report = audit_archives(archives, sizes=sizes, shared35=shared35,
-                                field_orders=load_field_orders() if "#46" in archives else None)
+                                field_orders=load_field_orders(include49="#49" in archives) if {"#46", "#49"} & archives.keys() else None,
+                                protocol49=load_protocol49() if "#49" in archives else None)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         print(f"validity audit: {exc}", file=sys.stderr); return 2
     if args.json: print(json.dumps(report.to_dict(), sort_keys=True))
