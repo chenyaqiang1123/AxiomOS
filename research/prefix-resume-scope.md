@@ -33,7 +33,7 @@
 ## 为什么不并入 C1–C17
 
 validity-contract 明确综合 #22–#25、#28、#35、#38、#46、#49 九份报告，讨论授权、复用、撤销、
-pin、U/U2 消费点有效性及 TOCTOU（`research/validity-contract.md:5-13`）。其中 C4 的“代号”服务于对象复合身份与
+pin、U/U2 消费点有效性及 TOCTOU（`research/validity-contract.md:5-8`）。其中 C4 的“代号”服务于对象复合身份与
 授权守卫，并以同事务域、单调且不复用为前提；它不自动把任何采用 generation 的目录优化纳入
 契约（`research/validity-contract.md:124-130`）。Prefix-resume 的分片代号用于判断 resume 时能否
 省略目录前缀读取，真值、失败模式和成本单位都不同。仅凭术语相似强行纳入会稀释 C1–C17 的
@@ -43,7 +43,7 @@ pin、U/U2 消费点有效性及 TOCTOU（`research/validity-contract.md:5-13`�
 pin-revalidate #35、pin-revalidate-faults #38、pin-revalidate-recovery #46、
 pin-revalidate-recovery-faults #49（A28）；它只读核对
 这些归档的字段代数、schema、分层分母、bytes 与 SHA，不生成样本或调用 SQLite
-（`research/validity-audit.md:5-10`）。当前结果为 303 = 249 PASS / 54 NOT_CHECKABLE / 0 FAIL
+（`research/validity-audit.md:6-8`）。当前结果为 303 = 249 PASS / 54 NOT_CHECKABLE / 0 FAIL
 （`research/validity-audit.md:172-176`）。因此不修改审计范围，不给 312 行新增 check，
 也不改变 303 checks。
 
