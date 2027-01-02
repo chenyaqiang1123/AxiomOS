@@ -96,7 +96,7 @@ Pinned 环境：`/usr/bin/python3`，Python 3.9.6 (default, Nov 10 2026, 20:15:4
 
 - SHA-256：`11c2debae4441fe2d76f99fb79e5bd3f22fa712afbda132efd0d2bbe279f2f70`
 - EXPECTATIONS_SHA256：`1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e`（24,574 B，设计 v2 原文）
-- CONFIG_SHA256：`9c8d00a5ccb84201f9648ff8d4991de71cfc5353b94c5f1d9d765c5fd70d37a9`
+- CONFIG_SHA256：`44c8c967f2ccc4e396d45c68bff794a9b9a8b38685e1d29f6d0b362c696e4636`
 
 ```sh
 /usr/bin/python3 -m benchmark.pin_revalidate_recovery_faults
@@ -117,10 +117,14 @@ wc -l -c benchmark/pin-revalidate-recovery-faults-results.jsonl
 
 ## 兼容性、边界与停止条件
 
-#38 的 X01/X03/X06/C01/C02 和 #46 的旧结论未重开、未消除。#46 的 refs_leaked_after_recovery=24、refs_reclaimed=72、reentry_stale=21 保持；A28 的 24 个残留来自不同的新机制，不能跨矩阵混加或解读为修复效果。六个 #46 文件及其他 §8 保护文件的实测 SHA 均与冻结 plan 相同。validity-contract C1–C16、validity-audit、Makefile 与所有其他既有文件不变；A28/C17 审计覆盖留后续轮次。
+#38 的 X01/X03/X06/C01/C02 和 #46 的旧结论未重开、未消除。#46 的 refs_leaked_after_recovery=24、refs_reclaimed=72、reentry_stale=21 保持；A28 的 24 个残留来自不同的新机制，不能跨矩阵混加或解读为修复效果。六个 #46 文件及其他 §8 保护文件的实测 SHA 均与冻结 plan 相同。R31 时点 validity-contract C1–C16、validity-audit、Makefile 与所有其他既有文件未改；R32 A30 将新增 validity-audit #49 覆盖与 validity-contract C17，本次修订为前置。
 
 模型未做真实进程终止、WAL 崩溃恢复、文件系统撕裂、fsync 时序故障、线程/进程竞争、网络或多实例实验。脚本化崩溃不是进程终止；计数不是概率、延迟、吞吐或生产恢复时间。四点（包括继承边界的 mid_release）的真实系统结论均为 INDETERMINATE。冻结 TTL=12、grant horizon=40、K=2 与脚本步数不是生产参数，本报告不是生产修复或安全批准。
 
 遇到值反例即报告 COUNTEREXAMPLE，不改期望；重放不稳定、字节/行数/字段/配置/SHA 漂移、保护文件变化、无法兼容前 58 字段、需要模型外事实时停止发布并报告 INDETERMINATE。README 前镜像不符或不是单行追加时停止索引发布。
 
 README 最后仅追加一行索引，原有字节保持完整前缀。追加前完整镜像以 UTF-8 JSON 字符串保存于 plan，README_BEFORE_SHA256=`75326758085910e417fa0215d95a0987174e78a3c39f579e5123e51bc83a6ecb`。仅六个新文件和这一行索引在本任务范围内；未提交、未推送。
+
+## R32 保护范围修订（plan v1.1）
+
+2027-01-02：仅调整 OTHER_PROTECTED_SHA256 与派生 CONFIG_SHA256。移出后续 A30 合法更新的 `benchmark/validity_audit.py`、`research/validity-audit.md`、`research/validity-contract.md`、`test_validity_audit.py`，避免每次审计更新都触发 A28 INDETERMINATE；保留 Makefile 与 #38 的 plan、归档、实现、capture、研究记录、测试共 7 项，原 SHA 不变，#46 六项仍冻结。EXPECTATIONS_JSON、归档、JSONL 签名、矩阵、字段、H34a–d 语义与证据分层均未改；A28 结论未变，真实系统证据未增强。
