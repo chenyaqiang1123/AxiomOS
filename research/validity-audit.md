@@ -2,8 +2,8 @@
 
 ## Purpose and boundary
 
-`benchmark.validity_audit` turns the C1–C16 archive-facing checks into a read-only executable audit.
-It covers the existing #22–#25 JSONL archives, consume-revalidation #28, pin-authority #30, pin-revalidate #35, pin-revalidate-faults #38, and pin-revalidate-recovery #46; it does not generate samples or invoke SQLite.
+`benchmark.validity_audit` turns the C1–C17 archive-facing checks (extending C1–C16) into a read-only executable audit.
+It covers the existing #22–#25 JSONL archives, consume-revalidation #28, pin-authority #30, pin-revalidate #35, pin-revalidate-faults #38, pin-revalidate-recovery #46, and pin-revalidate-recovery-faults #49 (A28); it does not generate samples or invoke SQLite.
 The checker compares row algebra, schemas, unique keys, stratified denominators, byte counts, and SHA-256 values.
 Its expectations are explicit constants; they are not inferred from the rows being checked.
 
@@ -22,6 +22,7 @@ python3 -m benchmark.validity_audit --archives '#28'
 python3 -m benchmark.validity_audit --archives '#35'
 python3 -m benchmark.validity_audit --archives '#38'
 python3 -m benchmark.validity_audit --archives '#46'
+/usr/bin/python3 -m benchmark.validity_audit --archives '#49'
 /usr/bin/python3 -m unittest -v test_validity_audit
 ```
 
@@ -39,6 +40,7 @@ The JSON form contains `ok`, `totals`, and the complete structured `checks` arra
 | C9 post-U boundary | #25 executable scope check | per-path totals, X01 window and X06 post-U gating | causal premise remains documented |
 | C10 pin/release | #24 executable release checks | deferral/hold and X03 leak/reject costs | implementation needs rerun |
 | C11–C12 payload/scope | existing algebra and boundaries | payload algebra; model scope not checkable | production/distributed scope remains a premise |
+| C17 recovery-write faults | — | #49 H34a/d structural guards, H34b/c model hypotheses, frozen protocol and strata | non-atomic writer assumptions; real crash behavior INDETERMINATE |
 
 Every result records an id, clause, archive, result, checkability, evidence, missing fields, and provenance.
 `archive-algebra` identifies direct row checks.
@@ -167,7 +169,8 @@ verifies #46 JSON isolation and counts and the unchanged #38 30=22/8 result.
 
 ## Latest result and known errata
 
-The latest local run passes with 0 FAIL, 49 NOT_CHECKABLE, and 222 PASS checks (271 total).
+The latest local run passes with 0 FAIL, 54 NOT_CHECKABLE, and 249 PASS checks (303 total).
+Before A30/#49, the historical baseline was 0 FAIL, 49 NOT_CHECKABLE, and 222 PASS checks (271 total).
 The `--archives '#35'` subset has 0 FAIL, 5 NOT_CHECKABLE, and 28 PASS checks (33 total).
 The `--archives '#38'` subset has 0 FAIL, 8 NOT_CHECKABLE, and 22 PASS checks (30 total).
 The `--archives '#46'` subset has 0 FAIL, 4 NOT_CHECKABLE, and 24 PASS checks (28 total).
@@ -226,3 +229,55 @@ These are disclosed historical errata, not reasons to weaken the executable expe
 Do not describe an audit PASS as independent DB/witness revalidation, production safety, an SLA,
 or evidence about distributed consistency. The model remains single-process, deterministic integer steps,
 SQLite WAL, and a shared transaction domain; `delta` and waits are neither wall-clock time nor probabilities.
+
+
+## #49 / A28 recovery-write faults (C17)
+
+The [A28 report](pin-revalidate-recovery-faults.md) and [frozen plan](../benchmark/pin-revalidate-recovery-faults-plan.md)
+add **32 checks = 27 PASS / 5 NOT_CHECKABLE**. The archive is **90×69 / 130,899 B**,
+SHA-256 `11c2debae4441fe2d76f99fb79e5bd3f22fa712afbda132efd0d2bbe279f2f70`.
+The #38 subset remains **30 = 22 PASS / 8 NOT_CHECKABLE**; #46 remains **28 = 24 PASS / 4 NOT_CHECKABLE**.
+
+| Check group | Evidence checked |
+| --- | --- |
+| `S-49-{rows,schema,unique-key,bytes,sha256,matrix-order}` | 90 unique cases, 69 fields, exact bytes/SHA, ordered paths×W01–W06×cuts, H1/H2 layers |
+| `A-49-compatible-fields` | protocol field order; first 58 match #46, first 44 match #38 (JSONL keys are sorted) |
+| `S-49-raw-expectations` | all 90×69 cells and JSON types match plan `EXPECTATIONS_JSON` |
+| `S-49-{expectations-sha256,config-sha256,protected-sha256}` | design-v2 frozen expectation bytes/hash, independently hashed plan configuration and declared SHA, exact six protected #46 file hashes |
+| `H34-49-classification` | H34a/d structural invariants/regression guards; H34b/c empirically falsifiable within the model |
+| `E-49-{overall-totals,scenario-totals,path-totals,fault-points,delivered,costs}` | frozen 15-column totals, six scenario strata, five path strata, fault distribution, 90/90 A/effect, lease/scan/reentry costs |
+| `H34a-49-guard`, `H34d-49-{observation-units,no-pin-inert}` | correctness/W01 controls; 30 behavioral signatures, 54 deduplicated rows, 30 behavioral units × 3 cuts; no_pin inert except W02 pre_log |
+| `H34b-49-log-accounting`, `H34bc-49-W02-cells` through `H34bc-49-W06-cells` | gap/fault bookkeeping invariant; log-only loss, partial reclaim, retry completion with retained traces, empty reclaim, untracked ref and blocked reentry |
+
+`EXPECTATIONS_SHA256=1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e`:
+the plan block was compared byte-for-byte with design v2; that pinned digest makes the audit portable without the external design file.
+`CONFIG_SHA256=9c8d00a5ccb84201f9648ff8d4991de71cfc5353b94c5f1d9d765c5fd70d37a9`:
+this check hashes `CONFIGURATION_JSON`, not runtime implementation constants. No model is imported or executed.
+The pure `audit_archives()` kernel accepts `protocol49=load_protocol49()`; omitted protocol evidence makes its five protocol checks NOT_CHECKABLE.
+CLI runs always load this evidence. Existing subsets do not acquire #49 checks or require its protocol.
+
+Totals include `write_faults=63, recovery_log_rows=267, recovery_log_gaps=63, refs_reclaimed=84, refs_leaked_after_recovery=24`,
+`recovery_anomalies=135, reentry_blocked=12, reentry_ok=78, post_recovery_crash=30`.
+The full 15-column scenario/path table is in [C17](validity-contract.md#c17-pin-revalidate-recovery-faults-恢复期写入故障边界must-not-声称).
+`fault_point` is pre_log 15 / mid_scan 24 / mid_release 12 / mid_lease 12 / empty 27.
+The 90 rows are not 90 independent observations. Log gaps equal write faults by bookkeeping convention, not independent empirical evidence.
+
+The five honest NOT_CHECKABLE checks are:
+
+- `C17-49-real-faults`: real process crash, filesystem tear, WAL recovery and fsync timing.
+- `C17-49-concurrency`: concurrency, multiple instances and multiple hosts.
+- `C17-49-non-atomic-model`: mid_release inherits the transaction boundary; pre_log/mid_scan/mid_lease are hypothetical non-atomic writers. **非原子恢复写者假设，非 SQLite 事务语义；真实单事务崩溃整体回滚 → 真实系统 INDETERMINATE**. Scripted crashes are state transitions, not process termination, including mid_release.
+- `C17-49-claim-boundary`: no production repair, safety approval or §7 coverage; X01/X03/X06/C01/C02 remain.
+- `C17-49-guard-support`: H34a/d guard passes do not establish empirical hypothesis support or independent model replay.
+
+A30 appends **32 mutation tests (m115–m146)** and three baseline/documentation tests, preserving the previous 121 tests (**156 total**).
+Mutations target every new PASS check, including protocol values/types, declarations, configuration, protected paths/hashes,
+stratum redistribution with unchanged totals, classification, deduplication and compatibility order.
+
+
+Regression limitation: the unchanged A28 suite freezes pre-A30 hashes of the audit,
+its tests and both validity documents. Therefore the
+required combined recovery-faults/recovery/faults regression currently runs 73 tests
+with 3 failures and 7 errors from those historical protected-file checks. The #46/#38
+suites separately pass all 35 tests. A30 does not alter A28's frozen protocol or weaken
+its protection to hide this conflict; the 156 audit tests pass.
