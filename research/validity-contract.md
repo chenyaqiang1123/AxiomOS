@@ -375,7 +375,7 @@ no-pin 各行 expiry/reclaimed/leak 为 0，但仍付 33 次扫描并拒绝 9 �
 
 ### C17 pin-revalidate-recovery-faults 恢复期写入故障边界（MUST NOT 声称）
 
-#49（A28）的 [报告](pin-revalidate-recovery-faults.md)与[冻结协议](../benchmark/pin-revalidate-recovery-faults-plan.md)
+A28（PR #49）的 [报告](pin-revalidate-recovery-faults.md)与[冻结协议](../benchmark/pin-revalidate-recovery-faults-plan.md)
 记录 90×69 / 130,899 B，归档 SHA-256
 `11c2debae4441fe2d76f99fb79e5bd3f22fa712afbda132efd0d2bbe279f2f70`；
 `EXPECTATIONS_SHA256=1703fbac9d6e517fa7de15f3b62fd9f63e284f0700df812420ee41ff8279143e`，
@@ -384,7 +384,9 @@ no-pin 各行 expiry/reclaimed/leak 为 0，但仍付 33 次扫描并拒绝 9 �
 A28 plan v1.1（R32）将 `benchmark/validity_audit.py`、`research/validity-audit.md`、
 `research/validity-contract.md`、`test_validity_audit.py` 四文件移出 `OTHER_PROTECTED_SHA256`，
 保留其他 7 项与 #46 的 `PROTECTED_SHA256` 六个冻结文件；派生 `CONFIG_SHA256` 由 `9c8d00a5…` 更新为 `44c8c967…`。
-`EXPECTATIONS_JSON`、归档、签名、矩阵与 H34 语义未变；此修订仅调整保护范围，不改变生产或真实系统证据。
+对上述四文件，plan v1.1 受控取代（controlled supersession / supersedes）设计 v2 §8 的枚举，依据为设计 v2 §7 将 A28（PR #49）/C17 审计与契约覆盖留给后续轮次的分工；其余 §8 文件仍冻结。`EXPECTATIONS_JSON`、归档、签名、矩阵与 H34 语义未变；修订另含 exact-membership 元数据测试与 config 说明句更新，不改变生产或真实系统证据。
+
+审计链锚定（audit-chain anchoring）：A28（PR #49）以上述 90×69 / 130,899 B 归档及 SHA `11c2deba…`、`EXPECTATIONS_SHA256=1703fbac…`、plan v1.1 的 `CONFIG_SHA256=44c8c967…` 和六个 #46 `PROTECTED_SHA256` 为锚点。移出 A28 `OTHER_PROTECTED_SHA256` 的四个 governance 文件由 `validity-audit` 自身测试与契约评审维护；A30 新增 A28（PR #49）覆盖 **32 = 27 PASS / 5 NOT_CHECKABLE**，全量 **303 = 249 PASS / 54 NOT_CHECKABLE / 0 FAIL**。
 
 前 58 个协议字段名/顺序兼容 #46，前 44 个兼容 #38；不能以排序键 JSONL 的键顺序代替协议顺序。
 
