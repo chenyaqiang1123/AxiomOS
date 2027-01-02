@@ -19,8 +19,9 @@ class Task(Lifecycle):
 
 
 class Cgroup:
-    def __init__(self, parent, name):
+    def __init__(self, parent):
         import uuid
+        # Concurrent runs can share a delegated parent; each instance gets a unique directory.
         self.path = Path(parent) / ('axiom-'+uuid.uuid4().hex)
         self.path.mkdir()
         try:
@@ -58,7 +59,7 @@ def main():
     if bool(a.cgroup_parent)==a.mock: p.error('choose exactly one backend')
     phases=a.phases.split(','); cmd=a.command[1:] if a.command[:1]==['--'] else a.command
     if not cmd or any(x not in POLICIES for x in phases) or a.interval<0: p.error('invalid command or phases')
-    b=Mock() if a.mock else Cgroup(a.cgroup_parent,'task'); proc=None
+    b=Mock() if a.mock else Cgroup(a.cgroup_parent); proc=None
     def emit(e): print(json.dumps(e),flush=True)
     t=Task(b,emit)
     try:
